@@ -909,7 +909,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
       <details style="border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--surface-alt)">
         <summary style="font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer">⚙ Harici Veritabanı Bağlantısı (Firebase / Supabase / Özel API)</summary>
-        <p class="hint" style="margin:6px 0 8px">Projeler önce tarayıcıya kaydedilir, ardından Firebase Cloud Firestore bulutuna eşitlenir. Firebase hesabınla bağlanmak için e-posta ve şifreni gir. Şifren yalnızca giriş isteğinde kullanılır, tarayıcıya kaydedilmez.</p>
+        <p class="hint" style="margin:6px 0 8px">Projeler önce bu bilgisayara kaydedilir; bulut kaydı ayrıca doğrulanır. Şifren yalnızca giriş isteğinde kullanılır, tarayıcıya kaydedilmez.</p>
+        <div id="dbCloudStatus" class="info-box amber" role="status" aria-live="polite" style="margin:8px 0 10px">
+          <strong id="dbCloudStatusTitle">Bağlantı henüz doğrulanmadı</strong>
+          <div id="dbCloudStatusText" style="margin-top:3px">Ayarları kaydedip bağlantıyı doğrula. Bu mesaj tek başına buluta bağlı olduğunu göstermez.</div>
+          <div id="dbCloudLastAction" style="margin-top:5px;font-size:10.5px">Son bulut işlemi: Henüz işlem yapılmadı</div>
+        </div>
         <div class="grid2">
           <div class="field">
             <label for="dbProvider">Veritabanı Türü</label>
@@ -3622,6 +3627,35 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function firebaseApiKey(cfg = loadDbConfig()) { return cfg.apiKey || FIREBASE_API_KEY; }
   function firebaseEndpoint(cfg = loadDbConfig()) { return (cfg.endpoint || FIREBASE_DEFAULT_ENDPOINT).trim().replace(/\/$/, ''); }
 
+  function updateCloudStatus(kind, title, message, lastAction) {
+    const box = $('dbCloudStatus');
+    if (!box) return;
+    box.className = 'info-box ' + (kind === 'ok' ? 'green' : kind === 'error' ? '' : 'amber');
+    if (kind === 'error') {
+      box.style.background = 'var(--danger-soft)';
+      box.style.borderColor = 'var(--danger-border)';
+      box.style.color = 'var(--danger)';
+    } else {
+      box.style.background = '';
+      box.style.borderColor = '';
+      box.style.color = '';
+    }
+    $('dbCloudStatusTitle').textContent = title;
+    $('dbCloudStatusText').textContent = message;
+    if (lastAction) $('dbCloudLastAction').textContent = 'Son bulut işlemi: ' + lastAction;
+  }
+
+  function showSavedConnectionHint() {
+    const cfg = loadDbConfig();
+    if (cfg.provider !== 'firebase') {
+      updateCloudStatus('warn', 'Bulut bağlantısı etkin değil', 'Şu anda yerel tarayıcı kayıt modu seçili. Kaydet işlemi yalnızca bu bilgisayara yazar.', 'Henüz bulut işlemi yapılmadı');
+    } else if (localStorage.getItem(FIREBASE_REFRESH_KEY)) {
+      updateCloudStatus('warn', 'Oturum bilgisi mevcut · doğrulama bekleniyor', 'Daha önce giriş yapılmış. Buluta erişim, “Bağlantı Ayarını Kaydet” ile tekrar kontrol edilecek.', 'Henüz doğrulanmadı');
+    } else {
+      updateCloudStatus('warn', 'Firebase bağlantısı yapılmadı', 'E-posta ve şifreni girip “Bağlantı Ayarını Kaydet” düğmesine basarak bağlantıyı doğrula.', 'Henüz bulut işlemi yapılmadı');
+    }
+  }
+
   async function firebaseSignIn(email, password) {
     const cfg = loadDbConfig();
     const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(firebaseApiKey(cfg)), {
@@ -3670,6 +3704,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     }
     if (res.status === 204) return null;
     return await res.json();
+  }
+
+  async function verifyFirebaseConnection() {
+    const cfg = loadDbConfig();
+    if (cfg.provider !== 'firebase') throw new Error('Veritabanı türü Firebase olarak seçili değil.');
+    await firebaseGetToken();
+    // This read checks both the authenticated session and Firestore read access.
+    await firestoreFetch(firebaseEndpoint(cfg) + '?pageSize=1');
+    updateCloudStatus('ok', 'Firebase bağlantısı doğrulandı', 'Hesap girişi başarılı ve Firestore koleksiyonuna erişilebiliyor. Buluta yazma izni, ilk proje kaydında ayrıca doğrulanır.', 'Bağlantı ve okuma erişimi doğrulandı');
+    return true;
   }
 
   function serializeCurrentProject(id, name, customer) {
@@ -3786,6 +3830,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       return true;
     } catch (err) {
       console.error('Bulut kayıt hatası:', err);
+      if (cfg.provider === 'firebase') throw err;
       return false;
     }
   }
@@ -3808,11 +3853,27 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('activeProjTag').textContent = 'Kayıtlı proje düzenleniyor';
     renderDbList();
     const cfg = loadDbConfig();
-    if (cfg.provider !== 'local') {
+    if (cfg.provider === 'firebase') {
+      updateCloudStatus('warn', 'Proje bilgisayara kaydedildi · buluta gönderiliyor', 'Bulut kaydının sonucu bekleniyor. Bu sırada sayfayı kapatma.', 'Gönderim sürüyor…');
+      try {
+        const synced = await syncToCloud(rec);
+        if (synced) {
+          updateCloudStatus('ok', 'Bulut kaydı başarılı', `“${name}” hem bu bilgisayara hem Firebase Cloud Firestore’a kaydedildi.`, `“${name}” buluta yazıldı`);
+          toast(`"${name}" bilgisayara ve Firebase bulutuna kaydedildi`, 'ok');
+        } else {
+          updateCloudStatus('error', 'Yalnızca bu bilgisayara kaydedildi', 'Bulut eşitlemesi tamamlanmadı. İnternet ve bağlantı ayarlarını kontrol edip tekrar dene.', 'Bulut kaydı başarısız');
+          toast(`"${name}" bilgisayara kaydedildi; buluta kaydedilemedi`, 'warn');
+        }
+      } catch (err) {
+        updateCloudStatus('error', 'Yalnızca bu bilgisayara kaydedildi', 'Firebase bulut hatası: ' + err.message + '. Yerel kayıt duruyor; bağlantıyı düzeltip yeniden kaydet.', 'Hata: ' + err.message);
+        toast('Bulut kaydı başarısız: ' + err.message, 'err');
+      }
+    } else if (cfg.provider !== 'local') {
       const synced = await syncToCloud(rec);
       toast(synced ? `"${name}" yerel + bulut veritabanına kaydedildi` : `"${name}" yerel veritabanına kaydedildi (buluta ulaşılamadı)`, synced ? 'ok' : 'warn');
     } else {
-      toast(`"${name}" proje veritabanına kaydedildi`, 'ok');
+      updateCloudStatus('warn', 'Yalnızca bu bilgisayara kaydedildi', 'Yerel kayıt modu seçili. Bu proje Firebase’e gönderilmedi.', 'Bulut işlemi yapılmadı');
+      toast(`"${name}" yalnızca bu bilgisayara kaydedildi`, 'ok');
     }
   }
 
@@ -3824,6 +3885,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('dbAuthEmail').value = cfg.email || '';
     $('dbAuthPassword').value = '';
     renderDbList();
+    showSavedConnectionHint();
     $('projectsModal').hidden = false;
   });
   $('closeProjectsModal').addEventListener('click', () => { $('projectsModal').hidden = true; });
@@ -3840,16 +3902,20 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     saveDbConfig(cfg);
     if (cfg.provider === 'firebase') {
       const password = $('dbAuthPassword').value;
+      updateCloudStatus('warn', 'Firebase bağlantısı kontrol ediliyor…', 'Hesap doğrulanıyor ve Firestore erişimi test ediliyor.', 'Kontrol sürüyor…');
       try {
         if (password) await firebaseSignIn(cfg.email, password);
         else await firebaseGetToken();
         $('dbAuthPassword').value = '';
-        toast('Firebase Cloud Firestore bağlantısı kuruldu', 'ok');
+        await verifyFirebaseConnection();
+        toast('Firebase bağlantısı ve okuma erişimi doğrulandı', 'ok');
       } catch (err) {
-        toast('Firebase bağlantısı kurulamadı: ' + err.message, 'err');
+        updateCloudStatus('error', 'Firebase bağlantısı doğrulanamadı', err.message, 'Bağlantı kontrolü başarısız');
+        toast('Firebase bağlantısı doğrulanamadı: ' + err.message, 'err');
       }
     } else {
-      toast('Veritabanı bağlantı ayarları kaydedildi', 'ok');
+      updateCloudStatus('warn', 'Bulut bağlantısı etkin değil', 'Ayarlar kaydedildi ancak Firebase seçili değil; kayıtlar yalnızca bu bilgisayarda tutulur.', 'Bulut bağlantısı kullanılmıyor');
+      toast('Ayarlar kaydedildi. Bulut bağlantısı etkin değil.', 'warn');
     }
   });
   $('btnDbSyncCloud').addEventListener('click', async () => {
@@ -3858,6 +3924,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     try {
       if (cfg.provider === 'firebase') {
         const base = firebaseEndpoint(cfg);
+        updateCloudStatus('warn', 'Buluttaki projeler alınıyor…', 'Firestore koleksiyonu okunuyor.', 'Buluttan çekme sürüyor…');
         const data = await firestoreFetch(base + '?pageSize=1000');
         const remote = (data.documents || []).map(doc => {
           try { return JSON.parse(doc.fields?.recordJson?.stringValue || 'null'); } catch { return null; }
@@ -3867,8 +3934,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           remote.forEach(r => map.set(r.id, r));
           saveDbProjects([...map.values()].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')));
           renderDbList();
+          updateCloudStatus('ok', 'Bulut bağlantısı çalışıyor', `${remote.length} proje Firebase’den alındı ve bu bilgisayarla birleştirildi.`, `${remote.length} proje buluttan çekildi`);
           toast(`${remote.length} proje buluttan çekildi`, 'ok');
-        } else toast('Bulut veritabanında kayıt bulunamadı.');
+        } else {
+          updateCloudStatus('ok', 'Firebase erişimi başarılı · koleksiyon boş', 'Firestore’a erişildi ancak henüz kayıtlı proje bulunamadı. İlk kaydında koleksiyon ve belge oluşacak.', 'Bulut okundu · kayıt bulunamadı');
+          toast('Buluta erişildi; henüz kayıtlı proje bulunamadı.', 'ok');
+        }
         return;
       }
       const headers = {};
@@ -3885,6 +3956,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         toast(`${validRecs.length} proje buluttan çekildi`, 'ok');
       } else toast('Bulut veritabanında kayıt bulunamadı.');
     } catch (err) {
+      updateCloudStatus('error', 'Bulut işlemi başarısız', err.message, 'Hata: ' + err.message);
       toast('Bulut veritabanına erişilemedi: ' + err.message, 'err');
     }
   });
