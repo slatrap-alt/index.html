@@ -1311,6 +1311,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     }
     return { bot: baseH, top: d.H };
   }
+  // Vertical extent (mm) of the two side panels at a box joint — same rules as the outer sides
+  function splitSideY(zoneId) {
+    const md = cabModes(zoneId), oy = zoneOuterY(zoneId);
+    const top = md.top === 'over' ? oy.top - state.dims.T : oy.top;
+    const lowerCab = !(zoneId === 'upper' && mezzSplit());
+    const bot = (lowerCab && state.dims.baseType === 'plinth') ? 0 : (md.bot === 'under' ? oy.bot + state.dims.T : oy.bot);
+    return { top, bot };
+  }
   function distributeCount(n, widths) {
     const k = widths.length;
     if (!(n > 0) || !k) return widths.map(() => 0);
@@ -1692,7 +1700,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         const sideW = Math.round((iw - nw - 2 * T) / 2);
         add('Baza ön paneli (Kule)', sideW, baseH, 2);
       } else {
-        add('Baza ön paneli', iw, baseH, 1);
+        const pb = cabinetBoxes('main');
+        pb.forEach((bx, i) => add(pb.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli', bx.x2 - bx.x1 - 2 * T, baseH, 1));
       }
     }
 
@@ -1893,7 +1902,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         out += `<rect x="${x0 + t}" y="${yBodyBot}" width="${toSvgX(zL.right) - (x0 + t)}" height="${yFloor - yBodyBot}" fill="#cbd5e1" stroke="${th.stroke}" stroke-width=".7"/>`;
         out += `<rect x="${toSvgX(zR.left)}" y="${yBodyBot}" width="${x0 + rw - t - toSvgX(zR.left)}" height="${yFloor - yBodyBot}" fill="#cbd5e1" stroke="${th.stroke}" stroke-width=".7"/>`;
       } else {
-        out += `<rect x="${x0 + t}" y="${yBodyBot}" width="${rw - 2 * t}" height="${yFloor - yBodyBot}" fill="#cbd5e1" stroke="${th.stroke}" stroke-width=".7"/>`;
+        // Each box has its own plinth panel between its own side panels
+        cabinetBoxes('main').forEach(bx => {
+          const px1 = x0 + (bx.x1 + T) * scale, px2 = x0 + (bx.x2 - T) * scale;
+          out += `<rect x="${px1}" y="${yBodyBot}" width="${px2 - px1}" height="${yFloor - yBodyBot}" fill="#cbd5e1" stroke="${th.stroke}" stroke-width=".7"/>`;
+        });
       }
     } else if (d.baseType === 'adjustable' && baseH > 0) {
       const legW = Math.max(4, rw * 0.025), legH = yFloor - yBodyBot;
@@ -1979,9 +1992,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       const isSel = state.selection.type === 'divider' && state.selection.id === dv.id;
       if (dv.split && !dv.partial) {
         // Separate boxes: two full-height side panels with a joint line between them
-        const md = cabModes(dv.zone), oy = zoneOuterY(dv.zone);
-        const yT = toSvgY(md.top === 'over' ? oy.top - T : oy.top);
-        const yB = toSvgY(md.bot === 'under' ? oy.bot + T : oy.bot);
+        const sy = splitSideY(dv.zone);
+        const yT = toSvgY(sy.top), yB = toSvgY(sy.bot);
         const h = Math.max(4, yB - yT);
         out += `<g class="svg-divider ${isSel ? 'is-selected' : ''}" data-divider="${dv.id}" style="cursor:ew-resize"><title>Ayrı kutu birleşimi D${i + 1} · Tıkla: seç · Sürükle: taşı</title>`;
         out += `<rect x="${px}" y="${yT}" width="${t}" height="${h}" fill="${isSel ? '#93c5fd' : th.panelSide}" stroke="${isSel ? '#1e3a8a' : th.stroke}" stroke-width=".7"/>`;
@@ -2314,7 +2326,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         addBox3(T, 0, 12, T + zL.right, baseH, d.D - 10, 0x94a3b8);
         addBox3(T + zR.left, 0, 12, d.W - T, baseH, d.D - 10, 0x94a3b8);
       } else {
-        addBox3(T, 0, 12, d.W - T, baseH, d.D - 10, 0x94a3b8);
+        cabinetBoxes('main').forEach(bx => addBox3(bx.x1 + T, 0, 12, bx.x2 - T, baseH, d.D - 10, 0x94a3b8));
       }
     } else if (d.baseType === 'adjustable' && baseH > 0) {
       const legR = 22;
@@ -2398,8 +2410,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     state.dividers.forEach(dv => {
       const z = zoneMap[dv.zone]; if (!z) return;
       if (dv.split && !dv.partial) {
-        const md = cabModes(dv.zone), oy = zoneOuterY(dv.zone);
-        const yT2 = md.top === 'over' ? oy.top - T : oy.top, yB2 = md.bot === 'under' ? oy.bot + T : oy.bot;
+        const sy = splitSideY(dv.zone), yT2 = sy.top, yB2 = sy.bot;
         addBox3(T + dv.x, yB2, 0, T + dv.x + T, yT2, d.D - backT, pal.side);
         addBox3(T + dv.x + T, yB2, 0, T + dv.x + 2 * T, yT2, d.D - backT, pal.side);
         return;
