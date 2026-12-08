@@ -1532,35 +1532,44 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     return { inset, extra, inner, groupH, depth, clear, boxW: inner - 2 * clear, recordW: inner - 2 * clear - 2 * T };
   }
 
+  // Normal (overlay) drawer fronts line up with the doors above them: the front covers the full
+  // slot of every door standing over the bay, and only ONE gap is taken off — exactly like a door.
+  // Without doors the front overlays to the panel centres (outer sides / box joints fully covered).
+  function drawerFrontSlot(bay, layout) {
+    const d = state.dims, T = d.T;
+    const bx1 = T + bay.left, bx2 = T + bay.right;
+    const lows = layout.map((dr, i) => ({ dr, i })).filter(o => o.dr.row !== 'upper');
+    if (lows.length) {
+      let cov = lows.filter(({ dr }) => Math.min(dr.x2, bx2) - Math.max(dr.x1, bx1) > (dr.x2 - dr.x1) * 0.5);
+      if (!cov.length) { const cx = (bx1 + bx2) / 2; cov = lows.filter(({ dr }) => cx >= dr.x1 - 0.5 && cx <= dr.x2 + 0.5); }
+      if (cov.length) return { x1: Math.min(...cov.map(c => c.dr.x1)), x2: Math.max(...cov.map(c => c.dr.x2)), y1: cov[0].dr.y1, doors: cov.map(c => c.i) };
+    }
+    const fulls = state.dividers.filter(dv => dv.zone === bay.zone && !dv.partial);
+    const lDv = fulls.find(dv => Math.abs(dv.x + dvW(dv) - bay.left) < 0.6);
+    const rDv = fulls.find(dv => Math.abs(dv.x - bay.right) < 0.6);
+    const x1 = lDv ? bx1 - (lDv.split ? T : T / 2) : (bay.left <= 0.5 ? 0 : bx1 - T / 2);
+    const x2 = rDv ? bx2 + (rDv.split ? T : T / 2) : (bay.right >= innerW() - 0.5 ? d.W : bx2 + T / 2);
+    return { x1, x2, y1: zoneOuterY(bay.zone).bot, doors: [] };
+  }
   function externalDrawerFaces(bays, layout = getDoorLayout()) {
-    const d = state.dims, dc = state.doors.count, gap = Math.max(0, state.doors.gap);
-    const faces = [], doorOccupied = layout.map(() => 0);
-    const mainBays = bays.filter(b => b.canDrawers);
-    const lowerDoors = layout.filter(dr => dr.row !== 'upper');
-    const doorAt = bay => {
-      const cx = d.T + (bay.left + bay.right) / 2;
-      return layout.findIndex(dr => dr.row !== 'upper' && cx >= dr.x1 - 0.5 && cx <= dr.x2 + 0.5);
-    };
-    const faceWidthForBay = bay => {
-      const di = doorAt(bay);
-      if (dc > 0 && lowerDoors.length === mainBays.length && di >= 0) return (layout[di].x2 - layout[di].x1) - gap;
-      return (bay.right - bay.left) - gap;
-    };
-
+    const gap = Math.max(0, state.doors.gap);
+    const faces = [], doorOccupied = layout.map(() => 0), slots = {};
     for (const [bayId, m] of Object.entries(state.modules)) {
       const bay = bays.find(b => b.id === bayId);
       if (!bay || !m || !m.count || (m.type || 'normal') !== 'normal') continue;
       const height = m.height * 10 + 50;
-      const faceWidth = faceWidthForBay(bay);
+      const slot = drawerFrontSlot(bay, layout);
+      const faceWidth = slot.x2 - slot.x1 - gap;
       if (height <= 0 || faceWidth <= 0) continue;
       const count = clamp(Number(m.count) || 0, 0, 10);
       for (let i = 0; i < count; i++) {
         faces.push({ name: `Çekmece B${bay.num}-${i + 1} ön kapak`, height, width: faceWidth });
       }
-      const di = doorAt(bay);
-      if (di >= 0) doorOccupied[di] += count * (height + gap);
+      slots[bayId] = { ...slot, height, count, width: faceWidth };
+      // every door over this bay gets shorter by the drawer stack (fronts + gaps)
+      slot.doors.forEach(di => { doorOccupied[di] = Math.max(doorOccupied[di], count * (height + gap)); });
     }
-    return { faces, doorOccupied };
+    return { faces, doorOccupied, slots };
   }
 
   // --- CUTTING LIST GENERATOR ---
@@ -1948,6 +1957,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       const b = bays.find(x => x.id === bayId);
       if (!b || !m || !m.count) continue;
       const isHidden = m.type === 'hidden';
+      if (!isHidden) continue; // normal drawer fronts are overlay parts → drawn in step 7b
       const hl = isHidden ? hiddenLayout(b, m) : null;
       const off = isHidden ? (hl.inset + T) * scale : 0;
       const xx = toSvgX(b.left) + off, ww = (b.right - b.left) * scale - 2 * off;
@@ -2035,6 +2045,28 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       out += `<rect class="svg-shelf ${isSel ? 'is-selected' : ''}" data-shelf="${sh.id}" x="${sx}" y="${sy}" width="${sw}" height="${t}" fill="${sh.fixed ? '#94a3b8' : th.shelf}" stroke="${th.stroke}" stroke-width=".7"><title>Raf ${i + 1} · Tıkla: üst/alt boşluk düzenle veya sil · Sürükle: taşı</title></rect>`;
       out += `<rect data-shelf="${sh.id}" x="${sx}" y="${sy - 4}" width="${sw}" height="${t + 8}" fill="transparent" style="cursor:ns-resize"/>`;
     });
+
+    // 7b. Normal drawer fronts — overlay, aligned with the doors above (same edges, same gaps)
+    {
+      const fGap = Math.max(0, state.doors.gap);
+      const fs = externalDrawerFaces(bays).slots;
+      for (const [bayId, sl] of Object.entries(fs)) {
+        const b = bays.find(x => x.id === bayId);
+        if (!b) continue;
+        const fx = x0 + (sl.x1 + fGap / 2) * scale, fw = sl.width * scale;
+        for (let j = 0; j < sl.count; j++) {
+          const yb = sl.y1 + fGap / 2 + j * (sl.height + fGap);
+          const fy = toSvgY(yb + sl.height), fh = sl.height * scale;
+          out += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="1" fill="${th.drawer}" fill-opacity=".96" stroke="${th.drawerStroke}" stroke-width=".9" pointer-events="none"/>`;
+          if (fw > 24 && fh > 10) {
+            out += `<line x1="${fx + fw * 0.38}" y1="${fy + fh * 0.33}" x2="${fx + fw * 0.62}" y2="${fy + fh * 0.33}" stroke="${th.drawerStroke}" stroke-width="1.3" stroke-linecap="round" pointer-events="none"/>`;
+            const fr = (dimLevel === 'detail' && fw > 64) ? partLookup.get(`Çekmece B${b.num}-${j + 1} ön kapak`) : null;
+            const dTxt = fr ? `Ç${j + 1} · ${fmt1(fr.width / 10)}×${fmt1(fr.length / 10)}` : `Ç${j + 1}`;
+            out += `<text x="${fx + fw / 2}" y="${fy + fh * 0.76}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1e40af" pointer-events="none">${dTxt}</text>`;
+          }
+        }
+      }
+    }
 
     // 8. Optional Semi-Transparent Door Overlay (separate rows for a split mezzanine)
     if (state.doors.show) {
@@ -2693,6 +2725,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         addBox3(T + b.left + hl.inset, b.yBottom, 16, T + b.left + hl.inset + T, b.yBottom + hl.groupH, 16 + boxD, pal.hid);
         addBox3(T + b.right - hl.inset - T, b.yBottom, 16, T + b.right - hl.inset, b.yBottom + hl.groupH, 16 + boxD, pal.hid);
         addBox3(T + b.left, b.yBottom + hl.groupH, 16, T + b.right, b.yBottom + hl.groupH + T, 16 + boxD, pal.hid);
+      }
+      if (!isHid) {
+        // Overlay fronts aligned with the doors + drawer boxes behind them
+        const sl = externalDrawerFaces(bays).slots[bayId];
+        if (!sl) continue;
+        const g3 = Math.max(0, state.doors.gap), boxH = m.height * 10;
+        for (let j = 0; j < sl.count; j++) {
+          const yb = sl.y1 + g3 / 2 + j * (sl.height + g3);
+          addBox3(sl.x1 + g3 / 2, yb, -18, sl.x2 - g3 / 2, yb + sl.height, 0, pal.drw);
+          const by = Math.max(b.yBottom + 4, yb + 20);
+          addBox3(T + b.left + 13, by, 1, T + b.right - 13, Math.min(by + boxH, b.yTopMin - 4), 1 + boxD, pal.drw);
+          const hw = Math.min(140, sl.width * 0.36), hMid = (sl.x1 + sl.x2) / 2;
+          addBox3(hMid - hw / 2, yb + sl.height * 0.62, -30, hMid + hw / 2, yb + sl.height * 0.62 + 12, -18, 0x334155);
+        }
+        continue;
       }
       for (let j = 0; j < n; j++) {
         const y1 = b.yBottom + 4 + j * (dh + 6);
