@@ -820,7 +820,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="canvas-hint" id="canvasHint"><span></span></div>
       <div class="cursor-badge" id="cursorBadge" hidden></div>
       <input id="dimEditor" class="dim-editor" type="text" inputmode="decimal" hidden aria-label="Ölçü değeri (cm)"/>
-      <svg id="frontSvg" viewBox="-135 -100 730 630" aria-label="Ölçülü teknik ön görünüş"></svg>
+      <svg id="frontSvg" viewBox="-150 -100 760 700" aria-label="Ölçülü teknik ön görünüş"></svg>
       <div id="iso3dContainer" aria-label="3D WebGL Önizleme" style="display:none;width:100%;height:100%;position:relative"></div>
 
       <div class="view-3d-controls" id="view3dControls" hidden>
@@ -1730,7 +1730,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
   // --- 2D TECHNICAL SVG RENDERER ---
   // 2D: zoom/pan works on the SVG viewBox (so mouse → mm conversion is always exact)
-  const BASE_VB = { x: -135, y: -100, w: 730, h: 630 };
+  const BASE_VB = { x: -150, y: -100, w: 760, h: 700 };
   let vb = { ...BASE_VB };
   let zoom = 1; // 3D camera zoom
   let dimLevel = 'detail'; // 'detail' | 'basic' | 'off'
@@ -2053,123 +2053,220 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       });
     }
 
-    // 9b. DETAILED PANEL LABELS — every panel shows its own cut size (same numbers as the cut list)
-    function detailPanelLabels({ line, tick, lbl, hdim }) {
+    // 9b. DETAILED PANEL DIMENSIONS — every panel gets a real dimension line (ticks + extension
+    // lines + value), same style as the main dimensions. Values come from the cut list.
+    function detailPanelLabels({ line, tick, lbl }) {
       let o = '';
-      const PC = '#7c2d12', SC = '#92400e';
-      const sz = r => r ? `${fmt1(r.length / 10)}` : '';
-      const rl = (x, y, txt, color = PC, size = 7.4) => txt ? `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${color}" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" transform="rotate(-90 ${x} ${y})">${txt}</text>` : '';
-      const tl = (x, y, txt, color = PC, size = 7.2, anchor = 'start') => txt ? `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="${anchor}" dominant-baseline="middle" fill="${color}" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round">${txt}</text>` : '';
       const P = n => partLookup.get(n);
-      const sideMid = (yA, yB) => (toSvgY(yA) + toSvgY(yB)) / 2;
-      const sideBotMm = d.baseType === 'plinth' ? 0 : baseH;
+      const v = r => r ? fmt1(r.length / 10) : '';
+      const GRAY = '#94a3b8';
+      // horizontal dimension: a..b at y, optional extension lines from srcY, label above (or below)
+      const hd = (a, b, y, txt, color, srcY = null, below = false, size = 7.6) => {
+        if (!txt || b - a < 5) return '';
+        let s2 = '';
+        if (srcY !== null) s2 += line(a, srcY, a, y + (y > srcY ? 3 : -3), GRAY, .5) + line(b, srcY, b, y + (y > srcY ? 3 : -3), GRAY, .5);
+        return s2 + line(a, y, b, y, color, .75) + tick(a, y, color) + tick(b, y, color) + lbl((a + b) / 2, below ? y + 6.5 : y - 6.5, txt, color, size);
+      };
+      // vertical dimension with a rotated label (side: -1 label left of line, +1 right)
+      const vd = (x, yTop, yBot, txt, color, side = -1, srcX = null, size = 7.4) => {
+        if (!txt || yBot - yTop < 8) return '';
+        let s2 = '';
+        if (srcX !== null) s2 += line(srcX, yTop, x + (x > srcX ? 3 : -3), yTop, GRAY, .5) + line(srcX, yBot, x + (x > srcX ? 3 : -3), yBot, GRAY, .5);
+        const lx = x + side * 6.5, ly = (yTop + yBot) / 2;
+        return s2 + line(x, yTop, x, yBot, color, .75) + tick(x, yTop, color) + tick(x, yBot, color) +
+          `<text x="${lx}" y="${ly}" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${color}" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" transform="rotate(-90 ${lx} ${ly})">${txt}</text>`;
+      };
+      const caption = (y, txt, color) => `<text x="${x0 - 8}" y="${y}" font-size="7" font-weight="800" text-anchor="end" dominant-baseline="middle" fill="${color}" letter-spacing=".2">${txt}</text>`;
+      const X = mmOuter => x0 + mmOuter * scale;           // outer mm (0 = outer left face)
+      const PANEL = '#7c2d12', SHELF = '#b45309', BOX = '#0f8a65', DOOR = '#175cd3', BASE = '#475569';
+      const split = mezzSplit();
+      const rowsBelow = [];   // { caption, color, segs:[{a,b,txt}] }
 
-      // Outer side panels (rotated, on the panel)
-      if (state.shape === 'rect' || (state.shape === 'mezzanine' && !mezzSplit())) {
-        const r = P('Yan panel');
-        o += rl(x0 + t / 2, sideMid(sideBotMm, d.H * 0.55), sz(r)) + rl(x0 + rw - t / 2, sideMid(sideBotMm, d.H * 0.55), sz(r));
-      } else if (mezzSplit()) {
-        const j = mezzGeom().joint, rL = P('Alt dolap yan paneli'), rU = P('Yüklük yan paneli');
-        [x0 + t / 2, x0 + rw - t / 2].forEach(sx => { o += rl(sx, sideMid(sideBotMm, j), sz(rL)) + rl(sx, sideMid(j, d.H), sz(rU), PC, 6.8); });
+      // ---- Top / bottom panels per box ----
+      const panelSegs = (zoneId, name, mode) => {
+        const bx = cabinetBoxes(zoneId);
+        return bx.map((b, i) => {
+          const r = P(name + (bx.length > 1 ? ` K${i + 1}` : ''));
+          if (!r) return null;
+          const full = mode === 'over' || mode === 'under';
+          return { a: X(full ? b.x1 : b.x1 + T), b: X(full ? b.x2 : b.x2 - T), txt: v(r) };
+        }).filter(Boolean);
+      };
+      let topSegs = [];
+      if (split) {
+        topSegs = panelSegs('upper', 'Yüklük üst tablası', cabModes('upper').top);
+        rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: panelSegs('main', 'Alt tabla', cabModes('main').bot) });
+        rowsBelow.push({ caption: 'ALT DOLAP ÜST', color: PANEL, segs: panelSegs('main', 'Alt dolap üst tablası', cabModes('main').top) });
+        rowsBelow.push({ caption: 'YÜKLÜK ALT', color: PANEL, segs: panelSegs('upper', 'Yüklük alt tablası', cabModes('upper').bot) });
+      } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+        topSegs = panelSegs('main', 'Üst tabla', d.topMode);
+        rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: panelSegs('main', 'Alt tabla', d.bottomMode) });
+        if (state.shape === 'mezzanine') {
+          const r = P('Yüklük ara tablası');
+          if (r) rowsBelow.push({ caption: 'ARA TABLA', color: PANEL, segs: [{ a: X(T), b: X(d.W - T), txt: v(r) }] });
+        }
+      }
+      else if (state.shape === 'sloped-left' || state.shape === 'sloped-right') {
+        const c = state.shapeCfg, flat = clamp(c.slopeFlatW, 0, iw - 200), span = Math.max(100, iw - flat);
+        const rS = P('Eğimli tavan üst tablası'), rF = P('Düz tavan üst tablası');
+        if (rF) topSegs = [state.shape === 'sloped-left' ? { a: X(T + span), b: X(d.W - T), txt: v(rF) } : { a: X(T), b: X(T + flat), txt: v(rF) }];
+        if (rS) {
+          // aligned dimension parallel to the sloped ceiling panel, offset outwards
+          const L = state.shape === 'sloped-left';
+          const ax = L ? x0 : toSvgX(flat), ay = L ? toSvgY(outerTopAt(0)) : y0;
+          const bx = L ? toSvgX(span) : x0 + rw, by = L ? y0 : toSvgY(outerTopAt(iw));
+          const len = Math.hypot(bx - ax, by - ay) || 1, nx = (by - ay) / len, ny = -(bx - ax) / len;
+          const off = 16, sgn = ny < 0 ? 1 : -1;
+          const ox = nx * off * sgn, oy = ny * off * sgn;
+          const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+          const mxp = (ax + bx) / 2 + ox * 1.45, myp = (ay + by) / 2 + oy * 1.45;
+          o += line(ax, ay, ax + ox * 1.2, ay + oy * 1.2, GRAY, .5) + line(bx, by, bx + ox * 1.2, by + oy * 1.2, GRAY, .5);
+          o += line(ax + ox, ay + oy, bx + ox, by + oy, PANEL, .75) + tick(ax + ox, ay + oy, PANEL) + tick(bx + ox, by + oy, PANEL);
+          o += `<text x="${mxp}" y="${myp}" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${PANEL}" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round" transform="rotate(${ang} ${mxp} ${myp})">Eğimli ${v(rS)}</text>`;
+        }
+        const rB = P('Alt tabla');
+        if (rB) rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: [{ a: X(d.bottomMode === 'under' ? 0 : T), b: X(d.bottomMode === 'under' ? d.W : d.W - T), txt: v(rB) }] });
+      } else if (state.shape === 'stepped-left' || state.shape === 'stepped-right') {
+        const sw = clamp(state.shapeCfg.stepWidth, 300, iw - 300);
+        const rH = P('Yüksek üst tabla'), rK = P('Kademe üst tablası');
+        if (state.shape === 'stepped-left') topSegs = [rK && { a: X(T), b: X(sw), txt: `Kademe ${v(rK)}` }, rH && { a: X(T + sw), b: X(d.W - T), txt: v(rH) }].filter(Boolean);
+        else topSegs = [rH && { a: X(T), b: X(T + iw - sw), txt: v(rH) }, rK && { a: X(T + iw - sw + T), b: X(d.W - T), txt: `Kademe ${v(rK)}` }].filter(Boolean);
+        const rB = P('Alt tabla');
+        if (rB) rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: [{ a: X(d.bottomMode === 'under' ? 0 : T), b: X(d.bottomMode === 'under' ? d.W : d.W - T), txt: v(rB) }] });
+      } else if (state.shape === 'bridge') {
+        const zL = zones[0], zB = zones[1], zR = zones[2];
+        const rT = P('Üst tabla (Tam boy)'), rK = P('Kule alt tablası'), rKb = P('Köprü alt tablası');
+        if (rT) topSegs = [{ a: X(d.topMode === 'over' ? 0 : T), b: X(d.topMode === 'over' ? d.W : d.W - T), txt: v(rT) }];
+        if (rK) rowsBelow.push({ caption: 'KULE ALT', color: PANEL, segs: [{ a: X(T + zL.left), b: X(T + zL.right), txt: v(rK) }, { a: X(T + zR.left), b: X(T + zR.right), txt: v(rK) }] });
+        if (rKb) rowsBelow.push({ caption: 'KÖPRÜ ALT', color: PANEL, segs: [{ a: X(T + zB.left), b: X(T + zB.right), txt: v(rKb) }] });
+      }
+      if (topSegs.length) {
+        const yRow = y0 - 44;
+        o += caption(yRow, 'ÜST TABLA', PANEL);
+        topSegs.forEach(sg => { o += hd(sg.a, sg.b, yRow, sg.txt, PANEL, y0); });
+      }
+
+      // ---- Plinth ----
+      if (d.baseType === 'plinth' && baseH > 0 && state.shape === 'bridge') {
+        const r = P('Baza ön paneli (Kule)'), zL = zones[0], zR = zones[2];
+        if (r) rowsBelow.push({ caption: 'BAZA', color: BASE, segs: [{ a: X(T), b: X(T + zL.right), txt: `${v(r)} × ${fmt1(r.width / 10)}` }, { a: X(T + zR.left), b: X(d.W - T), txt: `${v(r)} × ${fmt1(r.width / 10)}` }] });
+      }
+      if (d.baseType === 'plinth' && baseH > 0 && state.shape !== 'bridge') {
+        const bx = cabinetBoxes('main');
+        rowsBelow.push({ caption: 'BAZA', color: BASE, segs: bx.map((b, i) => {
+          const r = P(bx.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli');
+          return r ? { a: X(b.x1 + T), b: X(b.x2 - T), txt: `${v(r)} × ${fmt1(r.width / 10)}` } : null;
+        }).filter(Boolean) });
+      }
+
+      // ---- Doors (when shown): widths as rows, heights as vertical dims in the door ----
+      if (state.doors.show) {
+        const lay = getDoorLayout(), occ = externalDrawerFaces(bays, lay).doorOccupied, gap = Math.max(0, state.doors.gap);
+        const lowSegs = [], upSegs = [];
+        let no = 0;
+        lay.forEach((dr, di) => {
+          let w = dr.x2 - dr.x1 - gap, h = dr.y2 - dr.y1 - gap;
+          const yBotMm = dr.y1 + (dr.row === 'upper' ? 0 : (occ[di] || 0));
+          if (dr.row !== 'upper') {
+            no++;
+            h -= occ[di] || 0;
+            const r = P(split ? `Kapak ${no} (alt dolap)` : `Kapak ${no}`);
+            if (r) { h = r.length; w = r.width; }
+          }
+          (dr.row === 'upper' ? upSegs : lowSegs).push({ a: X(dr.x1) + 1.5, b: X(dr.x2) - 1.5, txt: fmt1(w / 10) });
+          const vx = X(dr.x1) + (dr.x2 - dr.x1) * scale * 0.5;
+          o += vd(vx, toSvgY(dr.y2) + 2, toSvgY(yBotMm) - 2, `${fmt1(h / 10)}`, DOOR, 1);
+        });
+        if (lowSegs.length) rowsBelow.push({ caption: split ? 'ALT KAPAK' : 'KAPAK', color: DOOR, segs: lowSegs });
+        if (upSegs.length) rowsBelow.push({ caption: 'YÜKLÜK KAPAK', color: DOOR, segs: upSegs });
+      }
+
+      // ---- Separate boxes ----
+      const boxSegs = zoneId => cabinetBoxes(zoneId).map((b, i) => ({ a: X(b.x1), b: X(b.x2), txt: `K${i + 1} · ${fmt1((b.x2 - b.x1) / 10)}` }));
+      if (cabinetBoxes('main').length > 1) rowsBelow.push({ caption: split ? 'ALT KUTULAR' : 'KUTULAR', color: BOX, segs: boxSegs('main') });
+      if (split && cabinetBoxes('upper').length > 1) rowsBelow.push({ caption: 'YÜKLÜK KUTULAR', color: BOX, segs: boxSegs('upper') });
+
+      // draw rows under the cabinet
+      rowsBelow.filter(r => r.segs.length).forEach((r, k) => {
+        const yRow = yFloor + 18 + k * 16;
+        o += caption(yRow, r.caption, r.color);
+        r.segs.forEach(sg => { o += hd(sg.a, sg.b, yRow, sg.txt, r.color, k === 0 ? yFloor : null); });
+      });
+
+      // ---- Side panels (vertical, outside left / right) ----
+      const sideDim = (x, name, botMm, side, color = PANEL) => {
+        const r = P(name);
+        if (!r) return '';
+        return vd(x, toSvgY(botMm + r.length), toSvgY(botMm), `${v(r)}`, color, side, side < 0 ? x0 : x0 + rw);
+      };
+      const sideBot = zoneId => {
+        const md = cabModes(zoneId);
+        if (!(zoneId === 'upper' && split) && d.baseType === 'plinth') return 0;
+        const ob = zoneOuterY(zoneId).bot;
+        return md.bot === 'under' ? ob + T : ob;
+      };
+      // keep clear of the shape-specific height dims at x0-24 (left) and H / step dims on the right
+      const leftBusy = state.shape === 'mezzanine' || state.shape === 'sloped-left' || state.shape === 'stepped-left';
+      const xL = x0 - (leftBusy ? 82 : 46), xR = x0 + rw + ((state.shape === 'stepped-right' || state.shape === 'sloped-right') ? 104 : 78);
+      if (split) {
+        o += sideDim(xL, 'Alt dolap yan paneli', sideBot('main'), -1);
+        o += sideDim(xL, 'Yüklük yan paneli', sideBot('upper'), -1);
+      } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+        o += sideDim(xL, 'Yan panel', sideBot('main'), -1);
       } else {
         const names = {
           'sloped-left': ['Alçak yan panel (Eğimli)', 'Yüksek yan panel'], 'sloped-right': ['Yüksek yan panel', 'Alçak yan panel (Eğimli)'],
           'stepped-left': ['Alçak yan panel (Kademe)', 'Yüksek yan panel'], 'stepped-right': ['Yüksek yan panel', 'Alçak yan panel (Kademe)'],
           bridge: ['Dış yan panel', 'Dış yan panel']
         }[state.shape] || [];
-        o += rl(x0 + t / 2, sideMid(sideBotMm, outerTopAt(0)), sz(P(names[0])));
-        o += rl(x0 + rw - t / 2, sideMid(sideBotMm, outerTopAt(iw)), sz(P(names[1])));
-      }
-
-      // Top / bottom panels per box (text just inside the box, left-aligned)
-      const boxRow = (zoneId, topName, botName, yTopMm, yBotMm) => {
-        const bx = cabinetBoxes(zoneId);
-        bx.forEach((b, i) => {
-          const sfx = bx.length > 1 ? ` K${i + 1}` : '';
-          const tx = x0 + (b.x1 + T) * scale + 4;
-          const rT = P(topName + sfx), rB = P(botName + sfx);
-          if (rT) o += tl(tx, toSvgY(yTopMm - T) + 6, `Üst ${sz(rT)}`, PC, 6.8);
-          if (rB) o += tl(tx, toSvgY(yBotMm + T) - 6, `Alt ${sz(rB)}`, PC, 6.8);
-        });
-      };
-      if (mezzSplit()) {
-        const j = mezzGeom().joint;
-        boxRow('main', 'Alt dolap üst tablası', 'Alt tabla', j, baseH);
-        boxRow('upper', 'Yüklük üst tablası', 'Yüklük alt tablası', d.H, j);
-      } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
-        boxRow('main', 'Üst tabla', 'Alt tabla', d.H, baseH);
-        if (state.shape === 'mezzanine') {
-          const deck = P('Yüklük ara tablası');
-          if (deck) o += tl(x0 + t + 4, toSvgY(mezzGeom().lowerTop) - 6, `Ara tabla ${sz(deck)}`, PC, 6.8);
+        const sb = d.baseType === 'plinth' ? 0 : baseH + (d.bottomMode === 'under' ? T : 0);
+        o += sideDim(xL, names[0], sb, -1);
+        if (names[1] !== names[0]) o += sideDim(xR, names[1], sb, 1);
+        if (state.shape === 'stepped-left' || state.shape === 'stepped-right') {
+          const sw = clamp(state.shapeCfg.stepWidth, 300, iw - 300);
+          const xin = state.shape === 'stepped-left' ? sw - T : iw - sw;
+          const r = P('Kademe ara dikmesi');
+          if (r) o += vd(toSvgX(xin) + t + 5, y0 + t, yBodyBot - t, v(r), PANEL, 1);
+        }
+        if (state.shape === 'bridge') {
+          const zL = zones[0], zR = zones[2], r = P('Niş iç yan paneli');
+          if (r) {
+            o += vd(toSvgX(zL.right) + t + 5, y0 + t, yBodyBot, v(r), PANEL, 1);
+            o += vd(toSvgX(zR.left) - t - 5, y0 + t, yBodyBot, v(r), PANEL, -1);
+          }
         }
       }
 
-      // Box widths (separate boxes) — green chain under the cabinet / above the mezzanine
-      const boxChain = (zoneId, y, src) => {
-        const bx = cabinetBoxes(zoneId);
-        if (bx.length < 2) return;
-        bx.forEach((b, i) => { o += hdim(x0 + b.x1 * scale, x0 + b.x2 * scale, y, `K${i + 1} · ${fmt1((b.x2 - b.x1) / 10)}`, src, '#0f8a65'); });
-      };
-      boxChain('main', yFloor + 26, yFloor);
-      if (mezzSplit()) boxChain('upper', y0 - 38, y0);
-
-      // Dividers: cut height rotated on the divider
+      // ---- Dividers: vertical dim just right of each divider ----
       state.dividers.forEach((dv, i) => {
         const z = zoneMap[dv.zone];
         if (!z) return;
-        const px = toSvgX(dv.x) + dvW(dv) * scale / 2;
+        const xr = toSvgX(dv.x) + dvW(dv) * scale + 5;
         if (dv.split && !dv.partial) {
           const sy = splitSideY(dv.zone);
-          const nm = mezzSplit() ? (dv.zone === 'upper' ? 'Yüklük yan paneli' : 'Alt dolap yan paneli') : 'Yan panel';
-          o += rl(px, toSvgY(sy.top) + (toSvgY(sy.bot) - toSvgY(sy.top)) * 0.62, `2× ${sz(P(nm))}`, '#0f8a65', 6.8);
+          const nm = split ? (dv.zone === 'upper' ? 'Yüklük yan paneli' : 'Alt dolap yan paneli') : 'Yan panel';
+          o += vd(xr, toSvgY(sy.top), toSvgY(sy.bot), `2× ${v(P(nm))}`, BOX, 1);
           return;
         }
         const yB = dv.partial ? dv.yBottom : z.yBottom, yT = dv.partial ? dv.yTop : z.yTopFn(dv.x);
-        const r = P(dv.partial ? `Kısmi dikme D${i + 1}` : `Dikme D${i + 1} (${z.label})`);
-        o += rl(px, toSvgY(yT) + (toSvgY(yB) - toSvgY(yT)) * 0.62, sz(r));
+        o += vd(xr, toSvgY(yT), toSvgY(yB), v(P(dv.partial ? `Kısmi dikme D${i + 1}` : `Dikme D${i + 1} (${z.label})`)), PANEL, 1);
       });
 
-      // Shelves: length centred above each shelf
+      // ---- Shelves: small dimension line right above each shelf ----
       state.shelves.forEach((sh, i) => {
         const b = bays.find(x => x.id === sh.bayId);
         if (!b) return;
         const r = P(`${sh.fixed ? 'Sabit raf' : 'Raf'} ${i + 1} · B${b.num}`);
         const span = shelfSpanInBay(b, sh.y);
-        if (r && span.width * scale > 22) o += tl(toSvgX(span.x1) + span.width * scale * 0.38, toSvgY(sh.y + T) - 4.5, `${sh.fixed ? 'S ' : ''}${sz(r)}`, SC, 6.8, 'middle');
+        const a = toSvgX(span.x1) + 1, bb = toSvgX(span.x1 + span.width) - 1;
+        if (r && bb - a > 20) o += hd(a, bb, toSvgY(sh.y + T) - 4, `${sh.fixed ? 'S ' : ''}${v(r)}`, SHELF, null, false, 7);
       });
 
-      // Hanger rods: rod length
+      // ---- Hanger rods: dimension under the rod ----
       state.rods.forEach(rd => {
         const b = bays.find(x => x.id === rd.bayId);
-        if (b && (b.right - b.left) * scale > 40) o += tl(toSvgX(b.left) + 5, toSvgY(rd.y) + 8, `Askı ${fmt1((b.right - b.left) / 10)}`, '#475569', 6.4);
+        if (b && (b.right - b.left) * scale > 30) o += hd(toSvgX(b.left) + 2, toSvgX(b.right) - 2, toSvgY(rd.y) + 7, `Askı ${fmt1((b.right - b.left) / 10)}`, '#64748b', null, true, 6.6);
       });
-
-      // Plinth panels
-      if (d.baseType === 'plinth' && baseH > 0 && (yFloor - yBodyBot) > 7) {
-        const bx = state.shape === 'bridge' ? [] : cabinetBoxes('main');
-        bx.forEach((b, i) => {
-          const r = P(bx.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli');
-          if (r) o += tl(x0 + ((b.x1 + b.x2) / 2) * scale, (yBodyBot + yFloor) / 2, `Baza ${fmt1(r.length / 10)}×${fmt1(r.width / 10)}`, '#334155', 6.4, 'middle');
-        });
-      }
-
-      // Doors (when shown): width × height in the middle of each door
-      if (state.doors.show) {
-        const lay = getDoorLayout(), occ = externalDrawerFaces(bays, lay).doorOccupied, gap = Math.max(0, state.doors.gap);
-        let no = 0;
-        lay.forEach((dr, di) => {
-          let w = dr.x2 - dr.x1 - gap, h = dr.y2 - dr.y1 - gap;
-          if (dr.row !== 'upper') {
-            no++;
-            h -= occ[di] || 0;
-            const r = P(mezzSplit() ? `Kapak ${no} (alt dolap)` : `Kapak ${no}`);
-            if (r) { h = r.length; w = r.width; }
-          }
-          const cx = x0 + ((dr.x1 + dr.x2) / 2) * scale;
-          const cy = (toSvgY(dr.y2) + toSvgY(dr.y1 + (dr.row === 'upper' ? 0 : (occ[di] || 0)))) / 2;
-          o += `<text x="${cx}" y="${cy + 16}" font-size="7.4" font-weight="800" text-anchor="middle" fill="#175cd3" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round">${fmt1(w / 10)} × ${fmt1(h / 10)}</text>`;
-        });
-      }
       return o;
     }
 
@@ -2199,7 +2296,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
       let m = '<g pointer-events="none">';
       // Outer Width & Height
-      m += hdim(x0, x0 + rw, y0 - 52, `${fmt(d.W / 10)} cm`, y0, '#0f172a', 'W');
+      m += hdim(x0, x0 + rw, y0 - (dimLevel === 'detail' ? 64 : 52), `${fmt(d.W / 10)} cm`, y0, '#0f172a', 'W');
       m += vdim(x0 + rw + 58, y0, yFloor, `${fmt(d.H / 10)} cm`, x0 + rw, '#0f172a', true, 'H');
       if (baseH > 0) m += vdim(x0 + rw + 20, yBodyBot, yFloor, `${fmt(baseH / 10)}`, x0 + rw, '#64748b', true, 'baseH');
 
