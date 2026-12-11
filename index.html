@@ -874,7 +874,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="table-toolbar">
         <span class="hint" style="margin:0">Tablo hücrelerine tıklayarak ölçü/adet düzenleyebilir, <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantlarını seçebilirsin.</span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <label class="merge-toggle" title="Aynı en/boy ve bantlamaya sahip parçaları tek satırda toplar (tablo, CSV, rapor ve optimizasyon)"><input type="checkbox" id="chkMergeParts"/> Aynı ölçüleri birleştir</label>
+          <label class="merge-toggle" title="Tabloda aynı en/boy ve bantlamaya sahip parçaları tek satırda gösterir. PDF, tedarikçi listesi, CSV ve optimizasyon çıktıları her zaman birleşik verilir."><input type="checkbox" id="chkMergeParts"/> Aynı ölçüleri birleştir</label>
           <button type="button" class="btn btn-primary btn-sm" id="btnAddManualPart">＋ Manuel Parça Ekle</button>
         </div>
       </div>
@@ -4409,9 +4409,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     .replace(/\s*·\s*B\d+/g, '').replace(/\s+B\d+(-\d+)?/g, '').replace(/\s+D\d+/g, '')
     .replace(/\s*\([^)]*\)/g, '').replace(/\s+\d+$/, '').trim();
   function partFlags(r) { return r._flags || bandFlags(r); }
-  function exportParts() {
+  // Aynı ölçü + aynı bantlama → tek satır, adetler toplanır.
+  // forOutput: çıktılarda (PDF, tedarikçi, CSV, optimizasyon) ad sade kalır; adet zaten ayrı sütunda.
+  function mergedParts(forOutput = false) {
     const rows = computeParts();
-    if (!mergeParts) return rows;
     const groups = new Map();
     rows.forEach(r => {
       const f = bandFlags(r);
@@ -4422,11 +4423,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     });
     return [...groups.values()].map(g => {
       if (g._names.length === 1) return g;
-      const uniq = [...new Set(g._names.map(partBaseName))];
+      const uniq = [...new Set(g._names.map(partBaseName))].filter(Boolean);
       const head = uniq.length <= 3 ? uniq.join(' / ') : uniq.slice(0, 3).join(' / ') + ` +${uniq.length - 3}`;
-      return { ...g, name: `${head} · ${g._names.length} kalem` };
+      return { ...g, name: forOutput ? head : `${head} · ${g._names.length} kalem` };
     });
   }
+  // Düzenleme tablosu: anahtar açıksa birleşik, kapalıysa parça parça
+  function exportParts() { return mergeParts ? mergedParts() : computeParts(); }
+  // Bütün çıktılar her zaman birleşik verilir
+  function outputParts() { return mergedParts(true); }
   $('chkMergeParts').checked = mergeParts;
   $('chkMergeParts').addEventListener('change', e => {
     mergeParts = e.target.checked;
@@ -5044,7 +5049,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
   $('btnSendOptimizer').addEventListener('click', () => {
     if (!validDims()) return toast('Önce dış ölçüleri kontrol edin.', 'warn');
-    const items = exportParts().map((r, i) => ({
+    const items = outputParts().map((r, i) => ({
       id: Date.now() + i, name: r.name,
       h: r.length / 10, w: r.width / 10, q: r.qty, rot: true,
       ...partFlags(r)
@@ -5055,7 +5060,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
   $('btnExportCsv').addEventListener('click', () => {
     const cell = v => '"' + String(v).replaceAll('"', '""') + '"';
-    const rows = exportParts();
+    const rows = outputParts();
     const lines = [
       ['Parça', 'Uzunluk (cm)', 'Genişlik (cm)', 'Adet', 'Bantlama'],
       ...rows.map(r => {
@@ -5155,7 +5160,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     if (!w) return toast('Rapor penceresi engellendi. Açılır pencerelere izin verin.', 'warn');
     const svgHtml = captureCleanSvg();
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const parts = exportParts();
+    const parts = outputParts();
     let totalQty = 0, totalArea = 0, bandLen = 0;
     const rowsHtml = parts.map((r, i) => {
       const f = partFlags(r);
@@ -5233,7 +5238,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <div><h2>Bölmeler</h2><table><thead><tr><th class="c">Göz</th><th>Bölge</th><th class="r">Net En (cm)</th><th class="r">Net Yük. (cm)</th><th>İçerik</th></tr></thead><tbody>${bayRows}</tbody></table></div>
           <div><h2>Aksesuar Özeti</h2>${hw.length ? `<ul class="hw">${hw.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note">Standart gövde</p>'}<p class="note">Menteşe ve pim adetleri tahminidir; kapak ağırlığı ve rafa göre kontrol edin.</p></div>
         </div>
-        <h2>Kesim Listesi${mergeParts ? ' (aynı ölçüler birleştirildi)' : ''}</h2>
+        <h2>Kesim Listesi</h2>
         <table><thead><tr><th class="c">#</th><th>Parça Adı</th><th class="r">Uzunluk (cm)</th><th class="r">Genişlik (cm)</th><th class="r">Adet</th><th>Bantlama</th><th class="c">✓</th></tr></thead><tbody>${rowsHtml}</tbody></table>
         <p class="note">U1/U2: uzun kenarlar · K1/K2: kısa kenarlar. Ölçüler cm cinsindendir.</p>
         <div class="sign"><div>Hazırlayan</div><div>Kontrol</div><div>Müşteri Onayı</div></div>
@@ -5647,7 +5652,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     let prepared = null; // hazırlanan PDF dosyası (ayarlar değişince sıfırlanır)
 
     function supRows() {
-      return exportParts().map(r => {
+      return outputParts().map(r => {
         const f = partFlags(r);
         return { boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
           pb: String((f.b1 ? 1 : 0) + (f.b2 ? 1 : 0)).replace(/^0$/, ''),
@@ -5743,7 +5748,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     }
     function openSup() {
       if (!validDims()) return toast('Önce dış ölçüleri kontrol edin.', 'warn');
-      if (!exportParts().length) return toast('Kesim listesinde parça yok.', 'warn');
+      if (!outputParts().length) return toast('Kesim listesinde parça yok.', 'warn');
       q('spMalz').value = prefs.malzeme; q('spPvc').value = PVC_LIST.includes(prefs.pvc) ? prefs.pvc : '0,40';
       q('spSip').value = prefs.siparis; q('spAcik').checked = prefs.acik !== false;
       q('spPrint').style.display = isMobile() ? 'none' : '';
@@ -5785,7 +5790,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         const el = fillDoc(d); d.body.appendChild(el);
         const imgs = [...el.querySelectorAll('img')].map(im => new Promise(r => { if (im.complete && im.naturalWidth) r(); else { im.onload = r; im.onerror = r; } }));
         return Promise.all(imgs).then(() => {
-          const n = exportParts().length;
+          const n = outputParts().length;
           const scale = n > 100 ? 2.10 : (n > 45 ? 2.35 : 2.65);
           const renderAt = (sc, quality) => {
             // Ayarlar çerçevenin kendi nesnesi olmalı; yoksa kütüphane dizileri tanımıyor.
