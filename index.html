@@ -5089,31 +5089,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     render();
     return svg.outerHTML;
   }
-  // 3D snapshot for the report (works even while the 2D view is active)
-  function capture3DImage() {
-    if (typeof THREE === 'undefined') return '';
-    const prev = { a: state.isoAngle, p: state.isoPitch, z: zoom };
-    try {
-      state.isoAngle = 30; state.isoPitch = 14; zoom = 1.05;
-      renderIso3D();
-      if (!t3.renderer) return '';
-      t3.renderer.setSize(1000, 760, false);
-      t3.camera.aspect = 1000 / 760; t3.camera.updateProjectionMatrix();
-      updateThreeCamera();
-      return t3.renderer.domElement.toDataURL('image/png');
-    } catch { return ''; }
-    finally {
-      state.isoAngle = prev.a; state.isoPitch = prev.p; zoom = prev.z;
-      if (state.viewMode === '3d') renderIso3D();
-    }
-  }
-
   $('btnPrintReport').addEventListener('click', () => {
     if (!validDims()) return toast('Önce dış ölçüleri kontrol edin.', 'warn');
     const w = window.open('', '_blank');
     if (!w) return toast('Rapor penceresi engellendi. Açılır pencerelere izin verin.', 'warn');
     const svgHtml = captureCleanSvg();
-    const img3d = capture3DImage();
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const parts = exportParts();
     let totalQty = 0, totalArea = 0, bandLen = 0;
@@ -5159,7 +5139,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
       .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px}
       .stat small{display:block;color:#64748b;font-size:10px;margin-bottom:2px}.stat strong{font-size:13.5px}
-      .views{display:grid;grid-template-columns:${img3d ? '3fr 2fr' : '1fr'};gap:12px;margin-bottom:16px}
+      .views{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
       .drawing{border:1px solid #dbe3ee;border-radius:8px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
       .drawing svg{width:100%;max-height:520px;height:auto}
       .drawing img{width:100%;height:auto}
@@ -5188,7 +5168,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
         <div class="views">
           <div class="drawing">${svgHtml}<div class="cap">Ölçülü ön görünüş</div></div>
-          ${img3d ? `<div class="drawing"><img src="${img3d}" alt="3D görünüş"/><div class="cap">3D görünüş</div></div>` : ''}
         </div>
         <div class="two">
           <div><h2>Bölmeler</h2><table><thead><tr><th class="c">Göz</th><th>Bölge</th><th class="r">Net En (cm)</th><th class="r">Net Yük. (cm)</th><th>İçerik</th></tr></thead><tbody>${bayRows}</tbody></table></div>
