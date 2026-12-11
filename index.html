@@ -634,8 +634,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
               <div class="field"><label for="equalBayCount">Eşit Göz Sayısı</label><input id="equalBayCount" type="number" min="1" max="12" value="3"/></div>
               <button type="button" class="btn btn-primary btn-sm" id="btnApplyEqualDividers">Eşit Böl</button>
             </div>
+            <button type="button" class="btn btn-soft btn-sm btn-block" id="btnApplyEqualDoors" style="margin-top:6px" title="Dikmeleri, her göze bir kapak gelecek ve bütün kapaklar eşit olacak şekilde yerleştirir">◫ Kapaklara Göre Eşit Böl</button>
             <div class="preview-bar" id="equalDividerPreview"></div>
             <div class="hint" id="equalDividerInfo"></div>
+            <div class="hint" id="equalDoorInfo"></div>
           </div>
 
           <div class="section-title" style="margin-top:12px">Mevcut Dikmeler <span>Seçip tek tek silebilirsin</span></div>
@@ -1349,10 +1351,34 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     rows.forEach(r => {
       const boxes = cabinetBoxes(r.zone);
       const counts = distributeCount(r.count, boxes.map(b => b.x2 - b.x1));
+      // Kapak birleşimleri dikme ortasına oturur (atölyedeki ölçüm: kenar kapak dıştan → dikme ortası,
+      // iç kapak dikme ortası → dikme ortası). Yakınında dikme olmayan birleşimler eşit bölünür.
+      const T = d.T;
+      const centers = state.dividers
+        .filter(dv => dv.zone === r.zone && !dv.partial && !dv.split)
+        .map(dv => T + dv.x + T / 2).sort((a, c) => a - c);
       boxes.forEach((b, bi) => {
         const n = counts[bi];
-        const w = (b.x2 - b.x1) / Math.max(1, n);
-        for (let i = 0; i < n; i++) doors.push({ row: r.tag, box: bi, x1: b.x1 + i * w, x2: b.x1 + (i + 1) * w, y1: r.y1, y2: r.y2, i, n });
+        if (!n) return;
+        const span = b.x2 - b.x1, mod = span / n, tol = mod * 0.15;
+        const inBox = centers.filter(c => c > b.x1 + 1 && c < b.x2 - 1);
+        const edges = new Array(n + 1).fill(null);
+        edges[0] = b.x1; edges[n] = b.x2;
+        let last = b.x1;
+        for (let i = 1; i < n; i++) {
+          const ideal = b.x1 + i * mod;
+          let best = null;
+          inBox.forEach(c => { if (c > last + 1 && Math.abs(c - ideal) <= tol && (best === null || Math.abs(c - ideal) < Math.abs(best - ideal))) best = c; });
+          if (best !== null) { edges[i] = best; last = best; }
+        }
+        // Dikmeye oturmayan birleşimleri komşu sabit noktalar arasında eşit dağıt
+        let a = 0;
+        for (let i = 1; i <= n; i++) {
+          if (edges[i] === null) continue;
+          for (let k = a + 1; k < i; k++) edges[k] = edges[a] + (edges[i] - edges[a]) * (k - a) / (i - a);
+          a = i;
+        }
+        for (let i = 0; i < n; i++) doors.push({ row: r.tag, box: bi, x1: edges[i], x2: edges[i + 1], y1: r.y1, y2: r.y2, i, n });
       });
     });
     return doors;
@@ -2207,9 +2233,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
             const r = P(split ? `Kapak ${no} (alt dolap)` : `Kapak ${no}`);
             if (r) { h = r.length; w = r.width; }
           }
-          (dr.row === 'upper' ? upSegs : lowSegs).push({ a: X(dr.x1) + 1.5, b: X(dr.x2) - 1.5, txt: fmt1(w / 10) });
+          (dr.row === 'upper' ? upSegs : lowSegs).push({ a: X(dr.x1) + 1.5, b: X(dr.x2) - 1.5, txt: fmt(w / 10) });
           const vx = X(dr.x1) + (dr.x2 - dr.x1) * scale * 0.5;
-          o += vd(vx, toSvgY(dr.y2) + 2, toSvgY(yBotMm) - 2, `${fmt1(h / 10)}`, DOOR, 1);
+          o += vd(vx, toSvgY(dr.y2) + 2, toSvgY(yBotMm) - 2, `${fmt(h / 10)}`, DOOR, 1);
         });
         if (lowSegs.length) rowsBelow.push({ caption: split ? 'ALT KAPAK' : 'KAPAK', color: DOOR, segs: lowSegs });
         if (upSegs.length) rowsBelow.push({ caption: 'YÜKLÜK KAPAK', color: DOOR, segs: upSegs });
@@ -4285,6 +4311,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const net = (activeZ.right - activeZ.left - (n - 1) * state.dims.T) / n / 10;
     $('equalDividerPreview').innerHTML = Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join('');
     $('equalDividerInfo').textContent = `${activeZ.label}: ${n} eşit göz · Net ${fmt(net)} cm`;
+    {
+      const T0 = state.dims.T, mod = (activeZ.right - activeZ.left + 2 * T0) / n;
+      $('equalDoorInfo').textContent = n > 1
+        ? `Kapaklara göre: ${n} eşit kapak (${fmt((mod - Math.max(0, state.doors.gap)) / 10)} cm) · kenar göz ${fmt((mod - 1.5 * T0) / 10)} cm, iç göz ${fmt((mod - T0) / 10)} cm`
+        : '';
+    }
 
     // Bay selectors (Shelf & Drawer tabs) — always synced with active canvas bay
     const curBay = getSelectedBay(bays);
@@ -4639,6 +4671,32 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     }
     state.selection = { type: 'bay', id: `${z.id}-0` };
     pushHistory(); render(); toast(`${z.label} → ${n} eşit göze bölündü`, 'ok');
+  });
+  // Kapaklara göre eşit böl: dikme ortaları dış ölçünün n eşit noktasına gelir → bütün kapaklar eşit.
+  // Kenar gözler dikme kalınlığının yarısı kadar dar olur (kenarda yan tabla tam, dikmede yarım kalınlık düşer).
+  $('btnApplyEqualDoors').addEventListener('click', async () => {
+    const n = clamp(Math.floor(parseNum($('equalBayCount').value, 3)), 2, 12);
+    const z = getZones().find(x => x.id === $('dividerZone').value) || getZones()[0];
+    const T = state.dims.T, outerL = z.left - T, mod = (z.right - z.left + 2 * T) / n;
+    if (mod - 1.5 * T < 80) return toast('Bu genişlikte istenen sayıda göz oluşturulamıyor.', 'warn');
+    const hasContent = state.shelves.some(s => s.bayId.startsWith(z.id + '-')) || Object.keys(state.modules).some(k => k.startsWith(z.id + '-'));
+    if (hasContent) {
+      const ok = await askConfirm('Kapaklara Göre Eşit Böl', `${z.label} içindeki mevcut raflar ve çekmeceler temizlenerek ${n} göz oluşturulacak. Devam edilsin mi?`, 'Böl');
+      if (!ok) return;
+    }
+    state.dividers = state.dividers.filter(dv => dv.zone !== z.id);
+    state.shelves = state.shelves.filter(s => !s.bayId.startsWith(z.id + '-'));
+    state.rods = state.rods.filter(r => !r.bayId.startsWith(z.id + '-'));
+    Object.keys(state.modules).forEach(k => { if (k.startsWith(z.id + '-')) delete state.modules[k]; });
+    for (let i = 1; i < n; i++) {
+      const center = outerL + i * mod;
+      state.dividers.push({ id: uid(), zone: z.id, x: Math.round((center - T / 2) * 10) / 10, partial: false, yBottom: null, yTop: null });
+    }
+    if (z.id === 'main') state.doors.count = n;
+    state.selection = { type: 'bay', id: `${z.id}-0` };
+    syncInputsFromState();
+    pushHistory(); render();
+    toast(`${z.label} → ${n} göz · ${n} eşit kapak (${fmt((mod - Math.max(0, state.doors.gap)) / 10)} cm)`, 'ok');
   });
   $('btnClearDividers').addEventListener('click', async () => {
     if (!state.dividers.length) return;
