@@ -89,6 +89,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .btn-danger:hover:not(:disabled){background:#fee2e2;border-color:#fca5a5}
 .btn-sm{padding:5px 9px;font-size:11px;border-radius:7px}
 .btn-block{width:100%}
+#btnRestoreParts[hidden]{display:none}
+.del-col{width:34px;text-align:center}
+.row-del{width:26px;height:26px;border-radius:6px;border:1px solid var(--danger-border);background:var(--danger-soft);color:var(--danger);font-weight:700;cursor:pointer;line-height:1;padding:0}
+.row-del:hover{background:#fee2e2;border-color:#fca5a5}
 
 /* MAIN STUDIO LAYOUT */
 .studio{
@@ -875,6 +879,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <span class="hint" style="margin:0">Tablo hücrelerine tıklayarak ölçü/adet düzenleyebilir, <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantlarını seçebilirsin.</span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <label class="merge-toggle" title="Tabloda aynı en/boy ve bantlamaya sahip parçaları tek satırda gösterir. PDF, tedarikçi listesi, CSV ve optimizasyon çıktıları her zaman birleşik verilir."><input type="checkbox" id="chkMergeParts"/> Aynı ölçüleri birleştir</label>
+          <button type="button" class="btn btn-soft btn-sm" id="btnRestoreParts" hidden title="Kesim listesinden silinen satırları geri getir">↺ Silinenleri geri getir</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnAddManualPart">＋ Manuel Parça Ekle</button>
         </div>
       </div>
@@ -888,6 +893,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
               <th class="num">Genişlik (cm)</th>
               <th class="num">Adet</th>
               <th>Bantlama · 4 Kenar</th>
+              <th class="del-col" aria-label="Sil"></th>
             </tr>
           </thead>
           <tbody id="partsBody"></tbody>
@@ -1163,6 +1169,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     banding: {},
     partOverrides: {},
     manualParts: [],
+    removedParts: [], // kesim listesinden silinen parçaların kaynak adları
     // Selection & UI
     selection: { type: 'bay', id: 'main-0' }, // type: 'bay'|'divider'|'shelf'|'rod'
     clipboard: null
@@ -1174,7 +1181,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     return JSON.stringify({
       shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
       dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts
+      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
     });
   }
   function pushHistory() {
@@ -1746,8 +1753,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       }
     }
 
+    const removed = new Set(state.removedParts || []);
     return [
-      ...out.map(r => ({ ...r, _sourceName: r.name, ...(state.partOverrides[r.name] || {}) })),
+      ...out.filter(r => !removed.has(r.name)).map(r => ({ ...r, _sourceName: r.name, ...(state.partOverrides[r.name] || {}) })),
       ...state.manualParts.map(r => ({ ...r }))
     ];
   }
@@ -4418,11 +4426,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       const f = bandFlags(r);
       const key = [r.length, r.width, f.b1 ? 1 : 0, f.b2 ? 1 : 0, f.e1 ? 1 : 0, f.e2 ? 1 : 0].join('|');
       const g = groups.get(key);
-      if (g) { g.qty += r.qty; g._names.push(r.name); }
-      else groups.set(key, { name: r.name, length: r.length, width: r.width, qty: r.qty, _flags: f, _names: [r.name], _merged: true });
+      const src = { name: r._sourceName || null, mid: r._manualId || null };
+      if (g) { g.qty += r.qty; g._names.push(r.name); g._sources.push(src); }
+      else groups.set(key, { name: r.name, length: r.length, width: r.width, qty: r.qty, _flags: f, _names: [r.name], _sources: [src], _merged: true });
     });
     return [...groups.values()].map(g => {
-      if (g._names.length === 1) return g;
+      if (g._names.length === 1) {
+        // Tek parçalık grup: düzenlenebilir kalsın (ölçü/bant değişikliği doğru parçaya yazılır)
+        const one = { ...g, _merged: false, _sourceName: g._sources[0].name || undefined, _manualId: g._sources[0].mid || undefined };
+        return one;
+      }
       const uniq = [...new Set(g._names.map(partBaseName))].filter(Boolean);
       const head = uniq.length <= 3 ? uniq.join(' / ') : uniq.slice(0, 3).join(' / ') + ` +${uniq.length - 3}`;
       return { ...g, name: forOutput ? head : `${head} · ${g._names.length} kalem` };
@@ -4432,6 +4445,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function exportParts() { return mergeParts ? mergedParts() : computeParts(); }
   // Bütün çıktılar her zaman birleşik verilir
   function outputParts() { return mergedParts(true); }
+  $('btnRestoreParts').addEventListener('click', () => {
+    state.removedParts = [];
+    pushHistory(); render();
+    toast('Silinen satırlar geri getirildi', 'ok');
+  });
   $('chkMergeParts').checked = mergeParts;
   $('chkMergeParts').addEventListener('change', e => {
     mergeParts = e.target.checked;
@@ -4495,19 +4513,33 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         grid.appendChild(lab);
       }
       tdBand.appendChild(grid);
-      if (r._manualId) {
-        const del = document.createElement('button');
-        del.type = 'button'; del.className = 'btn btn-danger btn-sm'; del.style.marginLeft = '6px'; del.textContent = 'Sil';
-        del.addEventListener('click', () => {
-          state.manualParts = state.manualParts.filter(x => x._manualId !== r._manualId);
-          pushHistory(); renderPartsTable();
-        });
-        tdBand.appendChild(del);
-      }
       tr.appendChild(tdBand);
+      // Satır sil: silinen satır tabloda ve bütün çıktılarda (tedarikçi, rapor, CSV, optimizasyon) yer almaz
+      const tdDel = document.createElement('td');
+      tdDel.className = 'del-col';
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'row-del'; del.textContent = '✕';
+      del.title = r._merged ? `Bu satırı sil (${r._names.length} parça)` : 'Bu satırı sil';
+      del.setAttribute('aria-label', del.title);
+      del.addEventListener('click', () => {
+        const sources = r._merged ? r._sources : [{ name: r._sourceName || null, mid: r._manualId || null }];
+        const rm = new Set(state.removedParts || []);
+        sources.forEach(src => {
+          if (src.mid) state.manualParts = state.manualParts.filter(x => x._manualId !== src.mid);
+          else if (src.name) rm.add(src.name);
+        });
+        state.removedParts = [...rm];
+        pushHistory(); render();
+        toast(`"${r.name}" kesim listesinden silindi · Geri Al ile dönebilirsin`, 'ok');
+      });
+      tdDel.appendChild(del);
+      tr.appendChild(tdDel);
       tbody.appendChild(tr);
     });
 
+    const nRemoved = (state.removedParts || []).length;
+    $('btnRestoreParts').hidden = !nRemoved;
+    $('btnRestoreParts').textContent = `↺ Silinenleri geri getir (${nRemoved})`;
     $('totalQty').textContent = fmt(totalQty);
     $('typeCount').textContent = String(rows.length);
     $('totalArea').textContent = totalArea.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
@@ -5078,7 +5110,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       app: 'Acanlar Dolap Çizim Sistemi', version: '2.0',
       shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
       dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts
+      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
     };
     downloadFile('acanlar-proje-v2.json', JSON.stringify(payload, null, 2), 'application/json');
     toast('Proje dosyası kaydedildi', 'ok');
@@ -5101,6 +5133,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         state.banding = j.banding || {};
         state.partOverrides = j.partOverrides || {};
         state.manualParts = j.manualParts || [];
+        state.removedParts = j.removedParts || [];
       } else if (j.dimensions && Array.isArray(j.dividers)) {
         // Backward compatibility with V1.7 / V1.8 JSON files!
         state.shape = 'rect';
@@ -5134,7 +5167,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     if (!ok) return;
     state.shape = 'rect';
     state.dims = { W: 1800, H: 2200, D: 600, T: 18, topMode: 'between', bottomMode: 'between', baseType: 'adjustable', baseH: 100, baseInset: 10, plinthDepth: 500 };
-    state.dividers = []; state.shelves = []; state.rods = []; state.modules = {}; state.banding = {}; state.partOverrides = {}; state.manualParts = [];
+    state.dividers = []; state.shelves = []; state.rods = []; state.modules = {}; state.banding = {}; state.partOverrides = {}; state.manualParts = []; state.removedParts = [];
     state.selection = { type: 'bay', id: 'main-0' };
     syncInputsFromState(); pushHistory(); render();
     toast('Yeni boş dolap oluşturuldu');
@@ -5375,7 +5408,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         version: '2.0',
         shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
         dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-        modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts
+        modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
       }
     };
   }
@@ -5394,6 +5427,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     state.banding = j.banding || {};
     state.partOverrides = j.partOverrides || {};
     state.manualParts = j.manualParts || [];
+    state.removedParts = j.removedParts || [];
     activeProjectId = rec.id;
     $('dbProjName').value = rec.name || '';
     $('dbProjCustomer').value = rec.customer || '';
