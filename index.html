@@ -93,6 +93,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .del-col{width:34px;text-align:center}
 .row-del{width:26px;height:26px;border-radius:6px;border:1px solid var(--danger-border);background:var(--danger-soft);color:var(--danger);font-weight:700;cursor:pointer;line-height:1;padding:0}
 .row-del:hover{background:#fee2e2;border-color:#fca5a5}
+.del-col{white-space:nowrap}
+.row-reset{width:26px;height:26px;border-radius:6px;border:1px solid #f5d08a;background:#fff7e0;color:#9a6700;font-weight:700;cursor:pointer;line-height:1;padding:0;margin-right:4px}
+.row-reset:hover{background:#ffefc2}
+.part-input.edited{background:#fff4d6;border-color:#f0c35a;color:#7a4b00;font-weight:700}
+.edited-key{background:#fff4d6;border:1px solid #f0c35a;border-radius:4px;padding:0 4px;color:#7a4b00;font-weight:700}
 
 /* MAIN STUDIO LAYOUT */
 .studio{
@@ -876,9 +881,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
 
       <div class="table-toolbar">
-        <span class="hint" style="margin:0">Tablo hücrelerine tıklayarak ölçü/adet düzenleyebilir, <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantlarını seçebilirsin.</span>
+        <span class="hint" style="margin:0">Hücrelere tıklayıp ölçü/adet düzeltebilirsin; düzeltmeler <strong>sadece kesim listesi ve tedarikçi/PDF/CSV çıktılarına</strong> yansır, çizim değişmez. Düzeltilen hücreler <span class="edited-key">sarı</span> görünür (üzerine gel: sistem ölçüsü). <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantlarını seçebilirsin.</span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <label class="merge-toggle" title="Tabloda aynı en/boy ve bantlamaya sahip parçaları tek satırda gösterir. PDF, tedarikçi listesi, CSV ve optimizasyon çıktıları her zaman birleşik verilir."><input type="checkbox" id="chkMergeParts"/> Aynı ölçüleri birleştir</label>
+          <button type="button" class="btn btn-soft btn-sm" id="btnResetOverrides" hidden title="Tablodaki elle yapılan ölçü/ad/adet düzeltmelerini kaldırıp sistemin hesapladığı ölçülere döner">↺ Elle düzeltmeleri sıfırla</button>
           <button type="button" class="btn btn-soft btn-sm" id="btnRestoreParts" hidden title="Kesim listesinden silinen satırları geri getir">↺ Silinenleri geri getir</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnAddManualPart">＋ Manuel Parça Ekle</button>
         </div>
@@ -1608,7 +1614,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   // --- CUTTING LIST GENERATOR ---
-  function computeParts() {
+  // Sistemin hesapladığı ham ölçüler: çizim bu listeyi kullanır, tablodaki elle düzeltmeler buraya yansımaz.
+  function computeSystemParts() {
     const d = state.dims, T = d.T, iw = innerW(), bays = getBays();
     const baseH = effectiveBaseH();
     const bodyH = d.baseType === 'plinth' ? d.H : d.H - baseH;
@@ -1753,9 +1760,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       }
     }
 
+    return out;
+  }
+  // Kesim listesi (tablo + tedarikçi/PDF/CSV çıktıları): sistem ölçüleri + elle yapılan düzeltmeler.
+  // _sys: sistemin hesapladığı orijinal değerler (düzeltilen hücreyi işaretlemek ve geri almak için).
+  function computeParts() {
     const removed = new Set(state.removedParts || []);
     return [
-      ...out.filter(r => !removed.has(r.name)).map(r => ({ ...r, _sourceName: r.name, ...(state.partOverrides[r.name] || {}) })),
+      ...computeSystemParts().filter(r => !removed.has(r.name)).map(r => ({ ...r, _sourceName: r.name, _sys: { name: r.name, length: r.length, width: r.width, qty: r.qty }, ...(state.partOverrides[r.name] || {}) })),
       ...state.manualParts.map(r => ({ ...r }))
     ];
   }
@@ -1840,8 +1852,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const bays = getBays();
     const zones = getZones();
     const zoneMap = Object.fromEntries(zones.map(z => [z.id, z]));
-    // Cut-list sizes (incl. manual edits in the table) for on-panel labels
-    const partLookup = new Map(dimLevel === 'detail' ? computeParts().map(r => [r._sourceName || r.name, r]) : []);
+    // Parça üstü etiketler sistemin hesapladığı ölçüleri gösterir (kesim listesindeki elle düzeltmeler çizimi etkilemez)
+    const partLookup = new Map(dimLevel === 'detail' ? computeSystemParts().map(r => [r.name, r]) : []);
     let out = '';
 
     // 1. Outer cabinet silhouette background
@@ -4426,14 +4438,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       const f = bandFlags(r);
       const key = [r.length, r.width, f.b1 ? 1 : 0, f.b2 ? 1 : 0, f.e1 ? 1 : 0, f.e2 ? 1 : 0].join('|');
       const g = groups.get(key);
-      const src = { name: r._sourceName || null, mid: r._manualId || null };
+      const src = { name: r._sourceName || null, mid: r._manualId || null, sys: r._sys || null };
       if (g) { g.qty += r.qty; g._names.push(r.name); g._sources.push(src); }
       else groups.set(key, { name: r.name, length: r.length, width: r.width, qty: r.qty, _flags: f, _names: [r.name], _sources: [src], _merged: true });
     });
     return [...groups.values()].map(g => {
       if (g._names.length === 1) {
         // Tek parçalık grup: düzenlenebilir kalsın (ölçü/bant değişikliği doğru parçaya yazılır)
-        const one = { ...g, _merged: false, _sourceName: g._sources[0].name || undefined, _manualId: g._sources[0].mid || undefined };
+        const one = { ...g, _merged: false, _sourceName: g._sources[0].name || undefined, _manualId: g._sources[0].mid || undefined, _sys: g._sources[0].sys || undefined };
         return one;
       }
       const uniq = [...new Set(g._names.map(partBaseName))].filter(Boolean);
@@ -4449,6 +4461,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     state.removedParts = [];
     pushHistory(); render();
     toast('Silinen satırlar geri getirildi', 'ok');
+  });
+  $('btnResetOverrides').addEventListener('click', () => {
+    state.partOverrides = {};
+    pushHistory(); renderPartsTable();
+    toast('Kesim listesi sistem ölçülerine döndü · Geri Al ile dönebilirsin', 'ok');
   });
   $('chkMergeParts').checked = mergeParts;
   $('chkMergeParts').addEventListener('change', e => {
@@ -4469,6 +4486,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       totalQty += r.qty;
       totalArea += (r.length * r.width * r.qty) / 1e6;
       const tr = document.createElement('tr');
+      // Birleşik satırda ölçü değişikliği gruptaki bütün parçalara yazılır; ad ve adet salt okunur kalır.
+      const srcs = r._merged ? r._sources : [{ name: r._sourceName || null, mid: r._manualId || null, sys: r._sys || null }];
+      const sysOf = col => {
+        const vals = srcs.map(s => s.sys ? s.sys[col] : undefined);
+        if (vals.some(v => v === undefined)) return undefined;
+        return vals.every(v => v === vals[0]) ? vals[0] : undefined;
+      };
+      const showVal = (col, v) => col === 'name' || col === 'qty' ? String(v) : fmt(v / 10);
+      let rowEdited = false;
       for (const [col, val, isNum] of [['name', r.name, false], ['length', fmt(r.length / 10), true], ['width', fmt(r.width / 10), true], ['qty', r.qty, true]]) {
         const td = document.createElement('td');
         if (isNum) td.className = 'num';
@@ -4476,23 +4502,40 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         inp.className = 'part-input' + (isNum ? ' num-in' : '');
         inp.value = val;
         inp.type = col === 'qty' ? 'number' : 'text';
-        if (r._merged) { inp.readOnly = true; inp.title = r._names.join('\n'); }
+        const lockedMerged = r._merged && (col === 'name' || col === 'qty');
+        if (lockedMerged) { inp.readOnly = true; inp.title = r._names.join('\n'); }
+        else if (r._merged) inp.title = 'Değişiklik bu satırdaki tüm parçalara uygulanır:\n' + r._names.join('\n');
         if (col === 'qty') { inp.min = '1'; inp.step = '1'; }
-        inp.addEventListener('change', () => {
+        // Sistem ölçüsünden farklıysa işaretle
+        const sysVal = r._merged ? (col === 'length' || col === 'width' ? sysOf(col) : undefined) : (r._sys ? r._sys[col] : undefined);
+        const anyOverride = srcs.some(s => s.name && state.partOverrides[s.name] && state.partOverrides[s.name][col] !== undefined);
+        if (anyOverride && (sysVal === undefined || sysVal !== r[col])) {
+          inp.classList.add('edited');
+          rowEdited = true;
+          const sysTxt = sysVal !== undefined ? showVal(col, sysVal) + (isNum && col !== 'qty' ? ' cm' : '') : 'parçaya göre değişiyor';
+          inp.title = `Elle düzeltildi · Sistem: ${sysTxt}\nÇizim sistem ölçüsüyle kalır, yalnızca kesim listesi/çıktılar değişir.` + (r._merged ? '\n\n' + r._names.join('\n') : '');
+        }
+        if (!lockedMerged) inp.addEventListener('change', () => {
           const parsed = col === 'name' ? inp.value.trim() : parseNum(inp.value, -1) * (col === 'qty' ? 1 : 10);
           if ((col === 'name' && !parsed) || (col !== 'name' && parsed <= 0)) { renderPartsTable(); return; }
-          if (r._manualId) {
-            const target = state.manualParts.find(x => x._manualId === r._manualId);
-            if (target) target[col] = col === 'qty' ? Math.round(parsed) : parsed;
-          } else {
-            const key = r._sourceName || r.name;
-            state.partOverrides[key] = { ...(state.partOverrides[key] || {}), [col]: col === 'qty' ? Math.round(parsed) : parsed };
-          }
+          const v = col === 'qty' ? Math.round(parsed) : col === 'name' ? parsed : Math.round(parsed * 10) / 10;
+          srcs.forEach(src => {
+            if (src.mid) {
+              const target = state.manualParts.find(x => x._manualId === src.mid);
+              if (target) target[col] = v;
+            } else if (src.name) {
+              const cur = { ...(state.partOverrides[src.name] || {}) };
+              // Sistem değerine geri dönüldüyse düzeltmeyi kaldır
+              if (src.sys && src.sys[col] === v) delete cur[col]; else cur[col] = v;
+              if (Object.keys(cur).length) state.partOverrides[src.name] = cur; else delete state.partOverrides[src.name];
+            }
+          });
           pushHistory(); renderPartsTable();
         });
         td.appendChild(inp);
         tr.appendChild(td);
       }
+      if (rowEdited) tr.classList.add('row-edited');
 
       const tdBand = document.createElement('td');
       const grid = document.createElement('div');
@@ -4532,6 +4575,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         pushHistory(); render();
         toast(`"${r.name}" kesim listesinden silindi · Geri Al ile dönebilirsin`, 'ok');
       });
+      if (rowEdited) {
+        const rst = document.createElement('button');
+        rst.type = 'button'; rst.className = 'row-reset'; rst.textContent = '↺';
+        rst.title = 'Sistem ölçüsüne geri dön'; rst.setAttribute('aria-label', rst.title);
+        rst.addEventListener('click', () => {
+          srcs.forEach(src => { if (src.name) delete state.partOverrides[src.name]; });
+          pushHistory(); renderPartsTable();
+          toast('Satır sistem ölçüsüne döndü', 'ok');
+        });
+        tdDel.appendChild(rst);
+      }
       tdDel.appendChild(del);
       tr.appendChild(tdDel);
       tbody.appendChild(tr);
@@ -4540,6 +4594,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const nRemoved = (state.removedParts || []).length;
     $('btnRestoreParts').hidden = !nRemoved;
     $('btnRestoreParts').textContent = `↺ Silinenleri geri getir (${nRemoved})`;
+    const sysNames = new Set(computeSystemParts().map(x => x.name));
+    const nEdited = Object.keys(state.partOverrides || {}).filter(k => sysNames.has(k) && Object.keys(state.partOverrides[k] || {}).length).length;
+    $('btnResetOverrides').hidden = !nEdited;
+    $('btnResetOverrides').textContent = `↺ Elle düzeltmeleri sıfırla (${nEdited})`;
     $('totalQty').textContent = fmt(totalQty);
     $('typeCount').textContent = String(rows.length);
     $('totalArea').textContent = totalArea.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
@@ -5212,7 +5270,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const totalDrawers = Object.values(state.modules).reduce((sum, m) => sum + (m.count || 0), 0);
     const hw = [
       (() => {
-        const doors = computeParts().filter(r => (r.name.startsWith('Kapak ') || r.name.startsWith('Yüklük kapağı')));
+        const doors = computeSystemParts().filter(r => (r.name.startsWith('Kapak ') || r.name.startsWith('Yüklük kapağı')));
         if (!doors.length) return '';
         const n = doors.reduce((a, r) => a + r.qty, 0);
         const hinges = doors.reduce((a, r) => a + r.qty * (r.length <= 1000 ? 2 : r.length <= 1500 ? 3 : r.length <= 2000 ? 4 : 5), 0);
