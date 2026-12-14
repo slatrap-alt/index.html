@@ -2725,6 +2725,14 @@ body.mode-kitchen .kitchen{display:grid}
       m += hdim(x0, x0 + rw, y0 - (dimLevel === 'detail' ? 64 : 52), `${fmt(d.W / 10)} cm`, y0, '#0f172a', 'W');
       m += vdim(x0 + rw + 58, y0, yFloor, `${fmt(d.H / 10)} cm`, x0 + rw, '#0f172a', true, 'H');
       if (baseH > 0) m += vdim(x0 + rw + 20, yBodyBot, yFloor, `${fmt(baseH / 10)}`, x0 + rw, '#64748b', true, 'baseH');
+      // Derinlik: ön görünüşte görünmediği için sağ üstte gerçek ölçekte ayrı ölçü çizgisi (tıklayınca düzenlenir)
+      {
+        const dc = '#7c3aed', dw = Math.min(d.D * scale, rw), dy = yFloor + (dimLevel === 'detail' ? 64 : 40);
+        const dx2 = x0 + rw, dx1 = dx2 - dw;
+        m += line(dx1, dy, dx2, dy, dc, .9) + tick(dx1, dy, dc) + tick(dx2, dy, dc);
+        
+        m += elbl((dx1 + dx2) / 2, dy + 11, `Derinlik ${fmt(d.D / 10)} cm`, dc, 8.8, 'D');
+      }
 
       // Shape-specific outer dims
       if (state.shape === 'sloped-left') {
@@ -3693,6 +3701,7 @@ body.mode-kitchen .kitchen{display:grid}
     const c = state.shapeCfg, d = state.dims;
     if (kind === 'W') return d.W;
     if (kind === 'H') return d.H;
+    if (kind === 'D') return d.D;
     if (kind === 'baseH') return d.baseH;
     if (kind === 'mezzH') return c.mezzHeight;
     if (kind === 'mezzOuter') return d.H - mezzGeom().joint;
@@ -3737,7 +3746,7 @@ body.mode-kitchen .kitchen{display:grid}
     const [kind, a, b] = key.split(':');
     if (Math.abs((currentDimValue(key) ?? -1) - mm) < 0.5) return;
     const c = state.shapeCfg;
-    if (kind === 'W' || kind === 'H' || kind === 'baseH') {
+    if (kind === 'W' || kind === 'H' || kind === 'D' || kind === 'baseH') {
       const k = kind === 'baseH' ? 'baseH' : kind;
       changeDims(() => { state.dims[k] = mm; });
       syncInputsFromState(); pushHistory(); render();
