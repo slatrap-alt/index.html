@@ -90,6 +90,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .btn-sm{padding:5px 9px;font-size:11px;border-radius:7px}
 .btn-block{width:100%}
 #btnRestoreParts[hidden]{display:none}
+#btnResetOverrides[hidden],#kitchenApp .btn[hidden]{display:none}
 .del-col{width:34px;text-align:center}
 .row-del{width:26px;height:26px;border-radius:6px;border:1px solid var(--danger-border);background:var(--danger-soft);color:var(--danger);font-weight:700;cursor:pointer;line-height:1;padding:0}
 .row-del:hover{background:#fee2e2;border-color:#fca5a5}
@@ -464,6 +465,76 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .drawer-diagram-grid{grid-template-columns:1fr}
   .template-grid{grid-template-columns:1fr}
 }
+
+/* ===== UYGULAMA MODU (Gardırop / Mutfak) ===== */
+#appModeSeg button{min-width:76px}
+#appModeSeg button.active{background:#fcd392;color:#3b2506}
+body.mode-kitchen .studio{display:none!important}
+body.mode-kitchen .topbar-center > .icon-group:not(.k-only),
+body.mode-kitchen #btnNewProject,body.mode-kitchen #btnTemplates,body.mode-kitchen #btnProjectsDb,
+body.mode-kitchen .topbar-center > .seg-control:not(#appModeSeg),
+body.mode-kitchen #btnPrintReport,body.mode-kitchen #btnSupplierList,body.mode-kitchen #btnSendOptimizer{display:none!important}
+body:not(.mode-kitchen) .k-only{display:none!important}
+
+/* ===== MUTFAK ===== */
+.kitchen{display:none;max-width:1920px;margin:0 auto;padding:12px;grid-template-columns:318px minmax(420px,1fr) 318px;grid-template-rows:minmax(600px,calc(100vh - 150px)) auto;gap:12px}
+body.mode-kitchen .kitchen{display:grid}
+.kitchen .k-left{grid-column:1;grid-row:1;border-top:3px solid #c88326}
+.kitchen .k-center{grid-column:2;grid-row:1;border-top:3px solid #0f2952}
+.kitchen .k-right{grid-column:3;grid-row:1;border-top:3px solid #175cd3}
+.kitchen .k-bottom{grid-column:1 / -1;grid-row:2;border-top:3px solid #0f8a65}
+.k-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:7px 8px;background:#f1f5fb;border-bottom:1px solid var(--border);flex:0 0 auto}
+.k-tab{border:1px solid transparent;background:transparent;color:var(--ink-soft);border-radius:7px;padding:7px 2px;font-size:11px;font-weight:700;text-align:center}
+.k-tab:hover{background:#e4edf8;color:var(--ink)}
+.k-tab.active{background:#c88326;color:#fff;box-shadow:0 2px 6px rgba(200,131,38,.28)}
+.k-pane{display:none}
+.k-pane.active{display:block}
+.k-scroll{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin}
+.k-std-pic{display:block;width:100%;height:auto;margin:2px 0 8px;border:1px solid var(--border);border-radius:8px;background:#fbfcfe}
+.k-sum-line{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;color:var(--ink-soft)}
+.k-sum-line b{color:var(--ink)}
+.k-palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.k-pre{border:1.5px solid var(--border);background:var(--surface-alt);border-radius:9px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:var(--ink-soft);position:relative}
+.k-pre:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
+.k-pre svg{width:46px;height:34px}
+.k-pre span{font-size:10.5px;font-weight:700;line-height:1.15}
+.k-pre .k-pre-del{position:absolute;top:2px;right:3px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;padding:0 3px;border-radius:4px}
+.k-pre .k-pre-del:hover{background:var(--danger-soft);color:var(--danger)}
+.k-rowpick{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
+.k-rowpick button{border:1.5px solid var(--border);background:#fff;border-radius:8px;padding:7px 4px;font-size:11px;font-weight:800;color:var(--ink-soft)}
+.k-rowpick button.active{border-color:#c88326;background:#fef5e7;color:#9a5b0c}
+.k-stage{flex:1;min-height:0;position:relative;background:linear-gradient(#fafcff,#f1f5fa);overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px}
+.k-stage svg{width:100%;height:100%;max-height:100%;display:block;user-select:none;touch-action:none}
+.k-stage svg .k-mod{cursor:grab}
+.k-stage svg .k-mod.dragging{opacity:.55;cursor:grabbing}
+.k-legend{display:flex;gap:10px;flex-wrap:wrap;padding:7px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);background:#fff}
+.k-legend b{color:var(--ink)}
+.k-legend .bad{color:var(--danger);font-weight:800}
+.k-legend .ok{color:var(--success);font-weight:800}
+.k-fit{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:11.5px}
+.k-fit .v{font-weight:800;text-align:right}
+.k-fit .v.bad{color:var(--danger)}
+.k-fit .v.ok{color:var(--success)}
+.k-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;border:1.5px dashed var(--border);border-radius:10px}
+.k-modlist .item-row .item-tag{min-width:30px;text-align:center}
+.k-head-tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:#0f2952;color:#fff}
+.k-iconrow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.k-iconrow .btn{padding:6px 4px}
+.kitchen .table-toolbar .hint{max-width:760px}
+.k-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.k-acc span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--surface-alt);border:1px solid var(--border);color:var(--ink-soft)}
+.k-acc span b{color:var(--ink)}
+.k-btn-top{background:rgba(255,255,255,.1)}
+.k-warn{color:var(--danger);font-weight:700}
+@media(max-width:1220px){
+  .kitchen{grid-template-columns:300px minmax(360px,1fr);grid-template-rows:minmax(540px,68vh) auto auto}
+  .kitchen .k-right{grid-column:1 / -1;grid-row:2}
+  .kitchen .k-bottom{grid-column:1 / -1;grid-row:3}
+}
+@media(max-width:860px){
+  body.mode-kitchen .kitchen{display:flex;flex-direction:column;padding:8px}
+  .k-stage{min-height:380px;height:56vh}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -481,6 +552,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 
   <div class="topbar-center">
+    <div class="seg-control" id="appModeSeg" role="tablist" aria-label="Program bölümü">
+      <button type="button" class="active" data-app-mode="wardrobe" title="Gardırop / dolap çizimi">Gardırop</button>
+      <button type="button" data-app-mode="kitchen" title="Modül modül mutfak dolabı çizimi">Mutfak</button>
+    </div>
+    <div class="icon-group k-only">
+      <button type="button" class="icon-btn" id="kBtnUndo" title="Geri al (Ctrl+Z)" disabled>↶ Geri Al</button>
+      <button type="button" class="icon-btn" id="kBtnRedo" title="İleri al (Ctrl+Y)" disabled>↷ İleri Al</button>
+    </div>
+    <button type="button" class="icon-btn k-only" id="kBtnNew" title="Boş yeni bir mutfak projesine başla">＋ Yeni Mutfak</button>
+    <button type="button" class="icon-btn k-only" id="kBtnProjects" style="background:rgba(15,138,101,.28);border-color:rgba(110,231,183,.45);color:#d1fae5">💾 Mutfak Projeleri</button>
     <div class="icon-group">
       <button type="button" class="icon-btn" id="btnUndo" title="Geri al (Ctrl+Z)" disabled>↶ Geri Al</button>
       <button type="button" class="icon-btn" id="btnRedo" title="İleri al (Ctrl+Y)" disabled>↷ İleri Al</button>
@@ -495,6 +576,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 
   <div class="topbar-actions">
+    <button type="button" class="btn btn-primary k-only" id="kBtnPrint">▤ PDF / Rapor</button>
+    <button type="button" class="btn btn-soft k-only" id="kBtnSupplier" title="Mutfak kesim listesini tedarikçi formatında çıkarır">✉ Tedarikçi Listesi</button>
+    <button type="button" class="btn btn-accent k-only" id="kBtnOptimizer">↗ Optimizasyona Aktar</button>
     <button type="button" class="btn btn-primary" id="btnPrintReport">▤ PDF / Rapor</button>
     <button type="button" class="btn btn-soft" id="btnSupplierList" title="Kesim listesi programıyla aynı tasarımda tedarikçi çıktısı">✉ Tedarikçi Listesi</button>
     <button type="button" class="btn btn-accent" id="btnSendOptimizer">↗ Optimizasyona Aktar</button>
@@ -938,6 +1022,268 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </div>
   </section>
 </main>
+
+<!-- ===================== MUTFAK BÖLÜMÜ (gardırop yapısından bağımsız) ===================== -->
+<main class="kitchen" id="kitchenApp" aria-label="Mutfak dolabı çizimi">
+  <aside class="card k-left">
+    <div class="card-head">
+      <h2>Mutfak Projesi</h2>
+      <span class="pill" id="kThickBadge">18 mm</span>
+    </div>
+    <div class="k-tabs" role="tablist">
+      <button type="button" class="k-tab active" data-k-tab="std">Proje Standartları</button>
+      <button type="button" class="k-tab" data-k-tab="mods">Modüller</button>
+    </div>
+    <div class="k-scroll">
+      <!-- STANDARTLAR -->
+      <div class="k-pane active" id="kPane-std">
+        <div class="section">
+          <div class="section-title">Duvar &amp; Proje <span>cm</span></div>
+          <div class="field"><label for="kName">Proje / Müşteri adı</label><input id="kName" type="text" placeholder="ör. Yılmaz Mutfak"/></div>
+          <div class="grid3" style="margin-top:8px">
+            <div class="field"><label for="kWallW">Duvar uzunluğu</label><input id="kWallW" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kCeilH">Tavan yük.</label><input id="kCeilH" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kT">Levha</label>
+              <select id="kT"><option value="18">18 mm</option><option value="16">16 mm</option><option value="25">25 mm</option><option value="30">30 mm</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Standart Yükseklikler <span>cm</span></div>
+          <svg class="k-std-pic" viewBox="0 0 280 150" aria-hidden="true">
+            <rect x="0" y="0" width="280" height="150" fill="#fbfcfe"/>
+            <line x1="20" y1="140" x2="270" y2="140" stroke="#334155" stroke-width="1.5"/>
+            <rect x="70" y="14" width="150" height="40" fill="#e8f0fe" stroke="#175cd3"/>
+            <rect x="70" y="78" width="150" height="6" fill="#c88326"/>
+            <rect x="70" y="84" width="150" height="46" fill="#e8f0fe" stroke="#175cd3"/>
+            <rect x="74" y="130" width="142" height="10" fill="#cbd5e1"/>
+            <g font-size="9" font-weight="700" fill="#334155" font-family="Arial">
+              <text x="228" y="37">Üst dolap</text>
+              <text x="228" y="69" fill="#64748b">Ara boşluk</text>
+              <text x="228" y="83" fill="#9a5b0c">Tezgah</text>
+              <text x="228" y="110">Alt dolap</text>
+              <text x="228" y="134" fill="#64748b">Ayak</text>
+            </g>
+            <g stroke="#dc2626" stroke-width="1"><line x1="55" y1="54" x2="55" y2="78"/><line x1="50" y1="54" x2="60" y2="54"/><line x1="50" y1="78" x2="60" y2="78"/>
+              <line x1="40" y1="84" x2="40" y2="140"/><line x1="35" y1="140" x2="45" y2="140"/><line x1="35" y1="84" x2="45" y2="84"/></g>
+            <text x="8" y="115" font-size="8" fill="#dc2626" font-family="Arial" font-weight="700">ayak</text><text x="8" y="124" font-size="8" fill="#dc2626" font-family="Arial" font-weight="700">dahil</text>
+          </svg>
+          <div class="grid2">
+            <div class="field"><label for="kBaseH">Alt dolap yük. (ayak dahil)</label><input id="kBaseH" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kLegH">Ayak / baza</label><input id="kLegH" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kCtT">Tezgah kalınlığı</label><input id="kCtT" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kGapH">Ara (taş) boşluğu</label><input id="kGapH" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kWallH">Üst dolap yük.</label><input id="kWallH" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kHoodH">Aspiratör dolabı yük.</label><input id="kHoodH" type="text" inputmode="decimal"/></div>
+          </div>
+          <div class="info-box" id="kHeightsInfo" style="margin-top:8px"></div>
+          <p class="hint">Ara boşluk tezgah üstünden üst dolabın altına kadar ölçülür. Standartları değiştirince bütün modüller kendiliğinden güncellenir.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Derinlikler <span>cm</span></div>
+          <div class="grid3">
+            <div class="field"><label for="kBaseD">Alt dolap</label><input id="kBaseD" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kWallD">Üst dolap</label><input id="kWallD" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kShelfBack">Raf geri payı</label><input id="kShelfBack" type="text" inputmode="decimal"/></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Birleşim Şekli <span>alttan / yandan</span></div>
+          <div class="field">
+            <label for="kBaseTop">Alt dolap üstü</label>
+            <select id="kBaseTop">
+              <option value="rails">Bağlantı kaydı (2 adet)</option>
+              <option value="between">Tabla · yanlar arasında</option>
+              <option value="over">Tabla · yanların üstünde</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:8px" id="kRailWWrap"><label for="kRailW">Kayıt genişliği (cm)</label><input id="kRailW" type="text" inputmode="decimal"/></div>
+          <div class="field" style="margin-top:8px">
+            <label>Alt dolap alt tablası</label>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="kBaseBot" value="between"/><span><b>Yanlar Arasında</b><small>İçten yerleşim</small></span></label>
+              <label class="choice"><input type="radio" name="kBaseBot" value="under"/><span><b>Yanların Altında</b><small>Alttan bindirme</small></span></label>
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Üst dolap üst tablası</label>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="kWallTop" value="between"/><span><b>Yanlar Arasında</b><small>İçten yerleşim</small></span></label>
+              <label class="choice"><input type="radio" name="kWallTop" value="over"/><span><b>Yanların Üstünde</b><small>Üstten bindirme</small></span></label>
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Üst dolap alt tablası</label>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="kWallBot" value="between"/><span><b>Yanlar Arasında</b><small>İçten yerleşim</small></span></label>
+              <label class="choice"><input type="radio" name="kWallBot" value="under"/><span><b>Yanların Altında</b><small>Alttan bindirme</small></span></label>
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Boy dolap üst tablası</label>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="kTallTop" value="between"/><span><b>Yanlar Arasında</b><small>İçten yerleşim</small></span></label>
+              <label class="choice"><input type="radio" name="kTallTop" value="over"/><span><b>Yanların Üstünde</b><small>Üstten bindirme</small></span></label>
+            </div>
+          </div>
+          <p class="hint">Bunlar proje standardıdır; istersen sağ panelden tek bir modülün birleşimini ayrıca değiştirebilirsin.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Kapak</div>
+          <div class="grid2">
+            <div class="field"><label for="kDoorGap">Kapak aralığı (cm)</label><input id="kDoorGap" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kWallExt">Üst kapak alttan uzatma</label><input id="kWallExt" type="text" inputmode="decimal"/></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Çekmece Sistemi <span>gardırop ile aynı hesap</span></div>
+          <div class="rail-options">
+            <label class="rail-opt"><input type="radio" name="kRail" value="tandem"/><span><b>Tandem</b><strong>0,5 cm</strong><small>Her yan</small></span></label>
+            <label class="rail-opt"><input type="radio" name="kRail" value="telescopic"/><span><b>Teleskopik</b><strong>1,3 cm</strong><small>Her yan</small></span></label>
+            <label class="rail-opt"><input type="radio" name="kRail" value="manual"/><span><b>Manuel</b><strong>Özel</strong><small>Serbest</small></span></label>
+          </div>
+          <div class="grid2" style="margin-top:8px">
+            <div class="field"><label for="kClear">Ray başına (cm)</label><input id="kClear" type="text" inputmode="decimal"/></div>
+            <div class="field"><label for="kDrawerD">Çekmece derinliği</label><input id="kDrawerD" type="text" inputmode="decimal"/></div>
+          </div>
+          <p class="hint">Uzun yanlar dışta, ön/arka kayıtlar yanlar arasında hesaplanır. Kutu yüksekliği otomatikte ön kapaktan 5 cm kısadır (modülden elle de girilebilir). Alt taban kesim listesine dahil edilmez.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Baza &amp; Ekstralar</div>
+          <div class="field">
+            <label for="kLegType">Taşıyıcı</label>
+            <select id="kLegType">
+              <option value="plinth">Ayarlı ayak + ön baza paneli</option>
+              <option value="legs">Sadece ayarlı ayak</option>
+              <option value="none">Ayaksız</option>
+            </select>
+          </div>
+          <label class="check-line"><input type="checkbox" id="kBack"/> Arkalıkları kesim listesine ekle</label>
+          <label class="check-line"><input type="checkbox" id="kCounter"/> Tezgahı kesim listesine ekle</label>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Dosya</div>
+          <div class="btnrow">
+            <button type="button" class="btn btn-soft btn-sm" id="kBtnSaveJson">↓ Projeyi Kaydet</button>
+            <button type="button" class="btn btn-soft btn-sm" id="kBtnOpenJson">↑ Kayıtlı Projeyi Aç</button>
+            <input type="file" id="kJsonFile" accept=".json,application/json" hidden/>
+          </div>
+          <div class="btnrow">
+            <button type="button" class="btn btn-primary btn-sm" id="kBtnCsv">↓ Kesim Listesi (CSV)</button>
+          </div>
+          <p class="hint">Mutfak projeleri gardırop projelerinden ayrı saklanır; gardırop çizimine dokunmaz.</p>
+        </div>
+      </div>
+
+      <!-- MODÜLLER -->
+      <div class="k-pane" id="kPane-mods">
+        <div class="section">
+          <div class="section-title">Hazır Modül Ekle <span>tıkla → sıranın sonuna</span></div>
+          <div class="k-rowpick">
+            <button type="button" data-k-row="base" class="active">Alt Sıra &amp; Boy</button>
+            <button type="button" data-k-row="wall">Üst Sıra</button>
+          </div>
+          <div class="k-palette" id="kPalette"></div>
+          <label class="check-line"><input type="checkbox" id="kInsertAfter" checked/> Seçili modülün hemen sağına ekle</label>
+        </div>
+        <div class="section">
+          <div class="section-title">Kendi Hazır Modüllerim <span id="kMyPresetCount">0</span></div>
+          <div class="k-palette" id="kMyPalette"></div>
+          <p class="hint">Sağ panelden bir modülü ayarlayıp “Hazır modül olarak kaydet” dersen burada çıkar.</p>
+        </div>
+        <div class="section">
+          <div class="section-title">Alt Sıra <span id="kBaseCount"></span></div>
+          <div class="item-list k-modlist" id="kBaseList" style="max-height:none"></div>
+          <div class="section-title" style="margin-top:12px">Üst Sıra <span id="kWallCount"></span></div>
+          <div class="item-list k-modlist" id="kWallList" style="max-height:none"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="card k-center">
+    <div class="card-head">
+      <h2>Mutfak Ön Görünüşü <span class="pill pill-amber">Mutfak</span></h2>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <label class="check-line" style="margin:0"><input type="checkbox" id="kShowDims" checked/> Ölçüler</label>
+        <label class="check-line" style="margin:0"><input type="checkbox" id="kShowFronts" checked/> Kapaklar</label>
+      </div>
+    </div>
+    <div class="k-stage" id="kStage"><svg id="kSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="k-legend" id="kLegend"></div>
+  </section>
+
+  <aside class="card k-right">
+    <div class="card-head">
+      <h2>Seçili Modül</h2>
+      <span class="k-head-tag" id="kSelTag">—</span>
+    </div>
+    <div class="k-scroll">
+      <div id="kEditor"></div>
+      <div class="section" style="margin-top:14px">
+        <div class="section-title">Duvara Sığdır</div>
+        <div class="k-fit" id="kFitInfo"></div>
+        <div class="btnrow">
+          <button type="button" class="btn btn-soft btn-sm" id="kFitBase" title="Alt sıradaki boşluğu kapaklı/çekmeceli modüllere eşit dağıtır">⇔ Alt sırayı eşit dağıt</button>
+          <button type="button" class="btn btn-soft btn-sm" id="kFitWall" title="Üst sıradaki boşluğu kapaklı modüllere eşit dağıtır">⇔ Üst sırayı eşit dağıt</button>
+        </div>
+        <p class="hint">Eşit dağıtmada cihaz boşlukları (bulaşık, buzdolabı, boşluk) ve dolgular sabit kalır; kalan ölçü diğer dolaplara paylaştırılır.</p>
+      </div>
+    </div>
+  </aside>
+
+  <section class="card k-bottom">
+    <div class="card-head">
+      <h2>Mutfak Kesim Listesi &amp; Bantlama</h2>
+      <span class="pill" id="kPartPill">0 parça türü</span>
+    </div>
+    <div style="padding:12px 14px">
+      <div class="metrics-bar">
+        <div class="metric-card blue"><span>Toplam Parça Adedi</span><strong id="kTotalQty">0</strong></div>
+        <div class="metric-card amber"><span>Parça Çeşidi</span><strong id="kTypeCount">0</strong></div>
+        <div class="metric-card green"><span>Toplam Levha Alanı</span><strong id="kTotalArea">0,00 m²</strong></div>
+        <div class="metric-card"><span>Tezgah</span><strong id="kCounterLen" style="font-size:15px;margin-top:5px">—</strong></div>
+      </div>
+      <div class="table-toolbar">
+        <span class="hint" style="margin:0">Hücrelere tıklayıp ölçü/adet düzeltebilirsin; düzeltmeler <strong>sadece kesim listesi ve tedarikçi/PDF/CSV çıktılarına</strong> yansır, çizim değişmez. Düzeltilen hücreler <span class="edited-key">sarı</span> görünür. <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantları.</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <label class="merge-toggle"><input type="checkbox" id="kChkMerge"/> Aynı ölçüleri birleştir</label>
+          <button type="button" class="btn btn-soft btn-sm" id="kBtnResetOv" hidden>↺ Elle düzeltmeleri sıfırla</button>
+          <button type="button" class="btn btn-soft btn-sm" id="kBtnRestore" hidden>↺ Silinenleri geri getir</button>
+          <button type="button" class="btn btn-primary btn-sm" id="kBtnAddManual">＋ Manuel Parça Ekle</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Parça Adı</th><th class="num">Uzunluk (cm)</th><th class="num">Genişlik (cm)</th><th class="num">Adet</th><th>Bantlama · 4 Kenar</th><th class="del-col" aria-label="Sil"></th></tr></thead>
+          <tbody id="kPartsBody"></tbody>
+        </table>
+      </div>
+      <div class="k-acc" id="kAcc"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="kProjModal" hidden>
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head"><h3>Mutfak Projeleri</h3><button type="button" class="btn btn-sm btn-soft" id="kProjClose">Kapat ×</button></div>
+    <div class="modal-body">
+      <div class="grid2" style="align-items:end">
+        <div class="field"><label for="kProjName">Kayıt adı</label><input id="kProjName" type="text" placeholder="ör. Yılmaz Mutfak"/></div>
+        <button type="button" class="btn btn-primary btn-sm" id="kProjSave">💾 Kaydet</button>
+      </div>
+      <div class="item-list" id="kProjList" style="max-height:320px;margin-top:12px"></div>
+      <p class="hint">Kayıtlar bu tarayıcıda saklanır. Başka cihaza taşımak için “Projeyi Kaydet” ile dosya indir.</p>
+    </div>
+  </div>
+</div>
 
 <!-- TEMPLATES MODAL -->
 <div class="modal-backdrop" id="templatesModal" hidden>
@@ -5742,8 +6088,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(SUP_PREF) || '{}')); } catch {}
     const savePrefs = () => { try { localStorage.setItem(SUP_PREF, JSON.stringify(prefs)); } catch {} };
     let prepared = null; // hazırlanan PDF dosyası (ayarlar değişince sıfırlanır)
+    let src = null; // null → gardırop; mutfak bölümü kendi parça kaynağını verir
 
     function supRows() {
+      if (src) return src.rows().map(r => ({ boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
+        pb: String(r.pb || '').replace(/^0$/, ''), pe: String(r.pe || '').replace(/^0$/, ''), not: r.name }));
       return outputParts().map(r => {
         const f = partFlags(r);
         return { boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
@@ -5763,7 +6112,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         '<div class="d-sub">Tarih: <b>' + todayTR() + '</b>' + (prefs.siparis ? ' &nbsp;·&nbsp; Sipariş No: <b>' + escS(prefs.siparis) + '</b>' : '') + '</div></div></div>';
       if (prefs.siparis) h += '<div class="d-meta"><div><label>Sipariş No</label><span>' + escS(prefs.siparis) + '</span></div></div>';
       const adet = rows.reduce((a, r) => a + (Number(r.adet) || 0), 0);
-      const name = prefs.malzeme || (state.dims.T + ' mm levha');
+      const name = prefs.malzeme || ((src ? src.T() : state.dims.T) + ' mm levha');
       h += '<div class="d-sec"><div class="d-sec-h"><span class="n"><i>01</i>' + escS(name) + '</span><span class="p">PVC ' + escS(prefs.pvc) + ' mm</span></div>' +
         '<table class="d-tbl"><colgroup><col style="width:7%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%">' + (showN ? '<col>' : '') + '</colgroup>' +
         '<thead><tr><th>#</th><th>Boy (' + u + ')</th><th>En (' + u + ')</th><th>Adet</th><th>PVC Boy</th><th>PVC En</th>' + (showN ? '<th>Açıklama</th>' : '') + '</tr></thead><tbody>';
@@ -5838,9 +6187,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       savePrefs(); prepared = null; q('spShare').textContent = 'Paylaş';
       renderPreview();
     }
-    function openSup() {
-      if (!validDims()) return toast('Önce dış ölçüleri kontrol edin.', 'warn');
-      if (!outputParts().length) return toast('Kesim listesinde parça yok.', 'warn');
+    function openSup(source) {
+      src = source && typeof source.rows === 'function' ? source : null;
+      if (!src && !validDims()) return toast('Önce dış ölçüleri kontrol edin.', 'warn');
+      if (!(src ? src.count() : outputParts().length)) return toast('Kesim listesinde parça yok.', 'warn');
       q('spMalz').value = prefs.malzeme; q('spPvc').value = PVC_LIST.includes(prefs.pvc) ? prefs.pvc : '0,40';
       q('spSip').value = prefs.siparis; q('spAcik').checked = prefs.acik !== false;
       q('spPrint').style.display = isMobile() ? 'none' : '';
@@ -5882,7 +6232,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         const el = fillDoc(d); d.body.appendChild(el);
         const imgs = [...el.querySelectorAll('img')].map(im => new Promise(r => { if (im.complete && im.naturalWidth) r(); else { im.onload = r; im.onerror = r; } }));
         return Promise.all(imgs).then(() => {
-          const n = outputParts().length;
+          const n = src ? src.count() : outputParts().length;
           const scale = n > 100 ? 2.10 : (n > 45 ? 2.35 : 2.65);
           const renderAt = (sc, quality) => {
             // Ayarlar çerçevenin kendi nesnesi olmalı; yoksa kütüphane dizileri tanımıyor.
@@ -5903,7 +6253,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       });
     }
     function fileName() {
-      const proj = ($('dbProjName')?.value || '').trim();
+      const proj = src ? String(src.projName() || '').trim() : ($('dbProjName')?.value || '').trim();
       const name = ['ACANLAR MOBİLYA', proj, prefs.siparis, 'Tedarikci Kesim Listesi', todayTR()].filter(Boolean).join(' - ');
       return name.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim() + '.pdf';
     }
@@ -5955,8 +6305,1079 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       toast('PDF indirildi. WhatsApp’ta sohbeti açıp ataç simgesiyle indirilen PDF’yi ekleyin.', 'ok');
     });
 
-    $('btnSupplierList').addEventListener('click', openSup);
+    $('btnSupplierList').addEventListener('click', () => openSup(null));
+    window.AcanlarSupplier = { open: source => openSup(source) };
   })();
+})();
+</script>
+<script>
+// ===================== MUTFAK MODÜLÜ =====================
+// Gardırop çiziminden tamamen bağımsızdır: kendi durumu, kendi kaydı, kendi kesim listesi vardır.
+// Gardıroba ait hiçbir değişkeni okumaz/yazmaz; yalnızca ortak tedarikçi çıktısını (window.AcanlarSupplier) kullanır.
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const uid = () => 'k_' + Math.random().toString(36).slice(2, 9);
+  const fmt = v => Number(v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+  const fmt1 = v => Number(v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  const cmS = mm => fmt1(Math.round(mm) / 10);
+  const parseNum = (v, fb = 0) => { const n = Number(String(v ?? '').replace(',', '.').trim()); return Number.isFinite(n) ? n : fb; };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const r1 = v => Math.round(v * 10) / 10;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function toast(msg, type = 'info') {
+    const stack = $('toastStack'); if (!stack) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + type; el.textContent = msg;
+    const last = stack.lastElementChild; if (last && last.textContent === msg) last.remove();
+    stack.appendChild(el);
+    while (stack.children.length > 3) stack.firstElementChild.remove();
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2400);
+  }
+
+  const STORE_KEY = 'acanlar_kitchen_v1_autosave';
+  const MODE_KEY = 'acanlar_app_mode';
+  const PRESET_KEY = 'acanlar_kitchen_v1_presets';
+  const DB_KEY = 'acanlar_kitchen_v1_projects';
+  const MERGE_KEY = 'acanlar_kitchen_v1_merge';
+  const RAILS = { tandem: 5, telescopic: 13 };
+
+  // --- PROJE STANDARTLARI (mm) ---
+  const DEF_SET = {
+    wallW: 3600, ceilH: 2600, T: 18,
+    baseH: 882, legH: 100, ctT: 40, gapH: 600, wallH: 800, hoodH: 400,
+    baseD: 560, wallD: 320, shelfBack: 20,
+    baseTop: 'rails', railW: 100, baseBot: 'under', wallTop: 'over', wallBot: 'under', tallTop: 'over',
+    doorGap: 2, wallExt: 0,
+    rail: 'telescopic', clear: 13, drawerD: 500,
+    legType: 'plinth', back: false, counter: false
+  };
+
+  // --- MODÜL TİPLERİ ---
+  // row: base (alt sıra; boy dolap ve buzdolabı da bu sırada durur) | wall (üst sıra)
+  const TYPES = {
+    base: {
+      doors: { label: 'Kapaklı alt dolap', f: ['doors', 'shelves', 'joint'] },
+      drawers: { label: 'Çekmeceli alt dolap', f: ['drawers', 'fronts', 'boxH', 'joint'] },
+      combo: { label: 'Çekmece + kapak', f: ['doors', 'shelves', 'topFront', 'boxH', 'joint'] },
+      sink: { label: 'Eviye dolabı', f: ['doors', 'shelves', 'joint'] },
+      oven: { label: 'Ankastre fırın dolabı', f: ['niche', 'boxH', 'joint'] },
+      dishwasher: { label: 'Bulaşık makinesi', f: ['panel'] },
+      tall: { label: 'Boy dolap', f: ['doors', 'shelves', 'tallSplit', 'joint'] },
+      fridge: { label: 'Buzdolabı boşluğu', f: [] },
+      gap: { label: 'Boşluk (tezgah altı)', f: [] },
+      filler: { label: 'Dolgu / pervaz', f: [] }
+    },
+    wall: {
+      doors: { label: 'Kapaklı üst dolap', f: ['doors', 'shelves', 'h', 'joint'] },
+      open: { label: 'Açık raf üst dolap', f: ['shelves', 'h', 'joint'] },
+      lift: { label: 'Yukarı açılır kapaklı', f: ['lift', 'shelves', 'h', 'joint'] },
+      hood: { label: 'Aspiratör dolabı', f: ['doors', 'h', 'joint'] },
+      gap: { label: 'Boşluk', f: ['h'] },
+      filler: { label: 'Dolgu / pervaz', f: ['h'] }
+    }
+  };
+  const BOXED = new Set(['doors', 'drawers', 'combo', 'sink', 'oven', 'tall', 'open', 'lift', 'hood']);
+  const FLEX = new Set(['doors', 'drawers', 'combo', 'sink', 'open', 'lift']); // eşit dağıtmada genişleyenler
+
+  const DEF_PRESETS = {
+    base: [
+      { n: 'Kapaklı 60', m: { type: 'doors', w: 600, doors: 1, shelves: 1 } },
+      { n: 'Kapaklı 80 · 2 kapak', m: { type: 'doors', w: 800, doors: 2, shelves: 1 } },
+      { n: 'Kapaklı 45', m: { type: 'doors', w: 450, doors: 1, shelves: 1 } },
+      { n: 'Çekmeceli 60 · 3 lü', m: { type: 'drawers', w: 600, drawers: 3 } },
+      { n: 'Çekmeceli 40 · 4 lü', m: { type: 'drawers', w: 400, drawers: 4 } },
+      { n: 'Çekmece + Kapak 60', m: { type: 'combo', w: 600, doors: 1, shelves: 1, topFront: 150 } },
+      { n: 'Eviye 80', m: { type: 'sink', w: 800, doors: 2, shelves: 0 } },
+      { n: 'Fırın Dolabı 60', m: { type: 'oven', w: 600, niche: 600 } },
+      { n: 'Bulaşık Mak. 60', m: { type: 'dishwasher', w: 600, panel: true } },
+      { n: 'Boy Dolap 60', m: { type: 'tall', w: 600, doors: 1, shelves: 4, tallSplit: true } },
+      { n: 'Buzdolabı 90', m: { type: 'fridge', w: 900 } },
+      { n: 'Boşluk 60', m: { type: 'gap', w: 600 } },
+      { n: 'Dolgu 5', m: { type: 'filler', w: 50 } }
+    ],
+    wall: [
+      { n: 'Üst Dolap 60', m: { type: 'doors', w: 600, doors: 1, shelves: 1 } },
+      { n: 'Üst Dolap 80 · 2 kapak', m: { type: 'doors', w: 800, doors: 2, shelves: 1 } },
+      { n: 'Üst Dolap 40', m: { type: 'doors', w: 400, doors: 1, shelves: 1 } },
+      { n: 'Açık Raf 60', m: { type: 'open', w: 600, shelves: 1 } },
+      { n: 'Yukarı Açılır 80', m: { type: 'lift', w: 800, lift: 1, shelves: 1 } },
+      { n: 'Aspiratör 60', m: { type: 'hood', w: 600, doors: 1, hoodStd: true } },
+      { n: 'Buzdolabı Üstü 90', m: { type: 'doors', w: 900, doors: 2, shelves: 0, h: 400 } },
+      { n: 'Boşluk 60', m: { type: 'gap', w: 600 } },
+      { n: 'Dolgu 5', m: { type: 'filler', w: 50 } }
+    ]
+  };
+
+  const mkMod = m => ({ id: uid(), type: 'doors', w: 600, doors: 1, shelves: 1, ...JSON.parse(JSON.stringify(m)) });
+  function sampleProject() {
+    return {
+      v: 1, name: '', set: { ...DEF_SET },
+      base: [
+        mkMod({ type: 'tall', w: 600, doors: 1, shelves: 4, tallSplit: true }),
+        mkMod({ type: 'drawers', w: 600, drawers: 3 }),
+        mkMod({ type: 'oven', w: 600, niche: 600 }),
+        mkMod({ type: 'doors', w: 600, doors: 1, shelves: 1 }),
+        mkMod({ type: 'dishwasher', w: 600, panel: true }),
+        mkMod({ type: 'sink', w: 600, doors: 1, shelves: 0 })
+      ],
+      wall: [
+        mkMod({ type: 'doors', w: 600, doors: 1, shelves: 1 }),
+        mkMod({ type: 'hood', w: 600, doors: 1, hoodStd: true }),
+        mkMod({ type: 'doors', w: 600, doors: 1, shelves: 1 }),
+        mkMod({ type: 'doors', w: 1200, doors: 2, shelves: 1 })
+      ],
+      overrides: {}, banding: {}, removed: [], manual: []
+    };
+  }
+  function emptyProject() {
+    const p = sampleProject(); p.base = []; p.wall = []; return p;
+  }
+  function normalize(p) {
+    const d = emptyProject();
+    const o = p && typeof p === 'object' ? p : {};
+    const out = { ...d, ...o, set: { ...DEF_SET, ...(o.set || {}) } };
+    ['base', 'wall'].forEach(r => { out[r] = Array.isArray(o[r]) ? o[r].filter(m => m && TYPES[r][m.type]).map(m => ({ ...m, id: m.id || uid(), w: Math.max(10, Number(m.w) || 600) })) : []; });
+    out.overrides = o.overrides && typeof o.overrides === 'object' ? o.overrides : {};
+    out.banding = o.banding && typeof o.banding === 'object' ? o.banding : {};
+    out.removed = Array.isArray(o.removed) ? o.removed : [];
+    out.manual = Array.isArray(o.manual) ? o.manual : [];
+    return out;
+  }
+
+  let K = null;
+  try { K = normalize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); if (!localStorage.getItem(STORE_KEY)) K = sampleProject(); } catch { K = sampleProject(); }
+  let sel = null;            // { row, id }
+  let addRow = 'base';
+  let mergeParts = false;
+  try { mergeParts = localStorage.getItem(MERGE_KEY) === '1'; } catch {}
+  let activeProjId = null;
+
+  // --- GEÇMİŞ (Geri Al / İleri Al) ---
+  const hist = []; let hIdx = -1;
+  const snap = () => JSON.stringify(K);
+  function pushHistory() {
+    const s = snap();
+    if (hist[hIdx] === s) return;
+    hist.splice(hIdx + 1); hist.push(s);
+    if (hist.length > 80) hist.shift();
+    hIdx = hist.length - 1;
+    updUndo(); autosave();
+  }
+  function updUndo() { $('kBtnUndo').disabled = hIdx <= 0; $('kBtnRedo').disabled = hIdx >= hist.length - 1; }
+  function restoreHist(i) {
+    if (i < 0 || i >= hist.length) return;
+    hIdx = i; K = normalize(JSON.parse(hist[i]));
+    if (sel && !findMod(sel.id)) sel = null;
+    updUndo(); autosave(); syncInputs(); render();
+  }
+  let saveT = null;
+  function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE_KEY, snap()); } catch {} }, 250); }
+  const commit = () => { pushHistory(); render(); };
+
+  // --- YARDIMCI ÖLÇÜLER ---
+  const S = () => K.set;
+  function geo() {
+    const s = S();
+    const legH = s.legType === 'none' ? 0 : s.legH;
+    const baseBody = Math.max(100, s.baseH - legH);
+    const counterTop = s.baseH + s.ctT;
+    const wallBottom = counterTop + s.gapH;
+    const wallTop = wallBottom + s.wallH;
+    return { legH, baseBody, counterTop, wallBottom, wallTop, tallBody: Math.max(200, wallTop - legH) };
+  }
+  function findMod(id) {
+    for (const r of ['base', 'wall']) { const i = K[r].findIndex(m => m.id === id); if (i >= 0) return { row: r, i, m: K[r][i] }; }
+    return null;
+  }
+  // Modül konumları: alt sıra soldan dizilir; üst sıra boy dolapların üstüne denk gelirse otomatik atlar.
+  function layout() {
+    const base = []; let x = 0;
+    K.base.forEach((m, i) => { base.push({ m, i, x, w: m.w, code: 'A' + (i + 1) }); x += m.w; });
+    const blocks = base.filter(p => p.m.type === 'tall').map(p => [p.x, p.x + p.w]);
+    const wall = []; let cx = 0;
+    K.wall.forEach((m, i) => {
+      let xx = cx, guard = 0;
+      while (guard++ < 50) {
+        const hit = blocks.find(([a, b]) => xx < b - 0.01 && xx + m.w > a + 0.01);
+        if (!hit) break; xx = hit[1];
+      }
+      wall.push({ m, i, x: xx, w: m.w, code: 'Ü' + (i + 1) });
+      cx = xx + m.w;
+    });
+    return { base, wall, baseEnd: x, wallEnd: Math.max(cx, ...blocks.map(b => b[1]), 0) };
+  }
+  function wallModH(m) {
+    const s = S();
+    if (m.type === 'hood' && (m.hoodStd || !m.h)) return s.hoodH;
+    return m.h ? clamp(m.h, 100, 2000) : s.wallH;
+  }
+  const typeLabel = (row, m) => (TYPES[row][m.type] || {}).label || m.type;
+  function jointFor(row, m) {
+    const s = S();
+    if (row === 'wall') return { top: m.top || s.wallTop, bot: m.bot || s.wallBot };
+    if (m.type === 'tall') return { top: m.top || s.tallTop, bot: m.bot || s.baseBot };
+    return { top: m.top || s.baseTop, bot: m.bot || s.baseBot };
+  }
+  // Çekmece önleri (yukarıdan aşağı slot yükseklikleri, mm)
+  function drawerSlots(m, H) {
+    const n = clamp(Math.round(m.drawers || 1), 1, 8);
+    const list = String(m.fronts || '').split(/[;\/+\s]+/).map(v => parseNum(v.replace(',', '.'), NaN) * 10).filter(v => v > 0);
+    if (list.length >= n) return list.slice(0, n);
+    if (list.length === n - 1 && list.length) { const rest = H - list.reduce((a, b) => a + b, 0); if (rest > 60) return [...list, rest]; }
+    return Array.from({ length: n }, () => H / n);
+  }
+  const autoBox = front => clamp(front - 50, 60, Math.max(60, front - 20));
+  function hingeCount(h) { return h <= 1000 ? 2 : h <= 1500 ? 3 : h <= 2000 ? 4 : 5; }
+
+  // --- KESİM LİSTESİ HESABI (sistem ölçüleri; çizim bunu kullanır) ---
+  function computeSystemParts() {
+    const s = S(), T = s.T, g = geo(), gap = Math.max(0, s.doorGap);
+    const out = [];
+    const add = (name, length, width, qty = 1, kind = 'panel') => {
+      if (length > 0 && width > 0 && qty > 0) out.push({ name, length: r1(length), width: r1(width), qty, kind });
+    };
+    const drawerBox = (P, k, W, boxH) => {
+      const inside = W - 2 * T, clear = s.clear, depth = clamp(s.drawerD, 150, s.baseD - 20);
+      const outsideW = inside - 2 * clear, insideW = outsideW - 2 * T;
+      if (outsideW <= 2 * T || boxH <= 0) return;
+      add(`${P} çekmece ${k} uzun yan`, depth, boxH, 2, 'drawer');
+      add(`${P} çekmece ${k} ön/arka kayıt`, insideW, boxH, 2, 'drawer');
+    };
+    const box = (P, W, H, D, j, opts = {}) => {
+      const tc = j.top === 'over' ? T : 0, bc = j.bot === 'under' ? T : 0;
+      add(`${P} yan panel`, H - tc - bc, D, 2, 'side');
+      if (j.top === 'rails') add(`${P} üst bağlantı kaydı`, W - 2 * T, s.railW, 2, 'rail');
+      else add(`${P} üst tabla`, j.top === 'over' ? W : W - 2 * T, D, 1, 'panel');
+      add(`${P} alt tabla`, j.bot === 'under' ? W : W - 2 * T, D, 1, 'panel');
+      const sh = clamp(Math.round(opts.shelves || 0), 0, 12);
+      if (sh) add(`${P} raf`, W - 2 * T, D - s.shelfBack, sh, 'shelf');
+      if (opts.fixed) add(`${P} sabit raf`, W - 2 * T, D, opts.fixed, 'shelf');
+      if (s.back) add(`${P} arkalık`, H - 4, W - 4, 1, 'back');
+    };
+    const L = layout();
+    L.base.forEach(p => {
+      const m = p.m, P = p.code, W = m.w, H = g.baseBody, D = s.baseD, j = jointFor('base', m);
+      const k = clamp(Math.round(m.doors || 1), 1, 4);
+      if (m.type === 'doors' || m.type === 'sink') {
+        box(P, W, H, D, j, { shelves: m.shelves });
+        add(`${P} kapak`, H - gap, W / k - gap, k, 'door');
+      } else if (m.type === 'drawers') {
+        box(P, W, H, D, j, {});
+        drawerSlots(m, H).forEach((sl, i) => {
+          add(`${P} çekmece ${i + 1} ön kapak`, sl - gap, W - gap, 1, 'door');
+          drawerBox(P, i + 1, W, m.boxH ? m.boxH : autoBox(sl - gap));
+        });
+      } else if (m.type === 'combo') {
+        const tf = clamp(m.topFront || 150, 80, H - 200);
+        box(P, W, H, D, j, { shelves: m.shelves });
+        add(`${P} çekmece 1 ön kapak`, tf - gap, W - gap, 1, 'door');
+        drawerBox(P, 1, W, m.boxH ? m.boxH : autoBox(tf - gap));
+        add(`${P} kapak`, H - tf - gap, W / k - gap, k, 'door');
+      } else if (m.type === 'oven') {
+        const niche = clamp(m.niche || 600, 300, H - 80), dr = H - niche;
+        box(P, W, H, D, j, { fixed: 1 });
+        add(`${P} çekmece 1 ön kapak`, dr - gap, W - gap, 1, 'door');
+        drawerBox(P, 1, W, m.boxH ? m.boxH : autoBox(dr - gap));
+      } else if (m.type === 'dishwasher') {
+        if (m.panel !== false) add(`${P} bulaşık makinesi kapak paneli`, H - gap, W - gap, 1, 'door');
+      } else if (m.type === 'tall') {
+        const TH = g.tallBody;
+        const split = m.tallSplit !== false;
+        box(P, W, TH, D, j, { shelves: m.shelves, fixed: split ? 1 : 0 });
+        if (split) {
+          add(`${P} alt kapak`, g.baseBody - gap, W / k - gap, k, 'door');
+          add(`${P} üst kapak`, TH - g.baseBody - gap, W / k - gap, k, 'door');
+        } else add(`${P} kapak`, TH - gap, W / k - gap, k, 'door');
+      } else if (m.type === 'filler') {
+        add(`${P} dolgu`, H, W, 1, 'filler');
+      }
+    });
+    L.wall.forEach(p => {
+      const m = p.m, P = p.code, W = m.w, H = wallModH(m), D = s.wallD, j = jointFor('wall', m);
+      const k = clamp(Math.round(m.doors || 1), 1, 4);
+      const dh = H - gap + s.wallExt;
+      if (m.type === 'doors' || m.type === 'hood') {
+        box(P, W, H, D, j, { shelves: m.type === 'hood' ? 0 : m.shelves });
+        add(`${P} kapak`, dh, W / k - gap, k, 'door');
+      } else if (m.type === 'open') {
+        box(P, W, H, D, j, { shelves: m.shelves });
+      } else if (m.type === 'lift') {
+        const n = clamp(Math.round(m.lift || 1), 1, 3);
+        box(P, W, H, D, j, { shelves: m.shelves });
+        add(`${P} yukarı açılır kapak`, W - gap, (H + s.wallExt) / n - gap, n, 'door');
+      } else if (m.type === 'filler') {
+        add(`${P} dolgu`, H, W, 1, 'filler');
+      }
+    });
+    // Baza panelleri: alt sıradaki kesintisiz dolap grupları boyunca
+    // 280 cm levhaya sığmayan baza eşit parçalara bölünür
+    if (s.legType === 'plinth' && g.legH > 0) plinthRuns(L).forEach((r, i, a) => {
+      const len = r[1] - r[0], n = Math.max(1, Math.ceil(len / 2750));
+      add(a.length > 1 ? `Baza paneli ${i + 1}` : 'Baza paneli', len / n, g.legH, n, 'plinth');
+    });
+    if (s.counter) counterRuns(L).forEach((r, i, a) => add(a.length > 1 ? `Tezgah ${i + 1}` : 'Tezgah', r[1] - r[0], s.baseD + 20, 1, 'counter'));
+    return out;
+  }
+  function runs(L, okFn) {
+    const res = []; let cur = null;
+    L.base.forEach(p => {
+      if (okFn(p.m)) { if (cur && Math.abs(cur[1] - p.x) < 0.5) cur[1] = p.x + p.w; else { cur = [p.x, p.x + p.w]; res.push(cur); } }
+      else cur = null;
+    });
+    return res;
+  }
+  const plinthRuns = L => runs(L, m => m.type !== 'fridge' && m.type !== 'gap' && m.type !== 'filler');
+  const counterRuns = L => runs(L, m => m.type !== 'tall' && m.type !== 'fridge');
+
+  function defaultFlags(r) {
+    switch (r.kind) {
+      case 'door': case 'filler': return { b1: true, b2: true, e1: true, e2: true };
+      case 'plinth': case 'back': case 'counter': return { b1: false, b2: false, e1: false, e2: false };
+      default: return { b1: true, b2: false, e1: false, e2: false };
+    }
+  }
+  const bandFlags = r => ({ ...defaultFlags(r), ...(K.banding[r.name] || {}) });
+
+  // Kesim listesi: sistem ölçüleri + elle düzeltmeler (çizimi etkilemez)
+  function computeParts() {
+    const removed = new Set(K.removed || []);
+    return [
+      ...computeSystemParts().filter(r => !removed.has(r.name)).map(r => ({ ...r, _sourceName: r.name, _sys: { name: r.name, length: r.length, width: r.width, qty: r.qty }, ...(K.overrides[r.name] || {}) })),
+      ...K.manual.map(r => ({ ...r, kind: 'manual' }))
+    ];
+  }
+  const partBaseName = n => String(n).replace(/^(A|Ü)\d+\s+/, '').replace(/\s+\d+(\s|$)/g, '$1').replace(/\s+\d+$/, '').trim();
+  function mergedParts(forOutput = false) {
+    const groups = new Map();
+    computeParts().forEach(r => {
+      const f = bandFlags(r);
+      const key = [r.length, r.width, f.b1 ? 1 : 0, f.b2 ? 1 : 0, f.e1 ? 1 : 0, f.e2 ? 1 : 0].join('|');
+      const src = { name: r._sourceName || null, mid: r._manualId || null, sys: r._sys || null };
+      const g = groups.get(key);
+      if (g) { g.qty += r.qty; g._names.push(r.name); g._sources.push(src); }
+      else groups.set(key, { name: r.name, length: r.length, width: r.width, qty: r.qty, kind: r.kind, _flags: f, _names: [r.name], _sources: [src], _merged: true });
+    });
+    return [...groups.values()].map(g => {
+      if (g._names.length === 1) return { ...g, _merged: false, _sourceName: g._sources[0].name || undefined, _manualId: g._sources[0].mid || undefined, _sys: g._sources[0].sys || undefined };
+      const cap = t => t ? t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1) : t;
+      const uniq = [...new Set(g._names.map(partBaseName))].filter(Boolean).map(cap);
+      const codes = [...new Set(g._names.map(n => (String(n).match(/^(A|Ü)\d+/) || [])[0]).filter(Boolean))];
+      let head = uniq.length <= 3 ? uniq.join(' / ') : uniq.slice(0, 3).join(' / ') + ` +${uniq.length - 3}`;
+      if (codes.length) head += codes.length <= 5 ? ` (${codes.join(', ')})` : ` (${codes.length} modül)`;
+      return { ...g, name: forOutput ? head : `${head} · ${g._names.length} kalem` };
+    });
+  }
+  const tableParts = () => mergeParts ? mergedParts() : computeParts();
+  const outputParts = () => mergedParts(true);
+  const partFlags = r => r._flags || bandFlags(r);
+
+  // --- ÇİZİM (SVG ön görünüş) ---
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { body: '#f4f7fb', bodyStroke: '#334155', door: '#e8f0fe', doorStroke: '#175cd3', drawer: '#e6f7f1', drawerStroke: '#0f8a65', ct: '#c88326', plinth: '#94a3b8', wall: '#ffffff', splash: '#f3f6fa', sel: '#dc2626', dim: '#475569', tall: '#eef2ff' };
+  function render() {
+    renderSvg(); renderEditor(); renderLists(); renderFit(); renderTable(); renderHeightsInfo();
+  }
+  function renderSvg() {
+    const svg = $('kSvg'), s = S(), g = geo(), L = layout();
+    const showDims = $('kShowDims').checked, showFronts = $('kShowFronts').checked;
+    const gap = Math.max(0, s.doorGap);
+    const W = Math.max(s.wallW, L.baseEnd, L.wallEnd);
+    const H = Math.max(s.ceilH, g.wallTop + 50);
+    const ML = showDims ? 620 : 120, MR = 160, MT = showDims ? 330 : 120, MB = showDims ? 470 : 140;
+    svg.setAttribute('viewBox', `${-ML} ${-MT} ${W + ML + MR} ${H + MT + MB}`);
+    const Y = h => H - h; // yerden yükseklik → svg y
+    const fs = Math.max(40, Math.min(95, (W + ML + MR) / 52));
+    let o = '';
+    o += `<defs><pattern id="kHatch" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="40" stroke="#cbd5e1" stroke-width="8"/></pattern>
+      <pattern id="kTile" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="${COL.splash}"/><path d="M100 0V100H0" fill="none" stroke="#e2e8f0" stroke-width="3"/></pattern></defs>`;
+    // Duvar
+    o += `<rect x="0" y="${Y(s.ceilH)}" width="${s.wallW}" height="${s.ceilH}" fill="${COL.wall}" stroke="#94a3b8" stroke-width="6"/>`;
+    o += `<rect x="0" y="${Y(g.wallBottom)}" width="${s.wallW}" height="${s.gapH}" fill="url(#kTile)"/>`;
+    if (L.baseEnd > s.wallW || L.wallEnd > s.wallW) o += `<rect x="${s.wallW}" y="${Y(H)}" width="${W - s.wallW}" height="${H}" fill="rgba(220,38,38,.08)" stroke="${COL.sel}" stroke-dasharray="30 20" stroke-width="5"/><text x="${s.wallW + (W - s.wallW) / 2}" y="${Y(g.counterTop / 2)}" font-size="${fs * .8}" fill="${COL.sel}" text-anchor="middle" font-weight="700">DUVAR DIŞI</text>`;
+    o += `<line x1="${-ML * .3}" y1="${Y(0)}" x2="${W + MR * .6}" y2="${Y(0)}" stroke="#0f172a" stroke-width="8"/>`;
+    // Tezgah
+    counterRuns(L).forEach(r => { o += `<rect x="${r[0]}" y="${Y(g.counterTop)}" width="${r[1] - r[0]}" height="${s.ctT}" fill="${COL.ct}" stroke="#8a5a17" stroke-width="3"/>`; });
+    // Baza
+    if (g.legH > 0) {
+      if (s.legType === 'plinth') plinthRuns(L).forEach(r => { o += `<rect x="${r[0] + 10}" y="${Y(g.legH)}" width="${r[1] - r[0] - 20}" height="${g.legH}" fill="${COL.plinth}" stroke="#475569" stroke-width="3"/>`; });
+    }
+    const front = (x, y, w, h, kind, label) => {
+      const isD = kind === 'drawer';
+      let t = `<rect x="${x + gap / 2}" y="${y + gap / 2}" width="${Math.max(1, w - gap)}" height="${Math.max(1, h - gap)}" fill="${isD ? COL.drawer : COL.door}" stroke="${isD ? COL.drawerStroke : COL.doorStroke}" stroke-width="4"/>`;
+      if (label) t += `<text x="${x + w / 2}" y="${y + h / 2 + fs * .32}" font-size="${fs * .62}" text-anchor="middle" fill="${isD ? '#0e6447' : '#1e3a8a'}" opacity=".75">${label}</text>`;
+      return t;
+    };
+    const handleV = (x, y, h) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + h}" stroke="#334155" stroke-width="10" stroke-linecap="round"/>`;
+    const handleH = (x, y, w) => `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="#334155" stroke-width="10" stroke-linecap="round"/>`;
+    const doorsRow = (x, yTop, w, h, k, handleAt) => {
+      let t = '';
+      for (let i = 0; i < k; i++) {
+        const dx = x + (w / k) * i, dw = w / k;
+        t += showFronts ? front(dx, yTop, dw, h, 'door', '') : '';
+        if (showFronts) {
+          const hx = k === 1 ? dx + dw - 50 : (i % 2 === 0 ? dx + dw - 50 : dx + 50);
+          const hy = handleAt === 'top' ? yTop + 60 : yTop + h - 260;
+          t += handleV(hx, hy, 200);
+        }
+      }
+      return t;
+    };
+    const modBody = (p, yTop, h, fill) => `<rect x="${p.x}" y="${yTop}" width="${p.w}" height="${h}" fill="${fill || COL.body}" stroke="${COL.bodyStroke}" stroke-width="5"/>`;
+    const tag = (p, yTop, h, sub) => `<g pointer-events="none"><rect x="${p.x + p.w / 2 - fs * 1.15}" y="${yTop + h / 2 - fs * 1.05}" width="${fs * 2.3}" height="${fs * 1.25}" rx="${fs * .25}" fill="rgba(15,41,82,.86)"/><text x="${p.x + p.w / 2}" y="${yTop + h / 2 - fs * .12}" font-size="${fs * .8}" text-anchor="middle" fill="#fff" font-weight="700">${p.code}</text>${sub ? `<text x="${p.x + p.w / 2}" y="${yTop + h / 2 + fs * .95}" font-size="${fs * .62}" text-anchor="middle" fill="#334155" font-weight="700">${sub}</text>` : ''}</g>`;
+
+    // ALT SIRA + BOY
+    L.base.forEach(p => {
+      const m = p.m, isSel = sel && sel.id === m.id;
+      let t = '';
+      const yb = Y(g.legH + g.baseBody), hb = g.baseBody;
+      if (m.type === 'fridge') {
+        const top = Math.min(g.wallBottom, H);
+        t += `<rect x="${p.x + 10}" y="${Y(top)}" width="${p.w - 20}" height="${top}" fill="#f8fafc" stroke="#64748b" stroke-width="5" stroke-dasharray="40 25"/>`;
+        t += `<text x="${p.x + p.w / 2}" y="${Y(top / 2)}" font-size="${fs * .75}" text-anchor="middle" fill="#64748b" font-weight="700">BUZDOLABI</text>`;
+        t += tag(p, Y(top), top * 0.55, cmS(p.w));
+      } else if (m.type === 'gap') {
+        t += `<rect x="${p.x + 10}" y="${yb}" width="${p.w - 20}" height="${hb + g.legH}" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="30 20"/>`;
+        t += tag(p, yb, hb, 'Boşluk ' + cmS(p.w));
+      } else if (m.type === 'filler') {
+        t += `<rect x="${p.x}" y="${yb}" width="${p.w}" height="${hb}" fill="url(#kHatch)" stroke="${COL.bodyStroke}" stroke-width="4"/>`;
+      } else if (m.type === 'dishwasher') {
+        t += `<rect x="${p.x}" y="${yb}" width="${p.w}" height="${hb}" fill="#f1f5f9" stroke="#64748b" stroke-width="4" stroke-dasharray="25 15"/>`;
+        if (m.panel !== false && showFronts) t += front(p.x, yb, p.w, hb, 'door', 'BM');
+        else t += `<text x="${p.x + p.w / 2}" y="${yb + hb / 2}" font-size="${fs * .7}" text-anchor="middle" fill="#64748b" font-weight="700">BULAŞIK</text>`;
+        t += tag(p, yb, hb * 0.6, cmS(p.w));
+      } else if (m.type === 'tall') {
+        const th = g.tallBody, yt = Y(g.legH + th);
+        t += modBody(p, yt, th, COL.tall);
+        const k = clamp(Math.round(m.doors || 1), 1, 4);
+        if (m.tallSplit !== false) {
+          t += doorsRow(p.x, Y(g.legH + g.baseBody), p.w, g.baseBody, k, 'top');
+          t += doorsRow(p.x, yt, p.w, th - g.baseBody, k, 'bottom');
+        } else t += doorsRow(p.x, yt, p.w, th, k, 'mid');
+        if (!showFronts) t += `<line x1="${p.x}" y1="${Y(g.legH + g.baseBody)}" x2="${p.x + p.w}" y2="${Y(g.legH + g.baseBody)}" stroke="${COL.bodyStroke}" stroke-width="4"/>`;
+        t += tag(p, yt, th * 0.5, 'Boy ' + cmS(p.w));
+      } else {
+        t += modBody(p, yb, hb);
+        const k = clamp(Math.round(m.doors || 1), 1, 4);
+        if (m.type === 'doors' || m.type === 'sink') t += doorsRow(p.x, yb, p.w, hb, k, 'top');
+        else if (m.type === 'drawers') {
+          let y = yb;
+          drawerSlots(m, hb).forEach(sl => { if (showFronts) { t += front(p.x, y, p.w, sl, 'drawer', ''); t += handleH(p.x + p.w / 2 - 120, y + Math.min(70, sl / 3), 240); } else t += `<line x1="${p.x}" y1="${y + sl}" x2="${p.x + p.w}" y2="${y + sl}" stroke="#94a3b8" stroke-width="3"/>`; y += sl; });
+        } else if (m.type === 'combo') {
+          const tf = clamp(m.topFront || 150, 80, hb - 200);
+          if (showFronts) { t += front(p.x, yb, p.w, tf, 'drawer', ''); t += handleH(p.x + p.w / 2 - 120, yb + Math.min(70, tf / 3), 240); }
+          t += doorsRow(p.x, yb + tf, p.w, hb - tf, k, 'top');
+        } else if (m.type === 'oven') {
+          const niche = clamp(m.niche || 600, 300, hb - 80);
+          t += `<rect x="${p.x + 30}" y="${yb + 30}" width="${p.w - 60}" height="${niche - 60}" fill="#1f2937" stroke="#0f172a" stroke-width="4"/><rect x="${p.x + 90}" y="${yb + 150}" width="${p.w - 180}" height="${niche - 260}" fill="#374151"/><text x="${p.x + p.w / 2}" y="${yb + niche * .3}" font-size="${fs * .7}" text-anchor="middle" fill="#e5e7eb" font-weight="700">FIRIN</text>`;
+          if (showFronts) { t += front(p.x, yb + niche, p.w, hb - niche, 'drawer', ''); t += handleH(p.x + p.w / 2 - 120, yb + niche + 50, 240); }
+        }
+        if (m.type === 'sink') t += `<path d="M${p.x + p.w * .2} ${Y(g.counterTop) - 6} h${p.w * .6}" stroke="#64748b" stroke-width="14"/><path d="M${p.x + p.w / 2} ${Y(g.counterTop) - 10} v-120 h70" fill="none" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>`;
+        t += tag(p, yb, hb, cmS(p.w));
+      }
+      if (g.legH > 0 && s.legType !== 'none' && BOXED.has(m.type)) {
+        t += `<rect x="${p.x + 40}" y="${Y(g.legH)}" width="30" height="${g.legH}" fill="#475569"/><rect x="${p.x + p.w - 70}" y="${Y(g.legH)}" width="30" height="${g.legH}" fill="#475569"/>`;
+      }
+      const topY = m.type === 'tall' ? Y(g.wallTop) : m.type === 'fridge' ? Y(g.wallBottom) : yb;
+      const botY = Y(0);
+      o += `<g class="k-mod" data-k-mod="${m.id}">${t}<rect x="${p.x}" y="${topY}" width="${p.w}" height="${botY - topY}" fill="transparent" stroke="${isSel ? COL.sel : 'none'}" stroke-width="${isSel ? 14 : 0}" stroke-dasharray="${isSel ? '0' : ''}"/></g>`;
+    });
+
+    // ÜST SIRA
+    L.wall.forEach(p => {
+      const m = p.m, isSel = sel && sel.id === m.id, h = wallModH(m), yt = Y(g.wallTop), hh = h;
+      let t = '';
+      if (m.type === 'gap') {
+        t += `<rect x="${p.x + 10}" y="${yt}" width="${p.w - 20}" height="${hh}" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="30 20"/>`;
+        t += tag(p, yt, hh, 'Boşluk ' + cmS(p.w));
+      } else if (m.type === 'filler') {
+        t += `<rect x="${p.x}" y="${yt}" width="${p.w}" height="${hh}" fill="url(#kHatch)" stroke="${COL.bodyStroke}" stroke-width="4"/>`;
+      } else {
+        t += modBody(p, yt, hh);
+        const k = clamp(Math.round(m.doors || 1), 1, 4);
+        const ext = s.wallExt;
+        if (m.type === 'doors' || m.type === 'hood') t += doorsRow(p.x, yt, p.w, hh + ext, k, 'bottom');
+        else if (m.type === 'lift') {
+          const n = clamp(Math.round(m.lift || 1), 1, 3), dh = (hh + ext) / n;
+          for (let i = 0; i < n; i++) if (showFronts) { t += front(p.x, yt + i * dh, p.w, dh, 'door', ''); t += handleH(p.x + p.w / 2 - 120, yt + (i + 1) * dh - 60, 240); }
+        } else if (m.type === 'open') {
+          const n = clamp(Math.round(m.shelves || 0), 0, 12);
+          for (let i = 1; i <= n; i++) t += `<line x1="${p.x + s.T}" y1="${yt + hh * i / (n + 1)}" x2="${p.x + p.w - s.T}" y2="${yt + hh * i / (n + 1)}" stroke="#94a3b8" stroke-width="${s.T}"/>`;
+        }
+        if (m.type === 'hood') t += `<path d="M${p.x + p.w * .2} ${yt + hh} l${-40} 140 h${p.w * .6 + 80} l-40 -140z" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/>`;
+        t += tag(p, yt, hh, cmS(p.w));
+      }
+      o += `<g class="k-mod" data-k-mod="${m.id}">${t}<rect x="${p.x}" y="${yt}" width="${p.w}" height="${hh}" fill="transparent" stroke="${isSel ? COL.sel : 'none'}" stroke-width="${isSel ? 14 : 0}"/></g>`;
+    });
+
+    // ÖLÇÜLER
+    if (showDims) {
+      const dimH = (x1, x2, y, txt, col = COL.dim, sz = fs * .62) => `<g stroke="${col}" stroke-width="3"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y - 25}" x2="${x1}" y2="${y + 25}"/><line x1="${x2}" y1="${y - 25}" x2="${x2}" y2="${y + 25}"/></g><text x="${(x1 + x2) / 2}" y="${y - 14}" font-size="${sz}" text-anchor="middle" fill="${col}" font-weight="700">${txt}</text>`;
+      const dimV = (y1, y2, x, txt, col = COL.dim, sz = fs * .62) => `<g stroke="${col}" stroke-width="3"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x - 25}" y1="${y1}" x2="${x + 25}" y2="${y1}"/><line x1="${x - 25}" y1="${y2}" x2="${x + 25}" y2="${y2}"/></g><text x="${x - 16}" y="${(y1 + y2) / 2}" font-size="${sz}" text-anchor="middle" fill="${col}" font-weight="700" transform="rotate(-90 ${x - 16} ${(y1 + y2) / 2})">${txt}</text>`;
+      // Alt sıra zinciri
+      L.base.forEach(p => { o += dimH(p.x, p.x + p.w, Y(0) + 130, cmS(p.w)); });
+      if (L.baseEnd > 0) o += dimH(0, L.baseEnd, Y(0) + 290, 'Alt sıra ' + cmS(L.baseEnd), L.baseEnd > s.wallW + 0.5 ? COL.sel : COL.dim, fs * .7);
+      o += dimH(0, s.wallW, Y(0) + 430, 'Duvar ' + cmS(s.wallW), '#0f2952', fs * .78);
+      // Üst sıra zinciri
+      L.wall.forEach(p => { o += dimH(p.x, p.x + p.w, Y(s.ceilH > g.wallTop ? Math.min(s.ceilH, g.wallTop + 100) : g.wallTop) - 60, cmS(p.w)); });
+      // Yükseklikler
+      const xa = -110, xb = -300, xc = -470;
+      if (g.legH > 0) o += dimV(Y(g.legH), Y(0), xa, cmS(g.legH));
+      o += dimV(Y(s.baseH), Y(g.legH), xa, cmS(g.baseBody));
+      o += dimV(Y(g.counterTop), Y(s.baseH), xa - 0, '');
+      o += dimV(Y(g.wallBottom), Y(g.counterTop), xa, cmS(s.gapH), '#b45309');
+      o += dimV(Y(g.wallTop), Y(g.wallBottom), xa, cmS(s.wallH));
+      if (s.ceilH > g.wallTop) o += dimV(Y(s.ceilH), Y(g.wallTop), xa, cmS(s.ceilH - g.wallTop), '#64748b');
+      o += dimV(Y(s.baseH), Y(0), xb, cmS(s.baseH), '#0f8a65');
+      o += dimV(Y(g.wallTop), Y(0), xc, cmS(g.wallTop), '#0f2952');
+      o += `<text x="${xa + 40}" y="${Y(g.counterTop) + s.ctT * .8}" font-size="${fs * .5}" fill="#9a5b0c" font-weight="700">tezgah ${cmS(s.ctT)}</text>`;
+    }
+    svg.innerHTML = o;
+    svg.dataset.fs = fs;
+    // Lejant
+    const fit = (end) => { const d = s.wallW - end; return Math.abs(d) < 0.5 ? '<span class="ok">tam</span>' : d > 0 ? `kalan <b>${cmS(d)} cm</b>` : `<span class="bad">${cmS(-d)} cm taşıyor</span>`; };
+    $('kLegend').innerHTML = `<span>Duvar <b>${cmS(s.wallW)} cm</b></span><span>Alt sıra <b>${cmS(L.baseEnd)} cm</b> · ${fit(L.baseEnd)}</span><span>Üst sıra <b>${cmS(L.wallEnd)} cm</b> · ${fit(L.wallEnd)}</span><span>Modüle tıkla: seç · sürükle: yer değiştir</span>`;
+  }
+
+  // --- SEÇİM & SÜRÜKLE-BIRAK ---
+  (function bindCanvas() {
+    const svg = $('kSvg');
+    let drag = null;
+    const pt = e => { const ctm = svg.getScreenCTM(); if (!ctm) return { x: 0, y: 0 }; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(ctm.inverse()); };
+    svg.addEventListener('pointerdown', e => {
+      const gEl = e.target.closest('[data-k-mod]');
+      if (!gEl) { if (sel) { sel = null; render(); } return; }
+      const f = findMod(gEl.dataset.kMod); if (!f) return;
+      sel = { row: f.row, id: f.m.id };
+      drag = { id: f.m.id, row: f.row, x0: pt(e).x, moved: false, el: null };
+      svg.setPointerCapture(e.pointerId);
+      render();
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = pt(e).x - drag.x0;
+      if (!drag.moved && Math.abs(dx) < 40) return;
+      drag.moved = true;
+      const el = svg.querySelector(`[data-k-mod="${drag.id}"]`);
+      if (el) { el.setAttribute('transform', `translate(${dx} 0)`); el.classList.add('dragging'); }
+    });
+    const end = e => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.moved) return;
+      const x = pt(e).x;
+      const L = layout(), arr = d.row === 'base' ? L.base : L.wall;
+      const f = findMod(d.id); if (!f) return render();
+      const list = K[d.row]; const [m] = list.splice(f.i, 1);
+      let idx = 0;
+      arr.filter(p => p.m.id !== d.id).forEach(p => { if (x > p.x + p.w / 2) idx++; });
+      list.splice(idx, 0, m);
+      commit();
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', () => { drag = null; render(); });
+  })();
+
+  // --- SAĞ PANEL: SEÇİLİ MODÜL ---
+  function numField(id, label, val, extra = '') { return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" inputmode="decimal" value="${esc(val)}" ${extra}/></div>`; }
+  function renderEditor() {
+    const box = $('kEditor');
+    const f = sel ? findMod(sel.id) : null;
+    if (!f) {
+      $('kSelTag').textContent = '—';
+      box.innerHTML = `<div class="k-empty">Çizimde bir modüle tıkla ya da soldaki <b>Modüller</b> sekmesinden hazır modül ekle.</div>`;
+      return;
+    }
+    const { row, m, i } = f;
+    const L = layout(), p = (row === 'base' ? L.base : L.wall)[i];
+    const s = S(), g = geo();
+    $('kSelTag').textContent = p.code;
+    const flds = TYPES[row][m.type].f;
+    const opt = (v, t, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`;
+    let h = `<div class="section"><div class="section-title">${esc(typeLabel(row, m))} <span>${row === 'base' ? (m.type === 'tall' ? 'Boy' : 'Alt sıra') : 'Üst sıra'} · ${p.code}</span></div>`;
+    h += `<div class="field"><label for="kmType">Modül tipi</label><select id="kmType">${Object.entries(TYPES[row]).map(([k, v]) => opt(k, v.label, m.type)).join('')}</select></div>`;
+    h += `<div class="grid2" style="margin-top:8px">${numField('kmW', 'Genişlik (cm)', fmt1(m.w / 10))}`;
+    if (flds.includes('h')) h += numField('kmH', 'Yükseklik (cm)', m.type === 'hood' && (m.hoodStd || !m.h) ? '' : (m.h ? fmt1(m.h / 10) : ''), `placeholder="${fmt1(wallModH({ ...m, h: 0, hoodStd: m.type === 'hood' }) / 10)} (standart)"`);
+    h += `</div>`;
+    const g2 = [];
+    if (flds.includes('doors')) g2.push(`<div class="field"><label for="kmDoors">Kapak adedi</label><select id="kmDoors">${[1, 2, 3, 4].map(n => opt(n, n + ' kapak', m.doors || 1)).join('')}</select></div>`);
+    if (flds.includes('lift')) g2.push(`<div class="field"><label for="kmLift">Kapak (alt alta)</label><select id="kmLift">${[1, 2, 3].map(n => opt(n, n + ' kapak', m.lift || 1)).join('')}</select></div>`);
+    if (flds.includes('shelves')) g2.push(`<div class="field"><label for="kmShelves">Raf adedi</label><input id="kmShelves" type="number" min="0" max="12" value="${m.shelves || 0}"/></div>`);
+    if (flds.includes('drawers')) g2.push(`<div class="field"><label for="kmDrawers">Çekmece adedi</label><input id="kmDrawers" type="number" min="1" max="8" value="${m.drawers || 3}"/></div>`);
+    if (flds.includes('topFront')) g2.push(numField('kmTopFront', 'Üst çekmece önü (cm)', fmt1((m.topFront || 150) / 10)));
+    if (flds.includes('niche')) g2.push(numField('kmNiche', 'Fırın nişi (cm)', fmt1((m.niche || 600) / 10)));
+    if (flds.includes('boxH')) g2.push(numField('kmBoxH', 'Kutu yük. (cm)', m.boxH ? fmt1(m.boxH / 10) : '', 'placeholder="otomatik"'));
+    if (g2.length) h += `<div class="grid2" style="margin-top:8px">${g2.join('')}</div>`;
+    if (flds.includes('fronts')) {
+      const sl = drawerSlots(m, g.baseBody).map(v => fmt1(v / 10)).join(' + ');
+      h += `<div class="field" style="margin-top:8px"><label for="kmFronts">Ön kapak bölümleri (cm, yukarıdan)</label><input id="kmFronts" type="text" value="${esc(m.fronts || '')}" placeholder="boş = eşit · ör. 15 / 30 / 33,2"/></div><p class="hint">Şu an: ${sl} = ${fmt1(g.baseBody / 10)} cm gövde. Bir eksik yazarsan sonuncusu kalan ölçüyle tamamlanır.</p>`;
+    }
+    if (flds.includes('tallSplit')) h += `<label class="check-line"><input type="checkbox" id="kmTallSplit" ${m.tallSplit !== false ? 'checked' : ''}/> Kapakları alt dolap hizasından böl (sabit raflı)</label>`;
+    if (flds.includes('panel')) h += `<label class="check-line"><input type="checkbox" id="kmPanel" ${m.panel !== false ? 'checked' : ''}/> Ankastre kapak paneli kesim listesine eklensin</label>`;
+    if (flds.includes('joint')) {
+      const isBaseTop = row === 'base' && m.type !== 'tall';
+      h += `<div class="grid2" style="margin-top:8px"><div class="field"><label for="kmTop">Üst birleşim</label><select id="kmTop">${opt('', 'Proje ayarı', m.top || '')}${isBaseTop ? opt('rails', 'Kayıt', m.top) : ''}${opt('between', 'Yanlar arasında', m.top)}${opt('over', 'Yanların üstünde', m.top)}</select></div>
+        <div class="field"><label for="kmBot">Alt birleşim</label><select id="kmBot">${opt('', 'Proje ayarı', m.bot || '')}${opt('between', 'Yanlar arasında', m.bot)}${opt('under', 'Yanların altında', m.bot)}</select></div></div>`;
+    }
+    // Hesap özeti
+    const body = row === 'wall' ? wallModH(m) : m.type === 'tall' ? g.tallBody : g.baseBody;
+    if (BOXED.has(m.type)) h += `<div class="info-box" style="margin-top:9px">Gövde: <strong>${cmS(m.w)} × ${cmS(body)} × ${cmS(row === 'wall' ? s.wallD : s.baseD)} cm</strong>${m.type === 'drawers' || m.type === 'combo' || m.type === 'oven' ? `<br>Çekmece dış genişlik: <strong>${cmS(m.w - 2 * s.T - 2 * s.clear)} cm</strong> (ray ${cmS(s.clear)} × 2)` : ''}</div>`;
+    h += `</div>`;
+    h += `<div class="section"><div class="section-title">İşlemler</div>
+      <div class="k-iconrow"><button type="button" class="btn btn-soft btn-sm" id="kmLeft" title="Sola taşı">◀ Sola</button><button type="button" class="btn btn-soft btn-sm" id="kmRight" title="Sağa taşı">Sağa ▶</button><button type="button" class="btn btn-soft btn-sm" id="kmDup" title="Kopyasını sağına ekle">⧉ Kopyala</button><button type="button" class="btn btn-danger btn-sm" id="kmDel" title="Modülü sil (Delete)">✕ Sil</button></div>
+      <div class="btnrow"><button type="button" class="btn btn-soft btn-sm" id="kmFill" title="Sıradaki boş ölçüyü bu modüle ekler">⇥ Kalan boşluğu bu modüle ekle</button></div>
+      <div class="btnrow"><button type="button" class="btn btn-soft btn-sm" id="kmSavePreset">★ Hazır modül olarak kaydet</button></div></div>`;
+    box.innerHTML = h;
+
+    const upd = (fn, re = true) => { fn(); commit(); };
+    const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+    on('kmType', 'change', e => upd(() => { m.type = e.target.value; if (m.type === 'drawers' && !m.drawers) m.drawers = 3; if (m.type === 'hood') m.hoodStd = !m.h; }));
+    on('kmW', 'change', e => { const v = parseNum(e.target.value, -1) * 10; if (v >= 10) upd(() => { m.w = r1(v); }); else render(); });
+    on('kmH', 'change', e => { const raw = e.target.value.trim(); const v = parseNum(raw, -1) * 10; upd(() => { if (!raw) { delete m.h; if (m.type === 'hood') m.hoodStd = true; } else if (v >= 100) { m.h = r1(v); m.hoodStd = false; } }); });
+    on('kmDoors', 'change', e => upd(() => { m.doors = Number(e.target.value); }));
+    on('kmLift', 'change', e => upd(() => { m.lift = Number(e.target.value); }));
+    on('kmShelves', 'change', e => upd(() => { m.shelves = clamp(Math.round(parseNum(e.target.value, 0)), 0, 12); }));
+    on('kmDrawers', 'change', e => upd(() => { m.drawers = clamp(Math.round(parseNum(e.target.value, 3)), 1, 8); }));
+    on('kmTopFront', 'change', e => { const v = parseNum(e.target.value, -1) * 10; if (v > 0) upd(() => { m.topFront = r1(v); }); else render(); });
+    on('kmNiche', 'change', e => { const v = parseNum(e.target.value, -1) * 10; if (v > 0) upd(() => { m.niche = r1(v); }); else render(); });
+    on('kmBoxH', 'change', e => { const raw = e.target.value.trim(), v = parseNum(raw, -1) * 10; upd(() => { if (!raw || v <= 0) delete m.boxH; else m.boxH = r1(v); }); });
+    on('kmFronts', 'change', e => upd(() => { m.fronts = e.target.value.trim(); }));
+    on('kmTallSplit', 'change', e => upd(() => { m.tallSplit = e.target.checked; }));
+    on('kmPanel', 'change', e => upd(() => { m.panel = e.target.checked; }));
+    on('kmTop', 'change', e => upd(() => { if (e.target.value) m.top = e.target.value; else delete m.top; }));
+    on('kmBot', 'change', e => upd(() => { if (e.target.value) m.bot = e.target.value; else delete m.bot; }));
+    on('kmLeft', 'click', () => moveSel(-1));
+    on('kmRight', 'click', () => moveSel(1));
+    on('kmDup', 'click', () => { const c = { ...JSON.parse(JSON.stringify(m)), id: uid() }; K[row].splice(i + 1, 0, c); sel = { row, id: c.id }; commit(); toast('Modül kopyalandı', 'ok'); });
+    on('kmDel', 'click', () => deleteSel());
+    on('kmFill', 'click', () => {
+      const end = row === 'base' ? L.baseEnd : L.wallEnd, rest = s.wallW - end;
+      if (Math.abs(rest) < 0.5) return toast('Sıra duvara zaten tam oturuyor', 'ok');
+      if (m.w + rest < 50) return toast('Bu modül o kadar daraltılamaz', 'warn');
+      m.w = r1(m.w + rest); commit();
+      toast(rest > 0 ? `${cmS(rest)} cm eklendi` : `${cmS(-rest)} cm daraltıldı`, 'ok');
+    });
+    on('kmSavePreset', 'click', () => {
+      const n = prompt('Hazır modülün adı:', `${typeLabel(row, m)} ${cmS(m.w)}`);
+      if (!n) return;
+      const list = loadPresets(); const c = JSON.parse(JSON.stringify(m)); delete c.id;
+      list.push({ n: n.trim(), row, m: c }); savePresets(list); renderPalette();
+      toast('Hazır modüllerine eklendi', 'ok');
+    });
+  }
+  function moveSel(dir) {
+    const f = sel && findMod(sel.id); if (!f) return;
+    const list = K[f.row], j = f.i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[f.i], list[j]] = [list[j], list[f.i]];
+    commit();
+  }
+  function deleteSel() {
+    const f = sel && findMod(sel.id); if (!f) return false;
+    K[f.row].splice(f.i, 1);
+    const next = K[f.row][Math.min(f.i, K[f.row].length - 1)];
+    sel = next ? { row: f.row, id: next.id } : null;
+    commit(); toast('Modül silindi · Geri Al ile dönebilirsin', 'ok');
+    return true;
+  }
+
+  // --- MODÜL LİSTELERİ & PALET ---
+  function loadPresets() { try { const v = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+  function savePresets(v) { try { localStorage.setItem(PRESET_KEY, JSON.stringify(v)); } catch {} }
+  function iconFor(row, m) {
+    const W = 46, H = 34, st = 'stroke="currentColor" fill="none" stroke-width="1.6"';
+    const k = clamp(Math.round(m.doors || 1), 1, 4);
+    let t = '';
+    if (m.type === 'fridge' || m.type === 'gap') return `<svg viewBox="0 0 ${W} ${H}"><rect x="9" y="3" width="28" height="28" ${st} stroke-dasharray="3 2"/></svg>`;
+    if (m.type === 'filler') return `<svg viewBox="0 0 ${W} ${H}"><rect x="19" y="3" width="8" height="28" ${st}/><path d="M19 10l8-6M19 18l8-6M19 26l8-6" ${st}/></svg>`;
+    const tall = m.type === 'tall';
+    const x = 9, y = tall ? 2 : 6, w = 28, h = tall ? 30 : 22;
+    t += `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`;
+    if (m.type === 'drawers') { const n = clamp(m.drawers || 3, 1, 6); for (let i = 1; i < n; i++) t += `<line x1="${x}" y1="${y + h * i / n}" x2="${x + w}" y2="${y + h * i / n}" ${st}/>`; for (let i = 0; i < n; i++) t += `<line x1="${x + 10}" y1="${y + h * i / n + 3}" x2="${x + 18}" y2="${y + h * i / n + 3}" ${st}/>`; }
+    else if (m.type === 'combo') { t += `<line x1="${x}" y1="${y + 6}" x2="${x + w}" y2="${y + 6}" ${st}/>`; for (let i = 1; i < k; i++) t += `<line x1="${x + w * i / k}" y1="${y + 6}" x2="${x + w * i / k}" y2="${y + h}" ${st}/>`; }
+    else if (m.type === 'oven') t += `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 9}" fill="currentColor" opacity=".35"/><line x1="${x}" y1="${y + h - 5}" x2="${x + w}" y2="${y + h - 5}" ${st}/>`;
+    else if (m.type === 'lift') { const n = clamp(m.lift || 1, 1, 3); for (let i = 1; i < n; i++) t += `<line x1="${x}" y1="${y + h * i / n}" x2="${x + w}" y2="${y + h * i / n}" ${st}/>`; t += `<path d="M${x + 14} ${y + 8} l4-4 4 4" ${st}/>`; }
+    else if (m.type === 'open') t += `<line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" ${st}/>`;
+    else if (m.type === 'dishwasher') t += `<line x1="${x}" y1="${y + 5}" x2="${x + w}" y2="${y + 5}" ${st}/><text x="${x + w / 2}" y="${y + 17}" font-size="8" text-anchor="middle" fill="currentColor" font-family="Arial" font-weight="700">BM</text>`;
+    else { for (let i = 1; i < k; i++) t += `<line x1="${x + w * i / k}" y1="${y}" x2="${x + w * i / k}" y2="${y + h}" ${st}/>`; if (tall && m.tallSplit !== false) t += `<line x1="${x}" y1="${y + h * .6}" x2="${x + w}" y2="${y + h * .6}" ${st}/>`; }
+    if (m.type === 'hood') t += `<path d="M${x + 6} ${y + h} l-3 4 h${w} l-3 -4" ${st}/>`;
+    if (m.type === 'sink') t += `<path d="M${x + 8} ${y - 1} h12" ${st} stroke-width="2.5"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}">${t}</svg>`;
+  }
+  function addModule(row, m) {
+    const c = mkMod(m);
+    const f = sel && findMod(sel.id);
+    if ($('kInsertAfter').checked && f && f.row === row) K[row].splice(f.i + 1, 0, c); else K[row].push(c);
+    sel = { row, id: c.id }; commit();
+    const L = layout(), end = row === 'base' ? L.baseEnd : L.wallEnd;
+    if (end > S().wallW + 0.5) toast(`Dikkat: ${row === 'base' ? 'alt' : 'üst'} sıra duvarı ${cmS(end - S().wallW)} cm aşıyor`, 'warn');
+    else toast(`${typeLabel(row, c)} eklendi`, 'ok');
+  }
+  function renderPalette() {
+    const pal = $('kPalette');
+    pal.innerHTML = DEF_PRESETS[addRow].map((p, i) => `<button type="button" class="k-pre" data-k-pre="${i}" title="${esc(TYPES[addRow][p.m.type].label)} · ${cmS(p.m.w)} cm">${iconFor(addRow, p.m)}<span>${esc(p.n)}</span></button>`).join('');
+    pal.querySelectorAll('[data-k-pre]').forEach(b => b.addEventListener('click', () => addModule(addRow, DEF_PRESETS[addRow][Number(b.dataset.kPre)].m)));
+    const mine = loadPresets();
+    $('kMyPresetCount').textContent = mine.length ? mine.length + ' modül' : 'henüz yok';
+    const my = $('kMyPalette');
+    my.innerHTML = mine.length ? mine.map((p, i) => `<div class="k-pre" role="button" tabindex="0" data-k-my="${i}" title="${p.row === 'wall' ? 'Üst sıra' : 'Alt sıra'} · ${cmS(p.m.w)} cm">${iconFor(p.row, p.m)}<span>${esc(p.n)}</span><small style="font-size:9.5px;color:var(--muted)">${p.row === 'wall' ? 'Üst' : 'Alt'} sıra</small><button type="button" class="k-pre-del" data-k-mydel="${i}" title="Sil">✕</button></div>`).join('') : '';
+    my.querySelectorAll('[data-k-my]').forEach(b => b.addEventListener('click', e => {
+      if (e.target.closest('[data-k-mydel]')) return;
+      const p = mine[Number(b.dataset.kMy)]; if (p && TYPES[p.row] && TYPES[p.row][p.m.type]) addModule(p.row, p.m);
+    }));
+    my.querySelectorAll('[data-k-mydel]').forEach(b => b.addEventListener('click', () => {
+      const list = loadPresets(); list.splice(Number(b.dataset.kMydel), 1); savePresets(list); renderPalette();
+    }));
+  }
+  function renderLists() {
+    const L = layout();
+    const item = (row, p) => `<div class="item-row ${sel && sel.id === p.m.id ? 'selected' : ''}" data-k-li="${p.m.id}"><div class="item-row-main"><span class="item-tag">${p.code}</span><span>${esc(typeLabel(row, p.m))}</span></div><b style="font-size:11px">${cmS(p.w)}</b></div>`;
+    $('kBaseList').innerHTML = L.base.length ? L.base.map(p => item('base', p)).join('') : '<div class="k-empty">Alt sırada modül yok</div>';
+    $('kWallList').innerHTML = L.wall.length ? L.wall.map(p => item('wall', p)).join('') : '<div class="k-empty">Üst sırada modül yok</div>';
+    $('kBaseCount').textContent = `${L.base.length} modül · ${cmS(L.baseEnd)} cm`;
+    $('kWallCount').textContent = `${L.wall.length} modül · ${cmS(L.wallEnd)} cm`;
+    document.querySelectorAll('#kitchenApp [data-k-li]').forEach(el => el.addEventListener('click', () => { const f = findMod(el.dataset.kLi); if (f) { sel = { row: f.row, id: f.m.id }; render(); } }));
+  }
+  function renderFit() {
+    const s = S(), L = layout();
+    const line = (lbl, end) => { const d = s.wallW - end; return `<span>${lbl}</span><span class="v ${Math.abs(d) < 0.5 ? 'ok' : d < 0 ? 'bad' : ''}">${cmS(end)} / ${cmS(s.wallW)} · ${Math.abs(d) < 0.5 ? 'tam' : d > 0 ? 'kalan ' + cmS(d) : 'taşan ' + cmS(-d)}</span>`; };
+    $('kFitInfo').innerHTML = line('Alt sıra', L.baseEnd) + line('Üst sıra', L.wallEnd);
+  }
+  function distribute(row) {
+    const s = S(), L = layout(), end = row === 'base' ? L.baseEnd : L.wallEnd, rest = s.wallW - end;
+    const flex = K[row].filter(m => FLEX.has(m.type));
+    if (!flex.length) return toast('Bu sırada genişletilebilecek dolap yok', 'warn');
+    if (Math.abs(rest) < 0.5) return toast('Sıra duvara zaten tam oturuyor', 'ok');
+    const total = flex.reduce((a, m) => a + m.w, 0) + rest;
+    const each = Math.floor((total / flex.length) * 10) / 10;
+    if (each < 150) return toast('Dolaplar çok daralır, önce modül sil', 'warn');
+    flex.forEach(m => { m.w = each; });
+    flex[flex.length - 1].w = r1(total - each * (flex.length - 1));
+    commit();
+    toast(`${flex.length} dolap ${cmS(each)} cm olarak eşitlendi`, 'ok');
+  }
+  function renderHeightsInfo() {
+    const s = S(), g = geo();
+    $('kHeightsInfo').innerHTML = `<div class="k-sum-line"><span>Alt gövde (ayak hariç)</span><b>${cmS(g.baseBody)} cm</b></div><div class="k-sum-line"><span>Tezgah üstü</span><b>${cmS(g.counterTop)} cm</b></div><div class="k-sum-line"><span>Üst dolap altı / üstü</span><b>${cmS(g.wallBottom)} / ${cmS(g.wallTop)} cm</b></div><div class="k-sum-line"><span>Boy dolap gövdesi</span><b>${cmS(g.tallBody)} cm</b></div><div class="k-sum-line"><span>Tavana kalan</span><b class="${s.ceilH - g.wallTop < 0 ? 'k-warn' : ''}">${cmS(s.ceilH - g.wallTop)} cm</b></div>`;
+    $('kThickBadge').textContent = s.T + ' mm';
+  }
+
+  // --- KESİM LİSTESİ TABLOSU (gardıroptaki ile aynı mantık) ---
+  function renderTable() {
+    const rows = tableParts(), tbody = $('kPartsBody');
+    tbody.replaceChildren();
+    let tq = 0, ta = 0;
+    rows.forEach(r => {
+      tq += r.qty; if (r.kind !== 'counter' && r.kind !== 'back') ta += r.length * r.width * r.qty / 1e6;
+      const tr = document.createElement('tr');
+      const srcs = r._merged ? r._sources : [{ name: r._sourceName || null, mid: r._manualId || null, sys: r._sys || null }];
+      const sysOf = col => { const vals = srcs.map(s => s.sys ? s.sys[col] : undefined); if (vals.some(v => v === undefined)) return undefined; return vals.every(v => v === vals[0]) ? vals[0] : undefined; };
+      let rowEdited = false;
+      for (const [col, val, isNum] of [['name', r.name, false], ['length', fmt(r.length / 10), true], ['width', fmt(r.width / 10), true], ['qty', r.qty, true]]) {
+        const td = document.createElement('td'); if (isNum) td.className = 'num';
+        const inp = document.createElement('input');
+        inp.className = 'part-input' + (isNum ? ' num-in' : ''); inp.value = val; inp.type = col === 'qty' ? 'number' : 'text';
+        const locked = r._merged && (col === 'name' || col === 'qty');
+        if (locked) { inp.readOnly = true; inp.title = r._names.join('\n'); }
+        else if (r._merged) inp.title = 'Değişiklik bu satırdaki tüm parçalara uygulanır:\n' + r._names.join('\n');
+        if (col === 'qty') { inp.min = '1'; inp.step = '1'; }
+        const sysVal = r._merged ? (col === 'length' || col === 'width' ? sysOf(col) : undefined) : (r._sys ? r._sys[col] : undefined);
+        const anyOv = srcs.some(s => s.name && K.overrides[s.name] && K.overrides[s.name][col] !== undefined);
+        if (anyOv && (sysVal === undefined || sysVal !== r[col])) {
+          inp.classList.add('edited'); rowEdited = true;
+          const st = sysVal !== undefined ? (col === 'name' || col === 'qty' ? String(sysVal) : fmt(sysVal / 10) + ' cm') : 'parçaya göre değişiyor';
+          inp.title = `Elle düzeltildi · Sistem: ${st}\nÇizim sistem ölçüsüyle kalır, yalnızca kesim listesi/çıktılar değişir.`;
+        }
+        if (!locked) inp.addEventListener('change', () => {
+          const parsed = col === 'name' ? inp.value.trim() : parseNum(inp.value, -1) * (col === 'qty' ? 1 : 10);
+          if ((col === 'name' && !parsed) || (col !== 'name' && parsed <= 0)) { renderTable(); return; }
+          const v = col === 'qty' ? Math.round(parsed) : col === 'name' ? parsed : r1(parsed);
+          srcs.forEach(src => {
+            if (src.mid) { const t = K.manual.find(x => x._manualId === src.mid); if (t) t[col] = v; }
+            else if (src.name) {
+              const cur = { ...(K.overrides[src.name] || {}) };
+              if (src.sys && src.sys[col] === v) delete cur[col]; else cur[col] = v;
+              if (Object.keys(cur).length) K.overrides[src.name] = cur; else delete K.overrides[src.name];
+            }
+          });
+          pushHistory(); renderTable();
+        });
+        td.appendChild(inp); tr.appendChild(td);
+      }
+      const tdB = document.createElement('td'), grid = document.createElement('div'); grid.className = 'band-grid';
+      const fl = partFlags(r);
+      [['b1', 'U1'], ['b2', 'U2'], ['e1', 'K1'], ['e2', 'K2']].forEach(([key, lbl]) => {
+        const lab = document.createElement('label'); lab.className = 'band-chip';
+        const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!fl[key]; c.disabled = !!r._merged;
+        c.addEventListener('change', () => { K.banding[r.name] = { ...(K.banding[r.name] || {}), [key]: c.checked }; pushHistory(); if (mergeParts) renderTable(); });
+        lab.append(c, document.createTextNode(lbl)); grid.appendChild(lab);
+      });
+      tdB.appendChild(grid); tr.appendChild(tdB);
+      const tdD = document.createElement('td'); tdD.className = 'del-col';
+      if (rowEdited) {
+        const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'row-reset'; rs.textContent = '↺'; rs.title = 'Sistem ölçüsüne geri dön';
+        rs.addEventListener('click', () => { srcs.forEach(s => { if (s.name) delete K.overrides[s.name]; }); pushHistory(); renderTable(); toast('Satır sistem ölçüsüne döndü', 'ok'); });
+        tdD.appendChild(rs);
+      }
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'row-del'; del.textContent = '✕';
+      del.title = r._merged ? `Bu satırı sil (${r._names.length} parça)` : 'Bu satırı sil';
+      del.addEventListener('click', () => {
+        const rm = new Set(K.removed || []);
+        srcs.forEach(s => { if (s.mid) K.manual = K.manual.filter(x => x._manualId !== s.mid); else if (s.name) rm.add(s.name); });
+        K.removed = [...rm]; pushHistory(); renderTable();
+        toast(`"${r.name}" kesim listesinden silindi · Geri Al ile dönebilirsin`, 'ok');
+      });
+      tdD.appendChild(del); tr.appendChild(tdD);
+      tbody.appendChild(tr);
+    });
+    const sysNames = new Set(computeSystemParts().map(x => x.name));
+    const nEd = Object.keys(K.overrides).filter(k => sysNames.has(k) && Object.keys(K.overrides[k] || {}).length).length;
+    $('kBtnResetOv').hidden = !nEd; $('kBtnResetOv').textContent = `↺ Elle düzeltmeleri sıfırla (${nEd})`;
+    const nRm = (K.removed || []).length;
+    $('kBtnRestore').hidden = !nRm; $('kBtnRestore').textContent = `↺ Silinenleri geri getir (${nRm})`;
+    $('kTotalQty').textContent = fmt(tq);
+    $('kTypeCount').textContent = String(rows.length);
+    $('kTotalArea').textContent = ta.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+    $('kPartPill').textContent = `${rows.length} parça türü`;
+    const L = layout(), ct = counterRuns(L).reduce((a, r) => a + r[1] - r[0], 0);
+    $('kCounterLen').textContent = ct ? cmS(ct) + ' cm' : '—';
+    const acc = accessories();
+    $('kAcc').innerHTML = acc.map(a => `<span>${esc(a[0])}: <b>${esc(a[1])}</b></span>`).join('');
+  }
+  function accessories() {
+    const L = layout(), s = S(), g = geo(), gap = s.doorGap;
+    let legs = 0, hinges = 0, doors = 0, rails = 0, handles = 0, hangers = 0, lifts = 0;
+    L.base.forEach(p => {
+      const m = p.m, k = clamp(Math.round(m.doors || 1), 1, 4);
+      if (BOXED.has(m.type) && s.legType !== 'none') legs += m.w > 1000 ? 6 : 4;
+      if (m.type === 'doors' || m.type === 'sink') { doors += k; hinges += k * hingeCount(g.baseBody); handles += k; }
+      if (m.type === 'drawers') { const n = drawerSlots(m, g.baseBody).length; rails += n; handles += n; }
+      if (m.type === 'combo') { rails += 1; handles += 1 + k; doors += k; hinges += k * hingeCount(g.baseBody - (m.topFront || 150)); }
+      if (m.type === 'oven') { rails += 1; handles += 1; }
+      if (m.type === 'tall') {
+        doors += k * (m.tallSplit !== false ? 2 : 1); handles += k * (m.tallSplit !== false ? 2 : 1);
+        hinges += m.tallSplit !== false ? k * (hingeCount(g.baseBody) + hingeCount(g.tallBody - g.baseBody)) : k * hingeCount(g.tallBody);
+      }
+    });
+    L.wall.forEach(p => {
+      const m = p.m, k = clamp(Math.round(m.doors || 1), 1, 4), H = wallModH(m);
+      if (BOXED.has(m.type)) hangers += 2;
+      if (m.type === 'doors' || m.type === 'hood') { doors += k; hinges += k * hingeCount(H); handles += k; }
+      if (m.type === 'lift') { const n = clamp(m.lift || 1, 1, 3); doors += n; lifts += n; handles += n; hinges += n * 2; }
+    });
+    const res = [];
+    if (doors) res.push(['Kapak', doors + ' adet']);
+    if (hinges) res.push(['Menteşe (tahmini)', hinges + ' adet']);
+    if (rails) res.push([`Çekmece rayı (${s.rail === 'tandem' ? 'tandem' : s.rail === 'telescopic' ? 'teleskopik' : 'manuel'})`, rails + ' takım']);
+    if (lifts) res.push(['Kapak pistonu / amortisör', lifts + ' takım']);
+    if (handles) res.push(['Kulp', handles + ' adet']);
+    if (legs) res.push(['Ayarlı ayak', legs + ' adet']);
+    if (hangers) res.push(['Üst dolap askı aparatı', hangers + ' adet']);
+    const pl = s.legType === 'plinth' ? plinthRuns(L).reduce((a, r) => a + r[1] - r[0], 0) : 0;
+    if (pl) res.push(['Baza boyu', cmS(pl) + ' cm']);
+    return res;
+  }
+
+  // --- GİRDİLER (proje standartları) ---
+  const NUMS = [['kWallW', 'wallW', 500], ['kCeilH', 'ceilH', 1500], ['kBaseH', 'baseH', 300], ['kLegH', 'legH', 0], ['kCtT', 'ctT', 0], ['kGapH', 'gapH', 0], ['kWallH', 'wallH', 150], ['kHoodH', 'hoodH', 100], ['kBaseD', 'baseD', 150], ['kWallD', 'wallD', 100], ['kShelfBack', 'shelfBack', 0], ['kRailW', 'railW', 30], ['kDoorGap', 'doorGap', 0], ['kWallExt', 'wallExt', -500], ['kClear', 'clear', 0], ['kDrawerD', 'drawerD', 150]];
+  function syncInputs() {
+    const s = S();
+    $('kName').value = K.name || '';
+    NUMS.forEach(([id, key]) => { $(id).value = fmt(s[key] / 10); });
+    $('kT').value = String(s.T);
+    $('kBaseTop').value = s.baseTop;
+    $('kRailWWrap').style.display = s.baseTop === 'rails' ? '' : 'none';
+    [['kBaseBot', s.baseBot], ['kWallTop', s.wallTop], ['kWallBot', s.wallBot], ['kTallTop', s.tallTop], ['kRail', s.rail]].forEach(([n, v]) => { const r = document.querySelector(`#kitchenApp input[name="${n}"][value="${v}"]`); if (r) r.checked = true; });
+    $('kClear').readOnly = s.rail !== 'manual';
+    $('kLegType').value = s.legType;
+    $('kBack').checked = !!s.back; $('kCounter').checked = !!s.counter;
+    $('kChkMerge').checked = mergeParts;
+  }
+  NUMS.forEach(([id, key, min]) => $(id).addEventListener('change', () => {
+    const v = parseNum($(id).value, NaN) * 10;
+    if (!Number.isFinite(v) || v < min) { toast('Geçersiz ölçü', 'warn'); syncInputs(); return; }
+    S()[key] = r1(v); commit(); syncInputs();
+  }));
+  $('kName').addEventListener('change', () => { K.name = $('kName').value.trim(); pushHistory(); });
+  $('kT').addEventListener('change', () => { S().T = Number($('kT').value); commit(); syncInputs(); });
+  $('kBaseTop').addEventListener('change', () => { S().baseTop = $('kBaseTop').value; commit(); syncInputs(); });
+  [['kBaseBot', 'baseBot'], ['kWallTop', 'wallTop'], ['kWallBot', 'wallBot'], ['kTallTop', 'tallTop']].forEach(([n, key]) => document.querySelectorAll(`#kitchenApp input[name="${n}"]`).forEach(r => r.addEventListener('change', () => { if (r.checked) { S()[key] = r.value; commit(); } })));
+  document.querySelectorAll('#kitchenApp input[name="kRail"]').forEach(r => r.addEventListener('change', () => {
+    if (!r.checked) return; S().rail = r.value; if (RAILS[r.value]) S().clear = RAILS[r.value]; commit(); syncInputs();
+  }));
+  $('kLegType').addEventListener('change', () => { S().legType = $('kLegType').value; commit(); });
+  $('kBack').addEventListener('change', () => { S().back = $('kBack').checked; commit(); });
+  $('kCounter').addEventListener('change', () => { S().counter = $('kCounter').checked; commit(); });
+  $('kShowDims').addEventListener('change', renderSvg);
+  $('kShowFronts').addEventListener('change', renderSvg);
+  $('kChkMerge').addEventListener('change', () => { mergeParts = $('kChkMerge').checked; try { localStorage.setItem(MERGE_KEY, mergeParts ? '1' : '0'); } catch {} renderTable(); });
+  $('kBtnResetOv').addEventListener('click', () => { K.overrides = {}; pushHistory(); renderTable(); toast('Kesim listesi sistem ölçülerine döndü', 'ok'); });
+  $('kBtnRestore').addEventListener('click', () => { K.removed = []; pushHistory(); renderTable(); toast('Silinen satırlar geri getirildi', 'ok'); });
+  $('kBtnAddManual').addEventListener('click', () => { K.manual.push({ _manualId: uid(), name: 'Özel parça', length: 600, width: 400, qty: 1 }); pushHistory(); renderTable(); toast('Manuel parça eklendi', 'ok'); });
+  $('kFitBase').addEventListener('click', () => distribute('base'));
+  $('kFitWall').addEventListener('click', () => distribute('wall'));
+  document.querySelectorAll('#kitchenApp [data-k-tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#kitchenApp [data-k-tab]').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('#kitchenApp .k-pane').forEach(p => p.classList.toggle('active', p.id === 'kPane-' + b.dataset.kTab));
+  }));
+  document.querySelectorAll('#kitchenApp [data-k-row]').forEach(b => b.addEventListener('click', () => {
+    addRow = b.dataset.kRow;
+    document.querySelectorAll('#kitchenApp [data-k-row]').forEach(x => x.classList.toggle('active', x === b));
+    renderPalette();
+  }));
+
+  // --- ÜST ÇUBUK: geri al, yeni, projeler, çıktılar ---
+  $('kBtnUndo').addEventListener('click', () => restoreHist(hIdx - 1));
+  $('kBtnRedo').addEventListener('click', () => restoreHist(hIdx + 1));
+  $('kBtnNew').addEventListener('click', () => {
+    if (!confirm('Yeni mutfak projesi açılsın mı?\n\nModüller temizlenir, proje standartların korunur. Vazgeçersen “Geri Al” ile dönebilirsin.')) return;
+    const keep = { ...S() }; K = emptyProject(); K.set = keep; sel = null; activeProjId = null;
+    syncInputs(); commit(); toast('Yeni mutfak projesi açıldı', 'ok');
+  });
+  function downloadFile(name, content, type) {
+    const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const safeName = () => (K.name || 'mutfak').replace(/[\\/:*?"<>|]+/g, '_').trim();
+  $('kBtnSaveJson').addEventListener('click', () => { downloadFile(`acanlar-mutfak-${safeName()}.json`, JSON.stringify({ app: 'acanlar-mutfak', ...K }, null, 2), 'application/json'); toast('Mutfak projesi indirildi', 'ok'); });
+  $('kBtnOpenJson').addEventListener('click', () => $('kJsonFile').click());
+  $('kJsonFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    try {
+      const j = JSON.parse(await file.text());
+      if (j.app !== 'acanlar-mutfak' && !(j.base && j.wall && j.set)) return toast('Bu dosya bir mutfak projesi değil (gardırop projelerini Gardırop bölümünden aç)', 'warn');
+      K = normalize(j); sel = null; syncInputs(); commit(); toast('Mutfak projesi açıldı', 'ok');
+    } catch { toast('Dosya okunamadı', 'err'); }
+  });
+  $('kBtnCsv').addEventListener('click', () => {
+    const cell = v => '"' + String(v).replaceAll('"', '""') + '"';
+    const lines = [['Parça', 'Uzunluk (cm)', 'Genişlik (cm)', 'Adet', 'Bantlama'], ...outputParts().map(r => {
+      const f = partFlags(r); const bs = ['b1', 'b2', 'e1', 'e2'].map((k, i) => f[k] ? ['U1', 'U2', 'K1', 'K2'][i] : '').filter(Boolean).join(' ');
+      return [r.name, (r.length / 10).toFixed(2).replace('.', ','), (r.width / 10).toFixed(2).replace('.', ','), r.qty, bs || '-'];
+    })].map(r => r.map(cell).join(';')).join('\r\n');
+    downloadFile(`acanlar-mutfak-kesim-listesi-${safeName()}.csv`, '\ufeff' + lines, 'text/csv;charset=utf-8');
+    toast('CSV kesim listesi indirildi', 'ok');
+  });
+  $('kBtnOptimizer').addEventListener('click', () => {
+    const parts = outputParts();
+    if (!parts.length) return toast('Kesim listesinde parça yok', 'warn');
+    const items = parts.map((r, i) => ({ id: Date.now() + i, name: r.name, h: r.length / 10, w: r.width / 10, q: r.qty, rot: true, ...partFlags(r) }));
+    downloadFile('acanlar-mutfak-optimizasyona-aktar.json', JSON.stringify({ projName: K.name || 'Acanlar Mutfak', parts: items }, null, 2), 'application/json');
+    toast('Optimizasyon JSON dosyası indirildi', 'ok');
+  });
+  $('kBtnSupplier').addEventListener('click', () => {
+    if (!window.AcanlarSupplier) return toast('Tedarikçi çıktısı yüklenemedi', 'err');
+    window.AcanlarSupplier.open({
+      count: () => outputParts().length,
+      T: () => S().T,
+      projName: () => K.name || 'Mutfak',
+      rows: () => outputParts().map(r => {
+        const f = partFlags(r);
+        return { length: r.length, width: r.width, qty: r.qty, pb: (f.b1 ? 1 : 0) + (f.b2 ? 1 : 0), pe: (f.e1 ? 1 : 0) + (f.e2 ? 1 : 0), name: r.name };
+      })
+    });
+  });
+  $('kBtnPrint').addEventListener('click', () => {
+    const w = window.open('', '_blank');
+    if (!w) return toast('Açılır pencere engellendi; tarayıcıda izin ver', 'warn');
+    const s = S(), g = geo(), L = layout(), parts = outputParts();
+    const svgClone = $('kSvg').cloneNode(true);
+    svgClone.querySelectorAll('[data-k-mod] > rect:last-child').forEach(r => r.setAttribute('stroke', 'none'));
+    svgClone.setAttribute('width', '100%');
+    const modRows = [...L.base.map(p => ['Alt', p]), ...L.wall.map(p => ['Üst', p])].map(([r, p]) => `<tr><td><b>${p.code}</b></td><td>${r}</td><td>${esc(typeLabel(r === 'Alt' ? 'base' : 'wall', p.m))}</td><td class="r">${cmS(p.w)}</td><td class="r">${cmS(p.x)}</td></tr>`).join('');
+    const partRows = parts.map((r, i) => { const f = partFlags(r); return `<tr><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="r">${fmt(r.length / 10)}</td><td class="r">${fmt(r.width / 10)}</td><td class="c">${r.qty}</td><td class="c">${['b1', 'b2', 'e1', 'e2'].map((k, j) => f[k] ? ['U1', 'U2', 'K1', 'K2'][j] : '').filter(Boolean).join(' ') || '-'}</td></tr>`; }).join('');
+    const d = new Date(), today = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+    w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Acanlar Mobilya · ${esc(K.name || 'Mutfak Çizimi')}</title><style>
+      body{font:12px/1.4 "Segoe UI",Arial,sans-serif;color:#0f172a;margin:0;background:#e2e8f0}.sheet{max-width:1050px;margin:16px auto;background:#fff;padding:26px 30px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+      .bar{text-align:center;padding:10px}.bar button{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:0;background:#175cd3;color:#fff;cursor:pointer}
+      h1{margin:0;font-size:20px}h2{font-size:13px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.5px;color:#334155;border-bottom:2px solid #c88326;padding-bottom:3px}
+      .meta{display:flex;justify-content:space-between;border-bottom:2px solid #0f2952;padding-bottom:8px}.meta small{color:#64748b}
+      table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f1f5f9;font-size:10.5px;text-transform:uppercase}.r{text-align:right}.c{text-align:center}
+      .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.draw{border:1px solid #cbd5e1;border-radius:6px;padding:6px}
+      @media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;padding:0;max-width:none}tr{break-inside:avoid}.draw{break-inside:avoid}}
+    </style></head><body><div class="bar"><button onclick="print()">🖨 Yazdır / PDF olarak kaydet</button></div><div class="sheet">
+      <div class="meta"><div><h1>Acanlar Mobilya · Mutfak Çizimi</h1><small>${esc(K.name || '')}</small></div><div style="text-align:right"><b>${today}</b><br><small>Levha ${s.T} mm · Duvar ${cmS(s.wallW)} cm</small></div></div>
+      <h2>Ön Görünüş</h2><div class="draw">${svgClone.outerHTML}</div>
+      <div class="two"><div><h2>Standartlar</h2><table>
+        <tr><td>Alt dolap (ayak dahil)</td><td class="r">${cmS(s.baseH)} cm</td></tr><tr><td>Ayak / baza</td><td class="r">${cmS(g.legH)} cm</td></tr>
+        <tr><td>Tezgah</td><td class="r">${cmS(s.ctT)} cm</td></tr><tr><td>Ara (taş) boşluğu</td><td class="r">${cmS(s.gapH)} cm</td></tr>
+        <tr><td>Üst dolap</td><td class="r">${cmS(s.wallH)} cm</td></tr><tr><td>Derinlik alt / üst</td><td class="r">${cmS(s.baseD)} / ${cmS(s.wallD)} cm</td></tr></table></div>
+        <div><h2>Modüller</h2><table><tr><th>Kod</th><th>Sıra</th><th>Tip</th><th>Gen.</th><th>Soldan</th></tr>${modRows}</table></div></div>
+      <h2>Kesim Listesi</h2><table><tr><th>#</th><th>Parça</th><th>Uzunluk (cm)</th><th>Genişlik (cm)</th><th>Adet</th><th>Bant</th></tr>${partRows}</table>
+      <h2>Aksesuar Özeti</h2><p>${accessories().map(a => esc(a[0]) + ': <b>' + esc(a[1]) + '</b>').join(' · ')}</p>
+    </div></body></html>`);
+    w.document.close();
+  });
+
+  // --- MUTFAK PROJELERİ (yerel kayıt, gardırop projelerinden ayrı) ---
+  const loadDb = () => { try { const v = JSON.parse(localStorage.getItem(DB_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const saveDb = v => { try { localStorage.setItem(DB_KEY, JSON.stringify(v)); return true; } catch { toast('Kayıt alanı dolu', 'err'); return false; } };
+  function renderDb() {
+    const list = loadDb();
+    $('kProjList').innerHTML = list.length ? list.map(p => `<div class="item-row ${p.id === activeProjId ? 'selected' : ''}"><div class="item-row-main" data-k-open="${p.id}"><span class="item-tag">${(p.data.base || []).length + (p.data.wall || []).length}</span><span><b>${esc(p.name)}</b><br><small style="color:var(--muted)">${new Date(p.updatedAt).toLocaleString('tr-TR')}</small></span></div><button type="button" class="item-del" data-k-dbdel="${p.id}" title="Sil">✕</button></div>`).join('') : '<div class="k-empty">Henüz kayıtlı mutfak projesi yok</div>';
+    $('kProjList').querySelectorAll('[data-k-open]').forEach(el => el.addEventListener('click', () => {
+      const p = loadDb().find(x => x.id === el.dataset.kOpen); if (!p) return;
+      K = normalize(p.data); activeProjId = p.id; sel = null; syncInputs(); commit();
+      $('kProjModal').hidden = true; toast(`"${p.name}" açıldı`, 'ok');
+    }));
+    $('kProjList').querySelectorAll('[data-k-dbdel]').forEach(el => el.addEventListener('click', () => {
+      if (!confirm('Bu mutfak projesi silinsin mi?')) return;
+      saveDb(loadDb().filter(x => x.id !== el.dataset.kDbdel)); if (activeProjId === el.dataset.kDbdel) activeProjId = null; renderDb();
+    }));
+  }
+  $('kBtnProjects').addEventListener('click', () => { $('kProjName').value = K.name || ''; renderDb(); $('kProjModal').hidden = false; });
+  $('kProjClose').addEventListener('click', () => { $('kProjModal').hidden = true; });
+  $('kProjSave').addEventListener('click', () => {
+    const name = $('kProjName').value.trim() || K.name || 'Mutfak';
+    K.name = name; $('kName').value = name;
+    const list = loadDb(); const now = new Date().toISOString();
+    const ex = list.find(x => x.id === activeProjId && x.name === name);
+    if (ex) { ex.data = JSON.parse(snap()); ex.updatedAt = now; }
+    else { activeProjId = uid(); list.unshift({ id: activeProjId, name, updatedAt: now, data: JSON.parse(snap()) }); }
+    if (saveDb(list)) { pushHistory(); renderDb(); toast('Mutfak projesi kaydedildi', 'ok'); }
+  });
+
+  // --- MOD DEĞİŞTİRME (Gardırop / Mutfak) ---
+  const isKitchen = () => document.body.classList.contains('mode-kitchen');
+  function setMode(mode) {
+    const k = mode === 'kitchen';
+    document.body.classList.toggle('mode-kitchen', k);
+    document.querySelectorAll('#appModeSeg [data-app-mode]').forEach(b => b.classList.toggle('active', b.dataset.appMode === mode));
+    try { localStorage.setItem(MODE_KEY, mode); } catch {}
+    if (k) render();
+    else window.dispatchEvent(new Event('resize')); // gardırop tuvali yeniden ölçülsün
+  }
+  document.querySelectorAll('#appModeSeg [data-app-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.appMode)));
+
+  // Mutfak açıkken klavye kısayolları gizli gardırop çizimine gitmesin
+  window.addEventListener('keydown', e => {
+    if (!isKitchen()) return;
+    const sup = document.getElementById('supPrev');
+    if (sup && sup.classList.contains('open')) return;
+    if (!$('kProjModal').hidden) { if (e.key === 'Escape') $('kProjModal').hidden = true; e.stopPropagation(); return; }
+    if (e.target.matches('input,select,textarea')) return;
+    e.stopPropagation();
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && k === 'z') { e.preventDefault(); restoreHist(e.shiftKey ? hIdx + 1 : hIdx - 1); return; }
+    if (mod && k === 'y') { e.preventDefault(); restoreHist(hIdx + 1); return; }
+    if (mod && k === 's') { e.preventDefault(); $('kBtnProjects').click(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (deleteSel()) e.preventDefault(); return; }
+    if (e.key === 'ArrowLeft' && sel) { e.preventDefault(); moveSel(-1); return; }
+    if (e.key === 'ArrowRight' && sel) { e.preventDefault(); moveSel(1); return; }
+    if (e.key === 'Escape' && sel) { sel = null; render(); }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (isKitchen() && e.key === 'Enter' && e.target.matches('#kitchenApp input[type="text"], #kitchenApp input[type="number"]')) e.target.blur();
+  });
+
+  // --- BAŞLAT ---
+  syncInputs();
+  renderPalette();
+  pushHistory();
+  let startMode = 'wardrobe';
+  try { startMode = localStorage.getItem(MODE_KEY) || 'wardrobe'; } catch {}
+  setMode(startMode === 'kitchen' ? 'kitchen' : 'wardrobe');
+  if (!isKitchen()) render();
 })();
 </script>
 </body>
