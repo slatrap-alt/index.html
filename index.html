@@ -466,6 +466,30 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .template-grid{grid-template-columns:1fr}
 }
 
+/* ===== KESİM LİSTESİ → ÇİZİMDE YERİNİ GÖSTER ===== */
+.list-split{display:flex;gap:12px;align-items:flex-start}
+.list-split .table-wrap{flex:1 1 auto;min-width:0}
+.loc-panel{flex:0 0 clamp(320px,34vw,600px);height:380px;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
+.loc-panel.on{border-color:#e6007e;box-shadow:0 0 0 1px #e6007e}
+.loc-head{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--border);background:var(--surface-alt);min-height:46px}
+.loc-text{flex:1;min-width:0}
+.loc-text b,.loc-text span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc-text b{font-size:12.5px}
+.loc-text span{font-size:11px;color:var(--ink-soft)}
+.loc-panel.on .loc-text b{color:#b80065}
+.loc-view{flex:1;min-height:0;padding:6px;background:#f8fafc}
+.loc-view svg{width:100%;height:100%;display:block;pointer-events:none}
+.loc-on .loc-base{opacity:.5}
+.part-hl{animation:partHl .45s ease-in-out 5 alternate}
+@keyframes partHl{from{opacity:1}to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.part-hl{animation:none}}
+#partsBody tr,#kPartsBody tr{cursor:pointer}
+tbody tr.row-loc,tbody tr.row-loc:hover{background:#ffe3f1;box-shadow:inset 4px 0 0 #e6007e}
+@media(max-width:1000px){
+  .list-split{flex-direction:column-reverse;align-items:stretch}
+  .loc-panel{flex:0 0 auto;height:280px}
+}
+
 /* ===== UYGULAMA MODU (Gardırop / Mutfak) ===== */
 #appModeSeg button{min-width:76px}
 #appModeSeg button.active{background:#fcd392;color:#3b2506}
@@ -974,6 +998,7 @@ body.mode-kitchen .kitchen{display:grid}
         </div>
       </div>
 
+      <div class="list-split">
       <div class="table-wrap">
         <table>
           <thead>
@@ -988,6 +1013,11 @@ body.mode-kitchen .kitchen{display:grid}
           </thead>
           <tbody id="partsBody"></tbody>
         </table>
+      </div>
+        <aside class="loc-panel" id="locPanel" aria-label="Seçili parçanın çizimdeki yeri">
+          <div class="loc-head"><div class="loc-text" aria-live="polite"><b></b><span></span></div><button type="button" class="btn btn-sm btn-soft" hidden title="Renkli işareti kaldır">Kapat ×</button></div>
+          <div class="loc-view"></div>
+        </aside>
       </div>
     </div>
 
@@ -1260,11 +1290,17 @@ body.mode-kitchen .kitchen{display:grid}
           <button type="button" class="btn btn-primary btn-sm" id="kBtnAddManual">＋ Manuel Parça Ekle</button>
         </div>
       </div>
+      <div class="list-split">
       <div class="table-wrap">
         <table>
           <thead><tr><th>Parça Adı</th><th class="num">Uzunluk (cm)</th><th class="num">Genişlik (cm)</th><th class="num">Adet</th><th>Bantlama · 4 Kenar</th><th class="del-col" aria-label="Sil"></th></tr></thead>
           <tbody id="kPartsBody"></tbody>
         </table>
+      </div>
+        <aside class="loc-panel" id="kLocPanel" aria-label="Seçili parçanın çizimdeki yeri">
+          <div class="loc-head"><div class="loc-text" aria-live="polite"><b></b><span></span></div><button type="button" class="btn btn-sm btn-soft" hidden title="Renkli işareti kaldır">Kapat ×</button></div>
+          <div class="loc-view"></div>
+        </aside>
       </div>
       <div class="k-acc" id="kAcc"></div>
     </div>
@@ -1393,6 +1429,7 @@ body.mode-kitchen .kitchen{display:grid}
         <li><b>◠ Askı</b> (<span class="kbd">A</span>) ve <b>▤ Çekmece</b> (<span class="kbd">C</span>) araçlarıyla bölmelere tıkla.</li>
         <li>Tam ölçü vermek için <b>çizimdeki mavi/turuncu ölçü yazısına tıkla</b>, değeri yaz, Enter'a bas.</li>
         <li>Herhangi bir parçaya <b>sağ tıkla</b>: eşitle, sabitle, tüm bölmelere uygula, kopyala gibi hızlı işlemler.</li>
+        <li>Kesim listesini teyit ederken <b>listedeki ölçüye tıkla</b>: parçanın yeri hem listenin yanındaki küçük çizimde hem büyük çizimde pembe yanar.</li>
         <li>Bitince <b>▤ PDF / Rapor</b> veya <b>↗ Optimizasyona Aktar</b>. Çalışman bu tarayıcıda otomatik saklanır.</li>
       </ol>
       <div class="help-cols">
@@ -1427,6 +1464,81 @@ body.mode-kitchen .kitchen{display:grid}
 
 <div class="toast-stack" id="toastStack"></div>
 
+<script>
+// --- KESİM LİSTESİ → ÇİZİMDE YERİNİ GÖSTER (gardırop ve mutfak ortak) ---
+// Yalnızca gösterim yapar: proje verisini, ölçüleri ve kesim hesabını okumaz/değiştirmez.
+window.AcanlarLocator = function (o) {
+  const NS = 'http://www.w3.org/2000/svg', COLOR = '#e6007e';
+  const panel = document.getElementById(o.panel), tbody = document.getElementById(o.tbody), svg = document.getElementById(o.svg);
+  const title = panel.querySelector('b'), info = panel.querySelector('span'), btn = panel.querySelector('button'), view = panel.querySelector('.loc-view');
+  let cur = null; // seçili satırın ilk parçasının kimliği
+  const rowOf = () => cur === null ? null : [...tbody.rows].find(tr => tr._loc && tr._loc.ids.includes(cur)) || null;
+  const found = tr => {
+    const map = o.locate(), shapes = [], notes = new Set();
+    tr._loc.names.forEach(n => { const h = map.get(n); if (h) { shapes.push(...h.shapes); if (h.note) notes.add(h.note); } });
+    return { shapes, note: [...notes].join(' · ') };
+  };
+  const draw = (shapes, blink) => {
+    const u = o.unit();
+    return `<g class="${blink ? 'part-hl' : ''}">` + shapes.map(h => {
+      const xs = h.map(p => p[0]), ys = h.map(p => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, hh = Math.max(...ys) - y;
+      const pts = h.map(p => p.join(',')).join(' '), thin = Math.min(w, hh) < 9 * u;
+      const halo = thin && h.length === 4 && h[0][1] === h[1][1]
+        ? `<rect x="${x - 3 * u}" y="${y - 3 * u}" width="${w + 6 * u}" height="${hh + 6 * u}" rx="${2 * u}" fill="${COLOR}" fill-opacity=".28" stroke="${COLOR}" stroke-width="${.9 * u}"/>` : '';
+      return halo + `<polygon points="${pts}" fill="${COLOR}" fill-opacity="${thin ? 1 : .5}" stroke="${COLOR}" stroke-width="${(thin ? .6 : 2) * u}" stroke-linejoin="round"/>`;
+    }).join('') + '</g>';
+  };
+  // Büyük çizimin içindeki işaret katmanı (çizim her yenilendiğinde yeniden istenir)
+  const mainLayer = () => { const tr = rowOf(); return tr ? draw(found(tr).shapes) : ''; };
+  function refresh(blink = false) {
+    const tr = rowOf();
+    if (!tr) cur = null;
+    [...tbody.rows].forEach(r => r.classList.toggle('row-loc', r === tr));
+    if (o.prepare) o.prepare();
+    const hit = tr ? found(tr) : null, has = !!(hit && hit.shapes.length);
+    const layer = svg.querySelector('.hl-layer');
+    if (layer) layer.innerHTML = has ? draw(hit.shapes, blink) : '';
+    panel.classList.toggle('on', has);
+    btn.hidden = !tr;
+    if (!tr) { title.textContent = 'Çizimdeki yeri'; info.textContent = 'Listeden bir ölçüye tıkla, parça burada renkli yansın'; }
+    else {
+      const l = tr._loc;
+      title.textContent = title.title = l.title;
+      info.textContent = info.title = `${l.dims} · ${l.qty} adet` + (has ? (hit.note ? ` · ${hit.note}` : '') : ' · Elle eklenen parça, çizimde yeri yok');
+    }
+    // Küçük çizim: büyük çizimin ölçü yazısı ve seçim işareti olmayan kopyası
+    const c = svg.cloneNode(true);
+    c.querySelectorAll('.hl-layer,[data-dims],#measureLayer,#ghostLayer,title,defs,circle[r="4.5"]').forEach(n => n.remove());
+    c.querySelectorAll('.is-selected').forEach(n => n.classList.remove('is-selected'));
+    c.querySelectorAll('.svg-bay').forEach(n => { n.setAttribute('fill', 'transparent'); n.setAttribute('stroke', 'none'); });
+    c.querySelectorAll('.k-mod > rect:last-child').forEach(n => n.setAttribute('stroke', 'none'));
+    c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    c.removeAttribute('id'); c.removeAttribute('style'); c.setAttribute('viewBox', o.viewBox()); c.setAttribute('aria-hidden', 'true');
+    const base = document.createElementNS(NS, 'g'); base.setAttribute('class', 'loc-base');
+    base.append(...c.childNodes); c.append(base);
+    if (has) { c.setAttribute('class', 'loc-on'); base.insertAdjacentHTML('afterend', draw(hit.shapes, blink)); }
+    view.replaceChildren(c);
+  }
+  const pick = e => {
+    if (e.target.closest('button')) return;
+    const tr = e.target.closest('tr');
+    if (!tr || !tr._loc || tr._loc.ids.includes(cur)) return;
+    cur = tr._loc.ids[0]; refresh(true);
+  };
+  // Fareyle basınca hemen; klavyede Tab ile gezerken; dokunmatikte dokununca
+  tbody.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') pick(e); });
+  tbody.addEventListener('focusin', pick);
+  tbody.addEventListener('click', pick);
+  btn.addEventListener('click', () => { cur = null; refresh(); });
+  return {
+    mainLayer, refresh,
+    bindRow(tr, r, srcs, dims) {
+      tr._loc = { ids: srcs.map(s => s.mid ? 'm:' + s.mid : 's:' + s.name), names: srcs.filter(s => !s.mid).map(s => s.name), title: r.name, dims, qty: r.qty };
+    }
+  };
+};
+</script>
 <script>
 (() => {
   'use strict';
@@ -2720,7 +2832,7 @@ body.mode-kitchen .kitchen{display:grid}
         return ext + line(x, a, x, b, color, .85) + tick(x, a, color) + tick(x, b, color) + elbl(x + (alignRight ? 16 : -16), (a + b) / 2, txt, color, 8.5, dim);
       };
 
-      let m = '<g pointer-events="none">';
+      let m = '<g pointer-events="none" data-dims="1">';
       // Outer Width & Height
       m += hdim(x0, x0 + rw, y0 - (dimLevel === 'detail' ? 64 : 52), `${fmt(d.W / 10)} cm`, y0, '#0f172a', 'W');
       m += vdim(x0 + rw + 58, y0, yFloor, `${fmt(d.H / 10)} cm`, x0 + rw, '#0f172a', true, 'H');
@@ -2814,6 +2926,9 @@ body.mode-kitchen .kitchen{display:grid}
       const gy = toSvgY(dragGuide.y + T);
       out += `<line x1="${x0 - 20}" y1="${gy}" x2="${x0 + rw + 20}" y2="${gy}" stroke="#c026d3" stroke-width=".9" stroke-dasharray="5 3" pointer-events="none"/>`;
     }
+
+    // 10b. Kesim listesinden seçilen parçanın işareti
+    out += `<g class="hl-layer" pointer-events="none">${partLocator.mainLayer()}</g>`;
 
     // 11. Measure & ghost layers (updated live without a full re-render)
     out += `<g id="measureLayer" pointer-events="none">${measureSvg()}</g><g id="ghostLayer" pointer-events="none"></g>`;
@@ -4830,6 +4945,145 @@ body.mode-kitchen .kitchen{display:grid}
     toast(mergeParts ? 'Aynı ölçüdeki parçalar birleştirildi (düzenlemek için kapat)' : 'Parçalar ayrı ayrı listeleniyor', 'ok');
   });
 
+  // --- PARÇANIN ÇİZİMDEKİ YERİ (yalnızca gösterim; adlar computeSystemParts ile aynı) ---
+  // Sonuç: sistem parça adı → { shapes: [[x,y]...] (mm; x dış sol yüzden, y yerden), note }
+  function partShapesMm() {
+    const map = new Map();
+    if (!validDims()) return map;
+    const d = state.dims, T = d.T, W = d.W, H = d.H, iw = innerW(), baseH = effectiveBaseH();
+    const bays = getBays(), zones = getZones(), plinth = d.baseType === 'plinth';
+    const poly = (name, pts, note = '') => { const g = map.get(name); if (g) g.shapes.push(pts); else map.set(name, { shapes: [pts], note }); };
+    const rect = (name, x1, y1, x2, y2, note) => poly(name, [[x1, y2], [x2, y2], [x2, y1], [x1, y1]], note);
+    const topCut = d.topMode === 'over' ? T : 0, botCut = d.bottomMode === 'under' ? T : 0;
+    // Yan panel boyu kesim listesindeki ile aynı: üst uç sabit, boy aşağı doğru
+    const bodyBot = plinth ? 0 : baseH;
+    const side = (name, x, top) => rect(name, x, bodyBot + botCut, x + T, top - topCut);
+    const bottom = name => rect(name, botCut ? 0 : T, baseH, botCut ? W : W - T, baseH + T);
+
+    const boxPanels = (zoneId, sideName, topName, botName, yBot, yTop, sideBot) => {
+      const md = cabModes(zoneId), boxes = cabinetBoxes(zoneId);
+      const tc = md.top === 'over' ? T : 0, bc = md.bot === 'under' ? T : 0;
+      boxes.forEach((b, i) => {
+        const sfx = boxes.length > 1 ? ` K${i + 1}` : '';
+        [b.x1, b.x2 - T].forEach(x => rect(sideName, x, sideBot + bc, x + T, yTop - tc));
+        rect(topName + sfx, tc ? b.x1 : b.x1 + T, yTop - T, tc ? b.x2 : b.x2 - T, yTop);
+        rect(botName + sfx, bc ? b.x1 : b.x1 + T, yBot, bc ? b.x2 : b.x2 - T, yBot + T);
+      });
+    };
+    if (mezzSplit()) {
+      const j = mezzGeom().joint;
+      boxPanels('main', 'Alt dolap yan paneli', 'Alt dolap üst tablası', 'Alt tabla', baseH, j, bodyBot);
+      boxPanels('upper', 'Yüklük yan paneli', 'Yüklük üst tablası', 'Yüklük alt tablası', j, H, j);
+    } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+      boxPanels('main', 'Yan panel', 'Üst tabla', 'Alt tabla', baseH, H, bodyBot);
+      if (state.shape === 'mezzanine') { const y = mezzGeom().lowerTop; rect('Yüklük ara tablası', T, y, W - T, y + T); }
+    } else if (state.shape === 'stepped-left' || state.shape === 'stepped-right') {
+      const L = state.shape === 'stepped-left';
+      const sw = clamp(state.shapeCfg.stepWidth, 300, iw - 300);
+      const sh = clamp(state.shapeCfg.stepHeight, floorToBottomInner() + 250, H - 100);
+      side('Yüksek yan panel', L ? W - T : 0, H);
+      side('Alçak yan panel (Kademe)', L ? 0 : W - T, sh);
+      const xd = L ? sw : T + iw - sw;
+      rect('Kademe ara dikmesi', xd, baseH + T, xd + T, H - T);
+      if (L) { rect('Yüksek üst tabla', T + sw, H - T, W - T, H); rect('Kademe üst tablası', T, sh - T, sw, sh); }
+      else { rect('Yüksek üst tabla', T, H - T, T + iw - sw, H); rect('Kademe üst tablası', xd + T, sh - T, W - T, sh); }
+      bottom('Alt tabla');
+    } else if (state.shape === 'sloped-left' || state.shape === 'sloped-right') {
+      const L = state.shape === 'sloped-left';
+      const flat = clamp(state.shapeCfg.slopeFlatW, 0, iw - 200), span = Math.max(100, iw - flat);
+      const low = outerTopAt(L ? 0 : iw);
+      side('Yüksek yan panel', L ? W - T : 0, H);
+      side('Alçak yan panel (Eğimli)', L ? 0 : W - T, low);
+      if (L) {
+        poly('Eğimli tavan üst tablası', [[0, low], [T + span, H], [T + span, H - T], [0, low - T]]);
+        rect('Düz tavan üst tablası', T + span, H - T, W - T, H);
+      } else {
+        poly('Eğimli tavan üst tablası', [[T + flat, H], [W, low], [W, low - T], [T + flat, H - T]]);
+        rect('Düz tavan üst tablası', T, H - T, T + flat, H);
+      }
+      bottom('Alt tabla');
+    } else if (state.shape === 'bridge') {
+      const [zL, zB, zR] = zones;
+      side('Dış yan panel', 0, H); side('Dış yan panel', W - T, H);
+      [T + zL.right, zR.left].forEach(x => rect('Niş iç yan paneli', x, baseH + T, x + T, H - T));
+      rect('Üst tabla (Tam boy)', topCut ? 0 : T, H - T, topCut ? W : W - T, H);
+      [zL, zR].forEach(z => rect('Kule alt tablası', T + z.left, baseH, T + z.right, baseH + T));
+      rect('Köprü alt tablası', T + zB.left, zB.yBottom - T, T + zB.right, zB.yBottom);
+    }
+
+    // Dikmeler ve raflar
+    const zoneMap = Object.fromEntries(zones.map(z => [z.id, z]));
+    state.dividers.forEach((dv, i) => {
+      const z = zoneMap[dv.zone];
+      if (!z || (dv.split && !dv.partial)) return;
+      rect(dv.partial ? `Kısmi dikme D${i + 1}` : `Dikme D${i + 1} (${z.label})`, T + dv.x, dv.partial ? dv.yBottom : z.yBottom, 2 * T + dv.x, dv.partial ? dv.yTop : z.yTopFn(dv.x));
+    });
+    state.shelves.forEach((sh, i) => {
+      const b = bays.find(x => x.id === sh.bayId); if (!b) return;
+      const sp = shelfSpanInBay(b, sh.y);
+      rect(`${sh.fixed ? 'Sabit raf' : 'Raf'} ${i + 1} · B${b.num}`, T + sp.x1, sh.y, T + sp.x1 + sp.width, sh.y + T);
+    });
+
+    // Kapaklar (kesim listesindeki numaralama ve gruplama ile aynı sıra)
+    const gap = Math.max(0, state.doors.gap), layout = getDoorLayout(), info = externalDrawerFaces(bays, layout);
+    const groups = [];
+    let no = 0;
+    layout.forEach((dr, i) => {
+      const occ = dr.row === 'upper' ? 0 : (info.doorOccupied[i] || 0);
+      const box = [dr.x1 + gap / 2, dr.y1 + occ + gap / 2, dr.x2 - gap / 2, dr.y2 - gap / 2];
+      if (dr.row === 'upper') {
+        const key = `${Math.round(box[3] - box[1])}|${Math.round((dr.x2 - dr.x1 - gap) * 10)}`;
+        let g = groups.find(x => x.key === key);
+        if (!g) groups.push(g = { key, boxes: [] });
+        g.boxes.push(box);
+        return;
+      }
+      no++;
+      if (box[3] - box[1] > 50) rect(mezzSplit() ? `Kapak ${no} (alt dolap)` : `Kapak ${no}`, ...box);
+    });
+    groups.forEach((g, i) => g.boxes.forEach(b => rect(groups.length > 1 ? `Yüklük kapağı ${i + 1}` : 'Yüklük kapağı', ...b)));
+
+    // Çekmeceler: ön kapaklar + arkadaki kutu parçaları
+    for (const [bayId, m] of Object.entries(state.modules)) {
+      const b = bays.find(x => x.id === bayId); if (!b || !m || !m.count) continue;
+      const hid = m.type === 'hidden', hl = hid ? hiddenLayout(b, m) : null, sl = info.slots[bayId];
+      const boxH = m.height * 10, x1 = T + b.left + (hid ? hl.inset + T : 0) + m.clear * 10, x2 = T + b.right - (hid ? hl.inset + T : 0) - m.clear * 10;
+      if (hid) {
+        [T + b.left + hl.inset, b.right - hl.inset].forEach(x => rect(`Gizli çekmece B${b.num} iç dikme`, x, b.yBottom, x + T, b.yBottom + hl.groupH));
+        rect(`Gizli çekmece B${b.num} üst sabit raf`, T + b.left, b.yBottom + hl.groupH, T + b.right, b.yBottom + hl.groupH + T);
+      }
+      for (let i = 1; i <= m.count; i++) {
+        let y = b.yBottom + 10;
+        if (hid) y += (i - 1) * (boxH + hl.extra);
+        else if (sl) {
+          const yb = sl.y1 + gap / 2 + (i - 1) * (sl.height + gap);
+          if (i <= sl.count) rect(`Çekmece B${b.num}-${i} ön kapak`, sl.x1 + gap / 2, yb, sl.x2 - gap / 2, yb + sl.height);
+          y = Math.max(b.yBottom + 4, yb + 20);
+        }
+        const note = hid ? '' : 'ön kapağın arkasında';
+        [x1, x2 - T].forEach(x => rect(`Çekmece B${b.num}-${i} uzun yan`, x, y, x + T, y + boxH, note));
+        rect(`Çekmece B${b.num}-${i} ön/arka kayıt`, x1 + T, y, x2 - T, y + boxH, 'önde ve arkada');
+      }
+    }
+
+    // Baza
+    if (plinth && baseH > 0) {
+      if (state.shape === 'bridge') [zones[0], zones[2]].forEach(z => rect('Baza ön paneli (Kule)', T + z.left, 0, T + z.right, baseH));
+      else cabinetBoxes('main').forEach((b, i, a) => rect(a.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli', b.x1 + T, 0, b.x2 - T, baseH));
+    }
+    return map;
+  }
+  const partLocator = window.AcanlarLocator({
+    panel: 'locPanel', tbody: 'partsBody', svg: 'frontSvg', unit: () => 1,
+    prepare: () => { if (state.viewMode === '3d') renderFront2D(); }, // 3D açıkken gizli ön görünüş güncel kalsın
+    viewBox: () => { const g = getScaleTransform(); return `${g.x0 - 12} ${g.y0 - 12} ${g.rw + 24} ${g.rh + 24}`; },
+    locate: () => {
+      const { scale, x0, toSvgY } = getScaleTransform(), map = partShapesMm();
+      map.forEach(h => { h.shapes = h.shapes.map(s => s.map(([x, y]) => [x0 + x * scale, toSvgY(y)])); });
+      return map;
+    }
+  });
+
   // --- PARTS TABLE RENDERER ---
   function renderPartsTable() {
     const rows = exportParts();
@@ -4943,8 +5197,10 @@ body.mode-kitchen .kitchen{display:grid}
       }
       tdDel.appendChild(del);
       tr.appendChild(tdDel);
+      partLocator.bindRow(tr, r, srcs, `${fmt(r.length / 10)} × ${fmt(r.width / 10)} cm`);
       tbody.appendChild(tr);
     });
+    partLocator.refresh();
 
     const nRemoved = (state.removedParts || []).length;
     $('btnRestoreParts').hidden = !nRemoved;
@@ -5592,7 +5848,7 @@ body.mode-kitchen .kitchen{display:grid}
     state.selection = { type: 'none' }; measure = null; vb = { ...BASE_VB }; state.viewMode = '2d';
     renderFront2D();
     const svg = $('frontSvg').cloneNode(true);
-    svg.querySelectorAll('#ghostLayer,#measureLayer,title').forEach(n => n.remove());
+    svg.querySelectorAll('#ghostLayer,#measureLayer,.hl-layer,title').forEach(n => n.remove());
     svg.setAttribute('viewBox', `${BASE_VB.x} ${BASE_VB.y} ${BASE_VB.w} ${BASE_VB.h}`);
     svg.removeAttribute('style'); svg.removeAttribute('id');
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -6821,6 +7077,7 @@ body.mode-kitchen .kitchen{display:grid}
 
     // ÖLÇÜLER
     if (showDims) {
+      o += '<g data-dims="1">';
       const dimH = (x1, x2, y, txt, col = COL.dim, sz = fs * .62) => `<g stroke="${col}" stroke-width="3"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y - 25}" x2="${x1}" y2="${y + 25}"/><line x1="${x2}" y1="${y - 25}" x2="${x2}" y2="${y + 25}"/></g><text x="${(x1 + x2) / 2}" y="${y - 14}" font-size="${sz}" text-anchor="middle" fill="${col}" font-weight="700">${txt}</text>`;
       const dimV = (y1, y2, x, txt, col = COL.dim, sz = fs * .62) => `<g stroke="${col}" stroke-width="3"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x - 25}" y1="${y1}" x2="${x + 25}" y2="${y1}"/><line x1="${x - 25}" y1="${y2}" x2="${x + 25}" y2="${y2}"/></g><text x="${x - 16}" y="${(y1 + y2) / 2}" font-size="${sz}" text-anchor="middle" fill="${col}" font-weight="700" transform="rotate(-90 ${x - 16} ${(y1 + y2) / 2})">${txt}</text>`;
       // Alt sıra zinciri
@@ -6839,8 +7096,10 @@ body.mode-kitchen .kitchen{display:grid}
       if (s.ceilH > g.wallTop) o += dimV(Y(s.ceilH), Y(g.wallTop), xa, cmS(s.ceilH - g.wallTop), '#64748b');
       o += dimV(Y(s.baseH), Y(0), xb, cmS(s.baseH), '#0f8a65');
       o += dimV(Y(g.wallTop), Y(0), xc, cmS(g.wallTop), '#0f2952');
-      o += `<text x="${xa + 40}" y="${Y(g.counterTop) + s.ctT * .8}" font-size="${fs * .5}" fill="#9a5b0c" font-weight="700">tezgah ${cmS(s.ctT)}</text>`;
+      o += `<text x="${xa + 40}" y="${Y(g.counterTop) + s.ctT * .8}" font-size="${fs * .5}" fill="#9a5b0c" font-weight="700">tezgah ${cmS(s.ctT)}</text></g>`;
     }
+    // Kesim listesinden seçilen parçanın işareti
+    o += `<g class="hl-layer" pointer-events="none">${partLocator.mainLayer()}</g>`;
     svg.innerHTML = o;
     svg.dataset.fs = fs;
     // Lejant
@@ -7071,6 +7330,81 @@ body.mode-kitchen .kitchen{display:grid}
     $('kThickBadge').textContent = s.T + ' mm';
   }
 
+  // --- PARÇANIN ÇİZİMDEKİ YERİ (yalnızca gösterim; adlar computeSystemParts ile aynı) ---
+  // Sonuç: sistem parça adı → { shapes: [[x,y]...] (mm; x duvar başından, y yerden), note }
+  function partShapesMm() {
+    const map = new Map(), s = S(), T = s.T, g = geo(), gap = Math.max(0, s.doorGap), L = layout();
+    const rect = (name, x1, y1, x2, y2, note = '') => {
+      const pts = [[x1, y2], [x2, y2], [x2, y1], [x1, y1]], h = map.get(name);
+      if (h) h.shapes.push(pts); else map.set(name, { shapes: [pts], note });
+    };
+    const INSIDE = 'dolabın içinde', SHELF = 'dolabın içinde, raf yüksekliği temsili';
+    const box = (p, y, H, j, opts = {}) => {
+      const P = p.code, x = p.x, W = p.w, over = j.top === 'over', under = j.bot === 'under';
+      [x, x + W - T].forEach(a => rect(`${P} yan panel`, a, y + (under ? T : 0), a + T, y + H - (over ? T : 0)));
+      if (j.top === 'rails') rect(`${P} üst bağlantı kaydı`, x + T, y + H - T, x + W - T, y + H, 'önde ve arkada');
+      else rect(`${P} üst tabla`, over ? x : x + T, y + H - T, over ? x + W : x + W - T, y + H);
+      rect(`${P} alt tabla`, under ? x : x + T, y, under ? x + W : x + W - T, y + T);
+      const n = clamp(Math.round(opts.shelves || 0), 0, 12);
+      for (let i = 1; i <= n; i++) { const c = y + H - H * i / (n + 1); rect(`${P} raf`, x + T, c - T / 2, x + W - T, c + T / 2, SHELF); }
+      if (opts.fixed) rect(`${P} sabit raf`, x + T, opts.fixed - T / 2, x + W - T, opts.fixed + T / 2, INSIDE);
+      if (s.back) rect(`${P} arkalık`, x + 2, y + 2, x + W - 2, y + H - 2, 'dolabın arkasında');
+    };
+    const doors = (name, p, k, y1, y2) => { for (let i = 0; i < k; i++) rect(name, p.x + p.w / k * i + gap / 2, y1 + gap / 2, p.x + p.w / k * (i + 1) - gap / 2, y2 - gap / 2); };
+    const drawer = (p, i, y1, y2, boxH) => {
+      const P = p.code, h = boxH || autoBox(y2 - y1 - gap), c = (y1 + y2) / 2, a = p.x + T + s.clear, b = p.x + p.w - T - s.clear;
+      doors(`${P} çekmece ${i} ön kapak`, p, 1, y1, y2);
+      [a, b - T].forEach(x => rect(`${P} çekmece ${i} uzun yan`, x, c - h / 2, x + T, c + h / 2, 'ön kapağın arkasında'));
+      rect(`${P} çekmece ${i} ön/arka kayıt`, a + T, c - h / 2, b - T, c + h / 2, 'önde ve arkada');
+    };
+    L.base.forEach(p => {
+      const m = p.m, P = p.code, y = g.legH, H = g.baseBody, top = y + H, j = jointFor('base', m), k = clamp(Math.round(m.doors || 1), 1, 4);
+      if (m.type === 'doors' || m.type === 'sink') { box(p, y, H, j, { shelves: m.shelves }); doors(`${P} kapak`, p, k, y, top); }
+      else if (m.type === 'drawers') {
+        box(p, y, H, j);
+        let t = top; drawerSlots(m, H).forEach((sl, i) => { drawer(p, i + 1, t - sl, t, m.boxH); t -= sl; });
+      } else if (m.type === 'combo') {
+        const tf = clamp(m.topFront || 150, 80, H - 200);
+        box(p, y, H, j, { shelves: m.shelves }); drawer(p, 1, top - tf, top, m.boxH); doors(`${P} kapak`, p, k, y, top - tf);
+      } else if (m.type === 'oven') {
+        const dr = H - clamp(m.niche || 600, 300, H - 80);
+        box(p, y, H, j, { fixed: y + dr }); drawer(p, 1, y, y + dr, m.boxH);
+      } else if (m.type === 'dishwasher') doors(`${P} bulaşık makinesi kapak paneli`, p, 1, y, top);
+      else if (m.type === 'tall') {
+        const TH = g.tallBody, split = m.tallSplit !== false;
+        box(p, y, TH, j, { shelves: m.shelves, fixed: split ? top : 0 });
+        if (split) { doors(`${P} alt kapak`, p, k, y, top); doors(`${P} üst kapak`, p, k, top, y + TH); }
+        else doors(`${P} kapak`, p, k, y, y + TH);
+      } else if (m.type === 'filler') rect(`${P} dolgu`, p.x, y, p.x + p.w, top);
+    });
+    L.wall.forEach(p => {
+      const m = p.m, P = p.code, H = wallModH(m), top = g.wallTop, y = top - H, j = jointFor('wall', m), k = clamp(Math.round(m.doors || 1), 1, 4);
+      if (m.type === 'doors' || m.type === 'hood') { box(p, y, H, j, { shelves: m.type === 'hood' ? 0 : m.shelves }); doors(`${P} kapak`, p, k, y - s.wallExt, top); }
+      else if (m.type === 'open') box(p, y, H, j, { shelves: m.shelves });
+      else if (m.type === 'lift') {
+        const n = clamp(Math.round(m.lift || 1), 1, 3), dh = (H + s.wallExt) / n;
+        box(p, y, H, j, { shelves: m.shelves });
+        for (let i = 0; i < n; i++) doors(`${P} yukarı açılır kapak`, p, 1, top - dh * (i + 1), top - dh * i);
+      } else if (m.type === 'filler') rect(`${P} dolgu`, p.x, y, p.x + p.w, top);
+    });
+    plinthRuns(L).forEach((r, i, a) => {
+      const len = r[1] - r[0], n = Math.max(1, Math.ceil(len / 2750));
+      for (let q = 0; q < n; q++) rect(a.length > 1 ? `Baza paneli ${i + 1}` : 'Baza paneli', r[0] + len / n * q, 0, r[0] + len / n * (q + 1), g.legH);
+    });
+    counterRuns(L).forEach((r, i, a) => rect(a.length > 1 ? `Tezgah ${i + 1}` : 'Tezgah', r[0], s.baseH, r[1], g.counterTop));
+    return map;
+  }
+  const drawSize = () => { const s = S(), g = geo(), L = layout(); return { W: Math.max(s.wallW, L.baseEnd, L.wallEnd), H: Math.max(s.ceilH, g.wallTop + 50) }; };
+  const partLocator = window.AcanlarLocator({
+    panel: 'kLocPanel', tbody: 'kPartsBody', svg: 'kSvg', unit: () => 6,
+    viewBox: () => { const z = drawSize(); return `-60 -60 ${z.W + 120} ${z.H + 120}`; },
+    locate: () => {
+      const { H } = drawSize(), map = partShapesMm();
+      map.forEach(h => { h.shapes = h.shapes.map(a => a.map(([x, y]) => [x, H - y])); });
+      return map;
+    }
+  });
+
   // --- KESİM LİSTESİ TABLOSU (gardıroptaki ile aynı mantık) ---
   function renderTable() {
     const rows = tableParts(), tbody = $('kPartsBody');
@@ -7137,8 +7471,10 @@ body.mode-kitchen .kitchen{display:grid}
         toast(`"${r.name}" kesim listesinden silindi · Geri Al ile dönebilirsin`, 'ok');
       });
       tdD.appendChild(del); tr.appendChild(tdD);
+      partLocator.bindRow(tr, r, srcs, `${fmt(r.length / 10)} × ${fmt(r.width / 10)} cm`);
       tbody.appendChild(tr);
     });
+    partLocator.refresh();
     const sysNames = new Set(computeSystemParts().map(x => x.name));
     const nEd = Object.keys(K.overrides).filter(k => sysNames.has(k) && Object.keys(K.overrides[k] || {}).length).length;
     $('kBtnResetOv').hidden = !nEd; $('kBtnResetOv').textContent = `↺ Elle düzeltmeleri sıfırla (${nEd})`;
@@ -7291,6 +7627,7 @@ body.mode-kitchen .kitchen{display:grid}
     if (!w) return toast('Açılır pencere engellendi; tarayıcıda izin ver', 'warn');
     const s = S(), g = geo(), L = layout(), parts = outputParts();
     const svgClone = $('kSvg').cloneNode(true);
+    svgClone.querySelectorAll('.hl-layer').forEach(n => n.remove());
     svgClone.querySelectorAll('[data-k-mod] > rect:last-child').forEach(r => r.setAttribute('stroke', 'none'));
     svgClone.setAttribute('width', '100%');
     const modRows = [...L.base.map(p => ['Alt', p]), ...L.wall.map(p => ['Üst', p])].map(([r, p]) => `<tr><td><b>${p.code}</b></td><td>${r}</td><td>${esc(typeLabel(r === 'Alt' ? 'base' : 'wall', p.m))}</td><td class="r">${cmS(p.w)}</td><td class="r">${cmS(p.x)}</td></tr>`).join('');
