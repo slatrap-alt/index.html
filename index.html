@@ -465,6 +465,34 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .merge-toggle:has(input:checked){background:var(--success-soft);border-color:#a7e3ce;color:#0e6447}
 .check-line{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--ink-soft)}
 
+/* PROJEDEKİ MOBİLYALAR */
+.fur-bar{display:flex;align-items:stretch;gap:8px;padding:7px 10px;border-bottom:1px solid var(--border);background:#eef3fa;flex:0 0 auto}
+.fur-tabs{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1 1 auto;scrollbar-width:thin;padding:1px}
+.fur-tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:240px;padding:5px 11px;border:1.5px solid var(--border);border-radius:8px;background:#fff;color:var(--ink-soft);text-align:left;line-height:1.25}
+.fur-tab b{display:block;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.fur-tab small{display:block;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+.fur-tab:hover{border-color:var(--primary-border);background:var(--primary-soft)}
+.fur-tab.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary)}
+.fur-tab.active b{color:var(--primary)}
+.fur-tab.off b{text-decoration:line-through;color:var(--muted)}
+.fur-qty{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:99px;background:#0f8a65;color:#fff}
+.fur-warn{font-size:13px;color:#b45309}
+.fur-side{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.fur-detail{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:8px 12px;border-bottom:1px solid var(--border);background:#f8fbff;flex:0 0 auto}
+.fur-detail[hidden]{display:none}
+.fur-detail .field input[type=text],.fur-detail .field input[type=number]{padding:5px 8px;font-size:12px}
+.fur-detail .check-line{margin:0 0 6px}
+.fur-detail .acts{display:flex;gap:6px;margin-left:auto}
+.fur-detail [hidden],.fur-side [hidden]{display:none!important}
+.scope-seg{display:inline-flex;gap:2px;padding:2px;background:#e8eef7;border:1px solid var(--border);border-radius:9px}
+.scope-seg[hidden]{display:none}
+.scope-seg button{border:0;background:transparent;border-radius:7px;padding:5px 11px;font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.scope-seg button.active{background:#0f8a65;color:#fff}
+.fur-note{display:inline-block;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--accent-soft);border:1px solid #f4d3a1;color:#7c4709;font-size:11.5px;font-weight:600}
+.fur-note[hidden],#projView[hidden]{display:none}
+#projView .grp td{background:#eefaf5;color:#0e5c44;font-weight:800}
+.fur-chip{border:1px solid var(--border);background:var(--surface-alt);border-radius:99px;padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--ink-soft);margin:1px 3px 1px 0}
+.fur-chip:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
 /* RESPONSIVE */
 @media(max-width:1220px){
   .studio{grid-template-columns:300px minmax(360px,1fr);grid-template-rows:minmax(540px,68vh) auto auto}
@@ -475,6 +503,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .studio{display:flex;flex-direction:column;padding:8px}
   .canvas-stage{min-height:400px;height:58vh}
   .metrics-bar{grid-template-columns:1fr 1fr}
+  .fur-bar{flex-wrap:wrap}.fur-tabs{flex-basis:100%}.fur-side{width:100%}.fur-side .btn{flex:1}
+  .fur-detail .acts{margin-left:0;width:100%}.fur-detail .acts .btn{flex:1}
   .drawer-diagram-grid{grid-template-columns:1fr}
   .template-grid{grid-template-columns:1fr}
 }
@@ -932,6 +962,23 @@ body.mode-kitchen .kitchen{display:grid}
 
   <!-- CENTER CANVAS PANEL -->
   <section class="card canvas-panel">
+    <div class="fur-bar" id="furBar">
+      <div class="fur-tabs" id="furTabs" role="group" aria-label="Projedeki mobilyalar"></div>
+      <div class="fur-side">
+        <button type="button" class="btn btn-soft btn-sm" id="btnFurSettings" aria-expanded="false" title="Seçili mobilyanın adı, adedi ve levhası">Ad / Adet ▾</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnFurAdd" title="Projeye yeni bir mobilya ekle">＋ Mobilya Ekle</button>
+      </div>
+    </div>
+    <div class="fur-detail" id="furDetail" hidden>
+      <div class="field" style="flex:1 1 150px;max-width:230px"><label for="furName">Mobilya adı</label><input id="furName" type="text" maxlength="40"/></div>
+      <div class="field" style="width:66px"><label for="furQty">Adet</label><input id="furQty" type="number" min="1" max="99"/></div>
+      <div class="field" style="flex:1 1 130px;max-width:190px"><label for="furMat">Levha / renk</label><input id="furMat" type="text" maxlength="40" placeholder="ör. Beyaz" list="furMatList"/><datalist id="furMatList"></datalist></div>
+      <label class="check-line" id="furOutWrap"><input type="checkbox" id="furOut"/> Çıktılara dahil</label>
+      <div class="acts">
+        <button type="button" class="btn btn-soft btn-sm" id="btnFurCopy">⧉ Kopyala</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnFurDel">Sil</button>
+      </div>
+    </div>
     <div class="cad-toolbar">
       <div class="tool-seg" id="toolSeg" role="toolbar" aria-label="Çizim araçları">
         <button type="button" class="tool-btn active" data-tool="select" title="Seç ve taşı (V)">↖ Seç<span class="k">V</span></button>
@@ -1002,6 +1049,10 @@ body.mode-kitchen .kitchen{display:grid}
         <button type="button" class="prod-tab active" data-prod="cutlist">Otomatik Kesim Listesi &amp; Bantlama</button>
         <button type="button" class="prod-tab" data-prod="drawer-guide">Çekmece Üretim Şeması</button>
       </div>
+      <div class="scope-seg" id="partsScope" role="group" aria-label="Kesim listesi kapsamı" hidden>
+        <button type="button" data-scope="item">Bu mobilya</button>
+        <button type="button" data-scope="project">Tüm proje</button>
+      </div>
       <span class="pill" id="partCountPill">0 parça türü</span>
     </div>
 
@@ -1013,6 +1064,17 @@ body.mode-kitchen .kitchen{display:grid}
         <div class="metric-card"><span>Aksesuar Özeti</span><strong id="hardwareSummary" style="font-size:13px;margin-top:6px">—</strong></div>
       </div>
 
+      <div class="fur-note" id="furNote" hidden></div>
+      <div id="projView" hidden>
+        <p class="hint" style="margin:0 0 8px">Çıktılara giden birleşik liste budur: tedarikçi listesi, PDF, CSV ve optimizasyon. Aynı ölçü, aynı bant ve aynı levha tek satırda toplanır. Ölçü düzeltmek için satırdaki mobilya adına tıkla.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parça Adı</th><th class="num">Uzunluk (cm)</th><th class="num">Genişlik (cm)</th><th class="num">Adet</th><th>Bantlama</th><th>Mobilya</th></tr></thead>
+            <tbody id="projBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="itemView">
       <div class="table-toolbar">
         <span class="hint" style="margin:0">Hücrelere tıklayıp ölçü/adet düzeltebilirsin; düzeltmeler <strong>sadece kesim listesi ve tedarikçi/PDF/CSV çıktılarına</strong> yansır, çizim değişmez. Düzeltilen hücreler <span class="edited-key">sarı</span> görünür (üzerine gel: sistem ölçüsü). <strong>U1/U2</strong> (uzun) ve <strong>K1/K2</strong> (kısa) kenar bantlarını seçebilirsin.</span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -1043,6 +1105,7 @@ body.mode-kitchen .kitchen{display:grid}
           <div class="loc-head"><div class="loc-text" aria-live="polite"><b></b><span></span></div><button type="button" class="btn btn-sm btn-soft" hidden title="Renkli işareti kaldır">Kapat ×</button></div>
           <div class="loc-view"></div>
         </aside>
+      </div>
       </div>
     </div>
 
@@ -1368,9 +1431,9 @@ body.mode-kitchen .kitchen{display:grid}
     </div>
     <div class="modal-body">
       <div class="info-box" style="margin-bottom:12px;background:#f0f6ff;border-color:#bfdbfe">
-        <div class="section-title" style="color:var(--primary);margin-bottom:7px">Aktif Çizimi Kaydet <span id="activeProjTag">Yeni kayıt</span></div>
+        <div class="section-title" style="color:var(--primary);margin-bottom:7px">Aktif Projeyi Kaydet <span id="activeProjTag">Yeni kayıt</span></div>
         <div class="grid2">
-          <div class="field"><label for="dbProjName">Proje / Dolap Adı</label><input id="dbProjName" type="text" placeholder="Örn: Ahmet Bey Yatak Odası Gardırop"/></div>
+          <div class="field"><label for="dbProjName">Proje Adı</label><input id="dbProjName" type="text" placeholder="Örn: Ahmet Bey Yatak Odası"/></div>
           <div class="field"><label for="dbProjCustomer">Müşteri / Not (Opsiyonel)</label><input id="dbProjCustomer" type="text" placeholder="Örn: Ankara · Parlak Beyaz MDF"/></div>
         </div>
         <div class="btnrow">
@@ -1456,6 +1519,7 @@ body.mode-kitchen .kitchen{display:grid}
         <li>Tam ölçü vermek için <b>çizimdeki mavi/turuncu ölçü yazısına tıkla</b>, değeri yaz, Enter'a bas.</li>
         <li>Herhangi bir parçaya <b>sağ tıkla</b>: eşitle, sabitle, tüm bölmelere uygula, kopyala gibi hızlı işlemler.</li>
         <li>Kesim listesini teyit ederken <b>listedeki ölçüye tıkla</b>: parçanın yeri hem listenin yanındaki küçük çizimde hem büyük çizimde pembe yanar.</li>
+        <li>Aynı iş için başka mobilya varsa çizimin üstündeki <b>＋ Mobilya Ekle</b>ye bas. Her mobilyanın adedini gir, kesim listesi bütün projede birleşir.</li>
         <li>Bitince <b>▤ PDF / Rapor</b> veya <b>↗ Optimizasyona Aktar</b>. Çalışman bu tarayıcıda otomatik saklanır.</li>
       </ol>
       <div class="help-cols">
@@ -1665,13 +1729,40 @@ window.AcanlarLocator = function (o) {
     clipboard: null
   };
 
+  // --- PROJEDEKİ MOBİLYALAR ---
+  // Çizilen mobilya her zaman `state` içindedir. Diğerleri kendi kaydıyla (data) burada bekler;
+  // seçili mobilyanın data alanı boştur. Geri al, otomatik kayıt ve proje kaydı hepsini birlikte saklar.
+  const CAB_KEYS = ['shape', 'shapeCfg', 'dims', 'doors', 'dividers', 'shelves', 'rods', 'modules', 'banding', 'partOverrides', 'manualParts', 'removedParts'];
+  function cabinetData() { return Object.fromEntries(CAB_KEYS.map(k => [k, state[k]])); }
+  const BLANK_CAB = JSON.stringify(cabinetData());
+  // Eksik alanı olan eski kayıtlar boş dolap değerleriyle tamamlanır
+  function completeCabinet(data) {
+    const blank = JSON.parse(BLANK_CAB), src = JSON.parse(JSON.stringify(data || {})), out = {};
+    CAB_KEYS.forEach(k => { out[k] = src[k] ?? blank[k]; });
+    ['shapeCfg', 'dims', 'doors'].forEach(k => { out[k] = { ...blank[k], ...(src[k] || {}) }; });
+    return out;
+  }
+  function newItem(o = {}) { return { id: uid(), name: '', qty: 1, mat: '', off: false, data: null, ...o }; }
+  function normalizeProject(p) {
+    const act = p && p.active, items = [];
+    (p && Array.isArray(p.items) ? p.items : []).forEach(it => {
+      if (!it || !it.id || items.some(x => x.id === it.id) || (it.id !== act && !(it.data && it.data.dims))) return;
+      items.push({ id: String(it.id), name: String(it.name || ''), qty: clamp(Math.round(Number(it.qty) || 1), 1, 99), mat: String(it.mat || ''), off: !!it.off, data: it.id === act ? null : it.data });
+    });
+    if (items.some(it => it.id === act)) return { items, active: act };
+    const first = newItem();
+    return { items: [first, ...items], active: first.id };
+  }
+  state.project = normalizeProject(null);
+
   // --- UNDO / REDO ---
   const history = { past: [], future: [] };
   function snapshot() {
     return JSON.stringify({
       shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
       dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
+      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts,
+      project: state.project
     });
   }
   function pushHistory() {
@@ -1701,6 +1792,7 @@ window.AcanlarLocator = function (o) {
       const data = JSON.parse(j.snap);
       if (!data || !data.dims) return false;
       Object.assign(state, data);
+      state.project = normalizeProject(state.project);
       // Eski sürüm 40 cm altını çizemiyordu: yarım kalmış dar dolap kaydında kapak adedi elle seçilmiş sayılmaz
       if (state.dims.W < 400 && state.doors.count > 1 && state.doors.narrowFrom === undefined) { state.doors.narrowFrom = state.doors.count; state.doors.count = 1; }
       if (j.theme && THEMES[j.theme]) state.theme = j.theme;
@@ -5384,8 +5476,305 @@ window.AcanlarLocator = function (o) {
   }
   // Düzenleme tablosu: anahtar açıksa birleşik, kapalıysa parça parça
   function exportParts() { return mergeParts ? mergedParts() : computeParts(); }
-  // Bütün çıktılar her zaman birleşik verilir
-  function outputParts() { return mergedParts(true); }
+  // Bütün çıktılar her zaman birleşik verilir; projede birden çok mobilya varsa hepsini kapsar
+  function outputParts() { return outputGroups().flatMap(g => g.rows); }
+
+  const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function projItems() { return state.project.items; }
+  function activeItem() { return projItems().find(it => it.id === state.project.active); }
+  function itemBase(it) { return it.name || ((it.data ? it.data.shape : state.shape) === 'dresser' ? 'Şifonyer' : 'Gardırop'); }
+  // Aynı adda birden çok mobilya varsa sıra numarası eklenir
+  function itemLabel(it) {
+    const b = itemBase(it), same = projItems().filter(x => itemBase(x) === b);
+    return same.length > 1 ? `${b} ${same.indexOf(it) + 1}` : b;
+  }
+  // Başka bir mobilyanın hesabını, ekrandaki çizimi değiştirmeden aynı formüllerle yapar
+  function withItem(it, fn) {
+    if (it.id === state.project.active) return fn();
+    const keep = cabinetData(), sel = state.selection;
+    try {
+      Object.assign(state, completeCabinet(it.data));
+      state.selection = { type: 'none' };
+      normalizeState();
+      return fn();
+    } finally { Object.assign(state, keep); state.selection = sel; }
+  }
+  const itemCache = new WeakMap(); // bekleyen mobilyaların hesabı yalnızca kaydı değişince yenilenir
+  function itemInfo(it) {
+    const hit = it.data && itemCache.get(it.data);
+    if (hit) return hit;
+    const info = withItem(it, () => {
+      const d = state.dims, err = dimsError(), o = { T: d.T, W: d.W, H: d.H, D: d.D, err, problem: err, rows: [], hw: null };
+      if (err) return o;
+      o.rows = computeParts().map(r => ({ name: r.name, length: r.length, width: r.width, qty: r.qty, _flags: bandFlags(r) }));
+      o.hw = hardwareCounts();
+      for (const b of getBays()) {
+        const e = state.modules[b.id] ? drawerFitError(b, state.modules[b.id]) : '';
+        if (e) { o.problem = `Bölme ${b.num}: ${e}`; break; }
+      }
+      return o;
+    });
+    if (it.data) itemCache.set(it.data, info);
+    return info;
+  }
+  function outputItems() { return projItems().length === 1 ? projItems() : projItems().filter(it => !it.off); }
+  function isMultiProject() { return projItems().length > 1 || activeItem().qty > 1; }
+  function outputError() {
+    const items = outputItems();
+    if (projItems().length === 1) return dimsError();
+    if (!items.length) return 'Çıktılara dahil mobilya yok. "Ad / Adet" bölümünden en az birini dahil et';
+    const bad = items.find(it => itemInfo(it).err);
+    return bad ? `${itemLabel(bad)}: ${itemInfo(bad).err}` : '';
+  }
+  // Levha cinsi ve kalınlığı aynı olan mobilyalar tek listede toplanır; farklı levhalar asla karışmaz
+  function outputGroups() {
+    const items = outputItems();
+    if (projItems().length === 1) {
+      const it = items[0];
+      return [{ T: state.dims.T, mat: it.mat.trim(), rows: mergedParts(true).map(r => ({ ...r, qty: r.qty * it.qty, _by: [[it.id, r.qty * it.qty]] })) }];
+    }
+    const groups = new Map();
+    items.forEach(it => {
+      const info = itemInfo(it), mat = it.mat.trim(), gk = `${info.T}|${mat.toLocaleLowerCase('tr-TR')}`;
+      if (!groups.has(gk)) groups.set(gk, { T: info.T, mat, rows: new Map() });
+      const g = groups.get(gk);
+      info.rows.forEach(r => {
+        const f = r._flags, key = [r.length, r.width, f.b1 ? 1 : 0, f.b2 ? 1 : 0, f.e1 ? 1 : 0, f.e2 ? 1 : 0].join('|'), q = r.qty * it.qty;
+        const row = g.rows.get(key) || { length: r.length, width: r.width, qty: 0, _flags: f, _names: [], _by: new Map() };
+        row.qty += q; row._names.push(r.name); row._by.set(it.id, (row._by.get(it.id) || 0) + q);
+        g.rows.set(key, row);
+      });
+    });
+    const byId = new Map(items.map(it => [it.id, itemLabel(it)]));
+    return [...groups.values()].map(g => ({ ...g, rows: [...g.rows.values()].map(r => {
+      const uniq = [...new Set(r._names.map(partBaseName))].filter(Boolean);
+      const head = r._names.length === 1 ? r._names[0] : uniq.length <= 3 ? uniq.join(' / ') : uniq.slice(0, 3).join(' / ') + ` +${uniq.length - 3}`;
+      const who = [...r._by.keys()].map(id => byId.get(id));
+      const tail = items.length < 2 ? '' : ' · ' + (who.length <= 2 ? who.join(' + ') : `${who.length} mobilya`);
+      return { ...r, _head: head, name: head + tail, _by: [...r._by] };
+    }) }));
+  }
+  function groupTitle(g, fallback = '') {
+    const t = `${fmt(g.T)} mm`;
+    return g.mat ? (/\d\s*mm/i.test(g.mat) ? g.mat : `${g.mat} · ${t}`) : (fallback || `${t} levha`);
+  }
+  // Aksesuar adetleri (sayı olarak; proje toplamında adetle çarpılır)
+  function hardwareCounts() {
+    const doors = computeSystemParts().filter(r => r.name.startsWith('Kapak ') || r.name.startsWith('Yüklük kapağı'));
+    const rails = {}, rods = {};
+    Object.values(state.modules).forEach(m => { if (m.count) { const k = fmt(m.depth); rails[k] = (rails[k] || 0) + m.count; } });
+    const bays = getBays();
+    state.rods.forEach(r => { const b = bays.find(x => x.id === r.bayId); if (b) { const k = fmt((b.right - b.left) / 10); rods[k] = (rods[k] || 0) + 1; } });
+    return {
+      doors: doors.reduce((a, r) => a + r.qty, 0),
+      hinges: doors.reduce((a, r) => a + r.qty * (r.length <= 1000 ? 2 : r.length <= 1500 ? 3 : r.length <= 2000 ? 4 : 5), 0),
+      rails, rods,
+      legs: state.dims.baseType === 'adjustable' ? (state.shape === 'bridge' ? 8 : 4 * cabinetBoxes('main').length) : 0,
+      pins: state.shelves.filter(s => !s.fixed).length * 4
+    };
+  }
+  function projectHardware() {
+    const sum = { doors: 0, hinges: 0, rails: {}, rods: {}, legs: 0, pins: 0 };
+    outputItems().forEach(it => {
+      const h = itemInfo(it).hw; if (!h) return;
+      ['doors', 'hinges', 'legs', 'pins'].forEach(k => { sum[k] += h[k] * it.qty; });
+      ['rails', 'rods'].forEach(k => Object.entries(h[k]).forEach(([len, n]) => { sum[k][len] = (sum[k][len] || 0) + n * it.qty; }));
+    });
+    const total = o => Object.values(o).reduce((a, b) => a + b, 0);
+    return { ...sum, railTotal: total(sum.rails), rodTotal: total(sum.rods) };
+  }
+  function projectHardwareList() {
+    const h = projectHardware(), parts = o => Object.entries(o).map(([len, n]) => `${n} × ${len} cm`).join(', ');
+    return [
+      h.doors ? `${h.doors} kapak · ${h.hinges} menteşe (tahmini)` : '',
+      h.railTotal ? `${h.railTotal} takım çekmece rayı (kasa derinliğine göre: ${parts(h.rails)})` : '',
+      h.rodTotal ? `${h.rodTotal} askı borusu (${parts(h.rods)})` : '',
+      h.legs ? `${h.legs} ayarlı ayak` : '',
+      h.pins ? `${h.pins} raf pimi` : ''
+    ].filter(Boolean);
+  }
+  function projectSummary() {
+    return `${projItems().length} mobilya: ${projItems().map(it => itemLabel(it) + (it.qty > 1 ? ` ×${it.qty}` : '')).join(', ')}`;
+  }
+  // Çıktı alınca kaç mobilyanın listeye girdiğini ve sorunlu olanı söyler
+  function outputToast(msg) {
+    if (!isMultiProject()) return toast(msg, 'ok');
+    const items = outputItems(), skipped = projItems().length - items.length, bad = items.filter(it => itemInfo(it).problem);
+    const n = items.reduce((a, it) => a + it.qty, 0);
+    if (bad.length) return toast(`${msg} · Dikkat, ${itemLabel(bad[0])}: ${itemInfo(bad[0]).problem}`, 'warn');
+    toast(`${msg} · ${n} adet mobilya${skipped ? ` (${skipped} mobilya dahil değil)` : ''}`, skipped ? 'warn' : 'ok');
+  }
+
+  // --- Mobilya ekle / geç / kopyala / sil ---
+  function stashActive() { activeItem().data = cabinetData(); }
+  function takeItem(it) {
+    Object.assign(state, completeCabinet(it.data));
+    it.data = null;
+    state.project.active = it.id;
+  }
+  function afterSwitch() {
+    closeDimEditor(false); hideCtxMenu(); clearGhost();
+    heldLayout = null; measure = null; vb = { ...BASE_VB }; zoom = 1;
+    state.selection = { type: 'bay', id: getBays()[0]?.id || 'main-0' };
+    syncInputsFromState();
+    pushHistory(); render();
+    loadDrawerFieldsForBay(state.selection.id);
+    document.querySelector('.fur-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function activateItem(id) {
+    const it = projItems().find(x => x.id === id);
+    if (!it || id === state.project.active) return;
+    stashActive(); takeItem(it); afterSwitch();
+  }
+  // Yeni mobilya, seçili olandan hemen sonra boş dolap olarak açılır; levha kalınlığı ve rengi aynı kalır
+  function addItem(opts = {}) {
+    const cur = activeItem(), T = state.dims.T;
+    stashActive();
+    const it = newItem({ name: opts.name || '', mat: cur.mat, data: JSON.parse(BLANK_CAB) });
+    projItems().splice(projItems().indexOf(cur) + 1, 0, it);
+    takeItem(it);
+    state.dims.T = T;
+    if (opts.setup) opts.setup();
+    if (opts.silent) return it;
+    afterSwitch();
+    toast(`${itemLabel(it)} projeye eklendi`, 'ok');
+    return it;
+  }
+  function copyItem(it) {
+    const data = JSON.parse(JSON.stringify(it.data || cabinetData()));
+    const c = newItem({ name: it.name, mat: it.mat, data });
+    projItems().splice(projItems().indexOf(it) + 1, 0, c);
+    activateItem(c.id);
+    toast(`${itemLabel(c)} kopyalandı`, 'ok');
+  }
+  async function deleteItem(it) {
+    if (projItems().length < 2) return toast('Projede en az bir mobilya kalmalı.', 'warn');
+    const label = itemLabel(it);
+    if (!await askConfirm('Mobilyayı Sil', `"${label}" projeden silinecek. Geri Al ile dönebilirsin.`, 'Sil', true)) return;
+    const i = projItems().indexOf(it);
+    if (i < 0 || projItems().length < 2) return;
+    projItems().splice(i, 1);
+    if (it.id === state.project.active) { takeItem(projItems()[Math.min(i, projItems().length - 1)]); afterSwitch(); }
+    else { pushHistory(); render(); }
+    toast(`"${label}" silindi · Geri Al ile dönebilirsin`, 'ok');
+  }
+  function moveItem(it, d) {
+    const a = projItems(), i = a.indexOf(it), j = i + d;
+    if (j < 0 || j >= a.length) return;
+    a.splice(i, 1); a.splice(j, 0, it);
+    pushHistory(); render();
+  }
+  // Kayıtlı bir projenin mobilyalarını açık projeye ekler. Hiç dokunulmamış boş dolap varsa onun yerine geçer.
+  function addFromRecord(rec) {
+    const j = rec.payload;
+    if (!j || !j.dims) return toast('Kayıt bozuk görünüyor.', 'err');
+    const p = normalizeProject(j.project), fresh = p.items.map(x => newItem({
+      name: x.name || (p.items.length === 1 ? String(rec.name || '').slice(0, 40) : ''), qty: x.qty, mat: x.mat, off: x.off, data: completeCabinet(x.data || j)
+    }));
+    const untouched = projItems().length === 1 && !activeItem().name && JSON.stringify(cabinetData()) === BLANK_CAB;
+    stashActive();
+    if (untouched) state.project.items = fresh; else projItems().push(...fresh);
+    takeItem(fresh[0]); afterSwitch();
+    toast(`"${rec.name}" açık projeye eklendi (${fresh.length} mobilya)`, 'ok');
+  }
+  let tplAsNew = false; // şablon penceresi "Mobilya Ekle"den açıldıysa şablon yeni mobilya olur
+  function openTemplates(asNew) {
+    tplAsNew = asNew;
+    $('templatesModal').querySelector('h3').textContent = asNew ? '✦ Şablondan Yeni Mobilya Ekle' : '✦ Hazır Gardırop & Mobilya Şablonları';
+    $('templatesModal').hidden = false;
+  }
+
+  let furOpen = null; // null: birden çok mobilya varsa açık
+  let partsScope = 'item';
+  function renderFurBar() {
+    const items = projItems(), cur = activeItem(), many = items.length > 1;
+    const tabs = $('furTabs'), hadFocus = tabs.contains(document.activeElement);
+    tabs.innerHTML = items.map(it => {
+      const d = it.data ? it.data.dims : state.dims, pr = itemInfo(it).problem, act = it === cur;
+      return `<button type="button" class="fur-tab ${act ? 'active' : ''} ${many && it.off ? 'off' : ''}" data-fur="${escH(it.id)}" aria-pressed="${act}" title="${escH(itemLabel(it))}${pr ? ' · ' + escH(pr) : ''}${many && it.off ? ' · çıktılara dahil değil' : ''}">
+        <span style="min-width:0"><b>${escH(itemLabel(it))}</b><small>${fmt(d.W / 10)} × ${fmt(d.H / 10)} × ${fmt(d.D / 10)}</small></span>
+        ${it.qty > 1 ? `<span class="fur-qty">×${it.qty}</span>` : ''}${pr ? '<span class="fur-warn" aria-label="Uyarı var">⚠</span>' : ''}</button>`;
+    }).join('');
+    if (hadFocus) tabs.querySelector('.active')?.focus();
+    const open = furOpen ?? many;
+    $('furDetail').hidden = !open;
+    $('btnFurSettings').textContent = open ? 'Ad / Adet ▴' : 'Ad / Adet ▾';
+    $('btnFurSettings').setAttribute('aria-expanded', String(open));
+    $('furName').value = cur.name; $('furName').placeholder = itemBase(cur);
+    $('furQty').value = String(cur.qty);
+    $('furMat').value = cur.mat;
+    $('furMatList').innerHTML = [...new Set(items.map(it => it.mat).filter(Boolean))].map(m => `<option value="${escH(m)}"></option>`).join('');
+    $('furOut').checked = !cur.off;
+    $('furOutWrap').hidden = !many; $('btnFurDel').hidden = !many;
+  }
+  $('furTabs').addEventListener('click', e => { const b = e.target.closest('[data-fur]'); if (b) activateItem(b.dataset.fur); });
+  $('furTabs').addEventListener('contextmenu', e => {
+    const b = e.target.closest('[data-fur]'), it = b && projItems().find(x => x.id === b.dataset.fur);
+    if (!it) return;
+    e.preventDefault();
+    const i = projItems().indexOf(it), n = projItems().length;
+    showCtxMenu(e.clientX, e.clientY, [
+      { head: itemLabel(it) },
+      { icon: '⧉', label: 'Kopyala', act: () => copyItem(it) },
+      { icon: '←', label: 'Sola al', disabled: i === 0, act: () => moveItem(it, -1) },
+      { icon: '→', label: 'Sağa al', disabled: i === n - 1, act: () => moveItem(it, 1) },
+      { icon: it.off ? '☑' : '☐', label: it.off ? 'Çıktılara dahil et' : 'Çıktılardan çıkar', disabled: n < 2, act: () => { it.off = !it.off; pushHistory(); render(); } },
+      '-',
+      { icon: '🗑', label: 'Projeden sil', danger: true, disabled: n < 2, act: () => deleteItem(it) }
+    ]);
+  });
+  $('btnFurSettings').addEventListener('click', () => { furOpen = $('furDetail').hidden; renderFurBar(); if (furOpen) $('furName').focus(); });
+  $('btnFurAdd').addEventListener('click', e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    showCtxMenu(r.left, r.bottom + 4, [
+      { head: 'Yeni mobilya' },
+      { icon: '▯', label: 'Gardırop', sc: '180×220×60', act: () => addItem() },
+      { icon: '▤', label: 'Şifonyer', sc: '100×100×45', act: () => addItem({ setup: enterDresser }) },
+      { icon: '▫', label: 'Komodin', sc: '50×50×40', act: () => addItem({ name: 'Komodin', setup: () => {
+        enterDresser();
+        Object.assign(state.dims, { W: 500, H: 500, D: 400, plinthDepth: 300 });
+        Object.assign(dresserCfg(), { count: 2, boxD: 35 });
+      } }) },
+      { icon: '✦', label: 'Şablondan seç…', act: () => openTemplates(true) },
+      '-',
+      { icon: '⧉', label: `"${escH(itemLabel(activeItem()))}" kopyası`, act: () => copyItem(activeItem()) },
+      { icon: '💾', label: 'Kayıtlı projeden ekle…', act: () => $('btnProjectsDb').click() }
+    ]);
+  });
+  const itemEdit = (id, fn) => $(id).addEventListener('change', e => { fn(activeItem(), e.target); pushHistory(); render(); });
+  itemEdit('furName', (it, el) => { it.name = el.value.trim(); });
+  itemEdit('furQty', (it, el) => { it.qty = clamp(Math.round(parseNum(el.value, 1)) || 1, 1, 99); });
+  itemEdit('furMat', (it, el) => { it.mat = el.value.trim(); });
+  itemEdit('furOut', (it, el) => { it.off = !el.checked; });
+  $('furDetail').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+  $('btnFurCopy').addEventListener('click', () => copyItem(activeItem()));
+  $('btnFurDel').addEventListener('click', () => deleteItem(activeItem()));
+  $('partsScope').addEventListener('click', e => { const b = e.target.closest('[data-scope]'); if (b) { partsScope = b.dataset.scope; renderPartsTable(); } });
+  $('projBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    partsScope = 'item';
+    if (b.dataset.go === state.project.active) renderPartsTable(); else activateItem(b.dataset.go);
+  });
+
+  // "Tüm proje" görünümü: çıktılara giden listenin aynısı, salt okunur
+  function renderProjectTable() {
+    const err = outputError(), groups = err ? [] : outputGroups(), byId = new Map(projItems().map(it => [it.id, itemLabel(it)]));
+    let qty = 0, area = 0, kinds = 0;
+    $('projBody').innerHTML = err ? `<tr><td colspan="6" style="color:#b91c1c;font-weight:700">${escH(err)}.</td></tr>` : groups.map(g => {
+      const gq = g.rows.reduce((a, r) => a + r.qty, 0);
+      return (groups.length > 1 || g.mat ? `<tr class="grp"><td colspan="6">${escH(groupTitle(g))} · ${fmt(gq)} parça</td></tr>` : '') + g.rows.map(r => {
+        qty += r.qty; area += r.length * r.width * r.qty / 1e6; kinds++;
+        const f = partFlags(r), bs = ['b1', 'b2', 'e1', 'e2'].map((k, i) => f[k] ? ['U1', 'U2', 'K1', 'K2'][i] : '').filter(Boolean).join(' ') || '—';
+        return `<tr><td>${escH(r._head || r.name)}</td><td class="num">${fmt(r.length / 10)}</td><td class="num">${fmt(r.width / 10)}</td><td class="num"><b>${r.qty}</b></td><td>${bs}</td><td>${r._by.map(([id, n]) => `<button type="button" class="fur-chip" data-go="${escH(id)}" title="Bu mobilyaya geç">${escH(byId.get(id))}: ${n}</button>`).join('')}</td></tr>`;
+      }).join('');
+    }).join('');
+    $('totalQty').textContent = fmt(qty);
+    $('typeCount').textContent = String(kinds);
+    $('totalArea').textContent = area.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+    $('partCountPill').textContent = `${kinds} parça türü`;
+    const h = projectHardware();
+    $('hardwareSummary').textContent = [h.railTotal ? `${h.railTotal} takım ray` : '', h.rodTotal ? `${h.rodTotal} askı borusu` : '', h.doors ? `${h.doors} kapak` : ''].filter(Boolean).join(' · ') || 'Standart gövde';
+  }
   $('btnRestoreParts').addEventListener('click', () => {
     state.removedParts = [];
     pushHistory(); render();
@@ -5545,6 +5934,19 @@ window.AcanlarLocator = function (o) {
 
   // --- PARTS TABLE RENDERER ---
   function renderPartsTable() {
+    const multi = isMultiProject(), cur = activeItem();
+    if (!multi) partsScope = 'item';
+    const whole = partsScope === 'project';
+    $('partsScope').hidden = !multi;
+    $('partsScope').querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('active', b.dataset.scope === partsScope));
+    $('projView').hidden = !whole;
+    $('itemView').hidden = whole;
+    const note = whole ? '' : projItems().length > 1 && cur.off ? 'Bu mobilya çıktılara dahil değil.' : cur.qty > 1 ? `Bu tablo 1 adet içindir. Çıktılarda ${cur.qty} ile çarpılır.` : '';
+    $('furNote').textContent = note; $('furNote').hidden = !note;
+    renderItemTable();
+    if (whole) renderProjectTable();
+  }
+  function renderItemTable() {
     const rows = exportParts();
     const tbody = $('partsBody');
     tbody.replaceChildren();
@@ -5732,6 +6134,7 @@ window.AcanlarLocator = function (o) {
     }
     applyZoom();
     if (full) {
+      renderFurBar();
       renderShapeParams();
       renderLeftLists();
       renderInspector();
@@ -6225,8 +6628,14 @@ window.AcanlarLocator = function (o) {
     </button>
   `).join('');
   $('templateGrid').querySelectorAll('[data-tpl]').forEach(btn => btn.addEventListener('click', () => {
-    if (isDresser()) leaveDresser(); // şablon gardırop ölçülerinden başlasın
+    if (tplAsNew) addItem({ silent: true });
+    else if (isDresser()) leaveDresser(); // şablon gardırop ölçülerinden başlasın
     TEMPLATES[Number(btn.dataset.tpl)].apply();
+    if (tplAsNew) {
+      $('templatesModal').hidden = true; tplAsNew = false;
+      afterSwitch();
+      return toast(`${itemLabel(activeItem())} projeye eklendi`, 'ok');
+    }
     state.selection = { type: 'bay', id: getBays()[0]?.id || 'main-0' };
     $('templatesModal').hidden = true;
     syncInputsFromState();
@@ -6234,7 +6643,7 @@ window.AcanlarLocator = function (o) {
     render();
     toast('Şablon yüklendi — dilediğin gibi düzenleyebilirsin', 'ok');
   }));
-  $('btnTemplates').addEventListener('click', () => { $('templatesModal').hidden = false; });
+  $('btnTemplates').addEventListener('click', () => openTemplates(false));
   $('closeTemplatesModal').addEventListener('click', () => { $('templatesModal').hidden = true; });
 
   // --- EXPORT / IMPORT / OPTIMIZER / PDF REPORT ---
@@ -6248,29 +6657,38 @@ window.AcanlarLocator = function (o) {
   }
 
   $('btnSendOptimizer').addEventListener('click', () => {
-    if (!validDims()) return toast(dimsError() + '.', 'warn');
-    const items = outputParts().map((r, i) => ({
-      id: Date.now() + i, name: r.name,
-      h: r.length / 10, w: r.width / 10, q: r.qty, rot: true,
-      ...partFlags(r)
-    }));
-    downloadFile('acanlar-optimizasyona-aktar.json', JSON.stringify({ projName: 'Acanlar Dolap Çizimi V2.0', parts: items }, null, 2), 'application/json');
-    toast('Optimizasyon JSON dosyası indirildi', 'ok');
+    const err = outputError();
+    if (err) return toast(err + '.', 'warn');
+    // Farklı levhalar aynı plakada kesilemez: her levha için ayrı dosya
+    const groups = outputGroups(), now = Date.now();
+    groups.forEach((g, gi) => {
+      const items = g.rows.map((r, i) => ({
+        id: now + gi * 10000 + i, name: r.name,
+        h: r.length / 10, w: r.width / 10, q: r.qty, rot: true,
+        ...partFlags(r)
+      }));
+      const one = groups.length === 1, title = groupTitle(g);
+      const file = one ? 'acanlar-optimizasyona-aktar.json' : `acanlar-optimizasyona-aktar-${title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')}.json`;
+      setTimeout(() => downloadFile(file, JSON.stringify({ projName: 'Acanlar Dolap Çizimi V2.0' + (one ? '' : ' · ' + title), parts: items }, null, 2), 'application/json'), gi * 500);
+    });
+    outputToast(groups.length === 1 ? 'Optimizasyon JSON dosyası indirildi' : `${groups.length} farklı levha için ${groups.length} optimizasyon dosyası indirildi`);
   });
 
   $('btnExportCsv').addEventListener('click', () => {
+    const err = projItems().length > 1 ? outputError() : '';
+    if (err) return toast(err + '.', 'warn');
     const cell = v => '"' + String(v).replaceAll('"', '""') + '"';
-    const rows = outputParts();
+    const groups = outputGroups(), sheet = groups.length > 1 || !!groups[0].mat;
     const lines = [
-      ['Parça', 'Uzunluk (cm)', 'Genişlik (cm)', 'Adet', 'Bantlama'],
-      ...rows.map(r => {
+      ['Parça', 'Uzunluk (cm)', 'Genişlik (cm)', 'Adet', 'Bantlama', ...(sheet ? ['Levha'] : [])],
+      ...groups.flatMap(g => g.rows.map(r => {
         const f = partFlags(r);
         const bs = ['b1', 'b2', 'e1', 'e2'].map((k, i) => f[k] ? ['U1', 'U2', 'K1', 'K2'][i] : '').filter(Boolean).join(' ');
-        return [r.name, (r.length / 10).toFixed(2).replace('.', ','), (r.width / 10).toFixed(2).replace('.', ','), r.qty, bs || '-'];
-      })
+        return [r.name, (r.length / 10).toFixed(2).replace('.', ','), (r.width / 10).toFixed(2).replace('.', ','), r.qty, bs || '-', ...(sheet ? [groupTitle(g)] : [])];
+      }))
     ].map(r => r.map(cell).join(';')).join('\r\n');
     downloadFile('acanlar-kesim-listesi.csv', '\ufeff' + lines, 'text/csv;charset=utf-8');
-    toast('CSV kesim listesi indirildi', 'ok');
+    outputToast('CSV kesim listesi indirildi');
   });
 
   $('btnExportJson').addEventListener('click', () => {
@@ -6278,7 +6696,8 @@ window.AcanlarLocator = function (o) {
       app: 'Acanlar Dolap Çizim Sistemi', version: '2.0',
       shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
       dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
+      modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts,
+      project: state.project
     };
     downloadFile('acanlar-proje-v2.json', JSON.stringify(payload, null, 2), 'application/json');
     toast('Proje dosyası kaydedildi', 'ok');
@@ -6302,8 +6721,10 @@ window.AcanlarLocator = function (o) {
         state.partOverrides = j.partOverrides || {};
         state.manualParts = j.manualParts || [];
         state.removedParts = j.removedParts || [];
+        state.project = normalizeProject(j.project);
       } else if (j.dimensions && Array.isArray(j.dividers)) {
         // Backward compatibility with V1.7 / V1.8 JSON files!
+        state.project = normalizeProject(null);
         state.shape = 'rect';
         const d = j.dimensions;
         state.dims = {
@@ -6342,7 +6763,7 @@ window.AcanlarLocator = function (o) {
   });
 
   // Clean 2D drawing for the report (default view, no selection highlight, no measure/ghost)
-  function captureCleanSvg() {
+  function cleanSvg() {
     const prev = { sel: state.selection, vb: { ...vb }, view: state.viewMode, measure };
     state.selection = { type: 'none' }; measure = null; vb = { ...BASE_VB }; state.viewMode = '2d';
     renderFront2D();
@@ -6352,51 +6773,10 @@ window.AcanlarLocator = function (o) {
     svg.removeAttribute('style'); svg.removeAttribute('id');
     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     state.selection = prev.sel; vb = prev.vb; state.viewMode = prev.view; measure = prev.measure;
-    render();
     return svg.outerHTML;
   }
-  $('btnPrintReport').addEventListener('click', () => {
-    if (!validDims()) return toast(dimsError() + '.', 'warn');
-    const w = window.open('', '_blank');
-    if (!w) return toast('Rapor penceresi engellendi. Açılır pencerelere izin verin.', 'warn');
-    const svgHtml = captureCleanSvg();
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const parts = outputParts();
-    let totalQty = 0, totalArea = 0, bandLen = 0;
-    const rowsHtml = parts.map((r, i) => {
-      const f = partFlags(r);
-      totalQty += r.qty; totalArea += r.length * r.width * r.qty / 1e6;
-      bandLen += ((f.b1 ? r.length : 0) + (f.b2 ? r.length : 0) + (f.e1 ? r.width : 0) + (f.e2 ? r.width : 0)) * r.qty / 1000;
-      const bs = ['b1', 'b2', 'e1', 'e2'].map((k, j) => f[k] ? ['U1', 'U2', 'K1', 'K2'][j] : '').filter(Boolean).join(' · ') || '—';
-      return `<tr><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="r">${fmt(r.length / 10)}</td><td class="r">${fmt(r.width / 10)}</td><td class="r"><b>${r.qty}</b></td><td>${bs}</td><td class="c">☐</td></tr>`;
-    }).join('');
-    const shapeNames = { rect: 'Standart Düz', mezzanine: mezzSplit() ? 'Yüklüklü (ayrı yüklük dolabı)' : 'Yüklüklü', 'stepped-left': 'Sol Kademeli', 'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli', dresser: 'Şifonyer' };
-    const bayRows = getBays().map(b => {
-      const m = state.modules[b.id];
-      const nSh = state.shelves.filter(s => s.bayId === b.id).length, nRd = state.rods.filter(r => r.bayId === b.id).length;
-      const content = [nSh ? `${nSh} raf` : '', nRd ? `${nRd} askı` : '', m?.count ? `${m.count} ${m.type === 'hidden' ? 'gizli ' : ''}çekmece` : ''].filter(Boolean).join(' · ') || 'Boş';
-      return `<tr><td class="c"><b>B${b.num}</b></td><td>${esc(b.zoneLabel)}</td><td class="r">${fmt1((b.right - b.left) / 10)}</td><td class="r">${fmt1((b.yTopMin - b.yBottom) / 10)}</td><td>${content}</td></tr>`;
-    }).join('');
-    const totalDrawers = Object.values(state.modules).reduce((sum, m) => sum + (m.count || 0), 0);
-    const hw = [
-      (() => {
-        const doors = computeSystemParts().filter(r => (r.name.startsWith('Kapak ') || r.name.startsWith('Yüklük kapağı')));
-        if (!doors.length) return '';
-        const n = doors.reduce((a, r) => a + r.qty, 0);
-        const hinges = doors.reduce((a, r) => a + r.qty * (r.length <= 1000 ? 2 : r.length <= 1500 ? 3 : r.length <= 2000 ? 4 : 5), 0);
-        return `${n} kapak · ${hinges} menteşe (tahmini)`;
-      })(),
-      totalDrawers ? `${totalDrawers} takım çekmece rayı${isDresser() && dresserBoxD() >= 250 ? ` (kasa ${fmt(dresserBoxD() / 10)} cm · ray boyu en fazla ${Math.floor(dresserBoxD() / 50) * 5} cm)` : ''}` : '',
-      topPanelExtra() > 0 ? `Üst panel ${fmt((state.dims.D + topPanelExtra()) / 10)} cm derin (kapaklarla aynı hizada)` : '',
-      state.rods.length ? `${state.rods.length} askı borusu (${state.rods.map(r => { const b = getBays().find(x => x.id === r.bayId); return b ? fmt((b.right - b.left) / 10) : '?'; }).join(' + ')} cm)` : '',
-      state.dims.baseType === 'adjustable' ? `${state.shape === 'bridge' ? 8 : 4 * cabinetBoxes('main').length} ayarlı ayak` : '',
-      state.shelves.filter(s => !s.fixed).length ? `${state.shelves.filter(s => !s.fixed).length * 4} raf pimi` : ''
-    ].filter(Boolean);
-    const logo = $('brandLogo')?.src || '';
-    const projName = ($('dbProjName')?.value || '').trim();
-    const customer = ($('dbProjCustomer')?.value || '').trim();
-    w.document.open();
-    w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Acanlar Mobilya · ${esc(projName || 'Teknik Çizim ve Kesim Raporu')}</title><style>
+  function captureCleanSvg() { const html = cleanSvg(); render(); return html; }
+  const REPORT_CSS = `
       *{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:Arial,Helvetica,sans-serif;color:#0f172a}
       .bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#0f172a;color:#fff}
       .bar button{border:0;border-radius:7px;background:#175cd3;color:#fff;padding:9px 16px;font-weight:700;cursor:pointer}
@@ -6422,7 +6802,109 @@ window.AcanlarLocator = function (o) {
       .sign div{border-top:1px solid #94a3b8;padding-top:6px}
       .note{font-size:10px;color:#64748b;margin-top:8px}
       @media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;padding:0;max-width:none}.views,.two{break-inside:avoid}tr{break-inside:avoid}}
-    </style></head><body>
+    `;
+  function bayRowsHtml() {
+    return getBays().map(b => {
+      const m = state.modules[b.id];
+      const nSh = state.shelves.filter(s => s.bayId === b.id).length, nRd = state.rods.filter(r => r.bayId === b.id).length;
+      const content = [nSh ? `${nSh} raf` : '', nRd ? `${nRd} askı` : '', m?.count ? `${m.count} ${m.type === 'hidden' ? 'gizli ' : ''}çekmece` : ''].filter(Boolean).join(' · ') || 'Boş';
+      return `<tr><td class="c"><b>B${b.num}</b></td><td>${escH(b.zoneLabel)}</td><td class="r">${fmt1((b.right - b.left) / 10)}</td><td class="r">${fmt1((b.yTopMin - b.yBottom) / 10)}</td><td>${content}</td></tr>`;
+    }).join('');
+  }
+  function hardwareList() {
+    const totalDrawers = Object.values(state.modules).reduce((sum, m) => sum + (m.count || 0), 0);
+    return [
+      (() => {
+        const doors = computeSystemParts().filter(r => (r.name.startsWith('Kapak ') || r.name.startsWith('Yüklük kapağı')));
+        if (!doors.length) return '';
+        const n = doors.reduce((a, r) => a + r.qty, 0);
+        const hinges = doors.reduce((a, r) => a + r.qty * (r.length <= 1000 ? 2 : r.length <= 1500 ? 3 : r.length <= 2000 ? 4 : 5), 0);
+        return `${n} kapak · ${hinges} menteşe (tahmini)`;
+      })(),
+      totalDrawers ? `${totalDrawers} takım çekmece rayı${isDresser() && dresserBoxD() >= 250 ? ` (kasa ${fmt(dresserBoxD() / 10)} cm · ray boyu en fazla ${Math.floor(dresserBoxD() / 50) * 5} cm)` : ''}` : '',
+      topPanelExtra() > 0 ? `Üst panel ${fmt((state.dims.D + topPanelExtra()) / 10)} cm derin (kapaklarla aynı hizada)` : '',
+      state.rods.length ? `${state.rods.length} askı borusu (${state.rods.map(r => { const b = getBays().find(x => x.id === r.bayId); return b ? fmt((b.right - b.left) / 10) : '?'; }).join(' + ')} cm)` : '',
+      state.dims.baseType === 'adjustable' ? `${state.shape === 'bridge' ? 8 : 4 * cabinetBoxes('main').length} ayarlı ayak` : '',
+      state.shelves.filter(s => !s.fixed).length ? `${state.shelves.filter(s => !s.fixed).length * 4} raf pimi` : ''
+    ].filter(Boolean);
+  }
+  function reportRows(parts) {
+    return parts.map((r, i) => {
+      const f = partFlags(r), bs = ['b1', 'b2', 'e1', 'e2'].map((k, j) => f[k] ? ['U1', 'U2', 'K1', 'K2'][j] : '').filter(Boolean).join(' · ') || '—';
+      return `<tr><td class="c">${i + 1}</td><td>${escH(r.name)}</td><td class="r">${fmt(r.length / 10)}</td><td class="r">${fmt(r.width / 10)}</td><td class="r"><b>${r.qty}</b></td><td>${bs}</td><td class="c">☐</td></tr>`;
+    }).join('');
+  }
+  // Çok mobilyalı rapor: proje özeti ve birleşik kesim listesi, ardından her mobilyanın kendi sayfası
+  function projectReportHtml() {
+    const items = outputItems(), groups = outputGroups(), all = groups.flatMap(g => g.rows), m2 = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+    const areaOf = rows => rows.reduce((a, r) => a + r.length * r.width * r.qty / 1e6, 0);
+    const band = all.reduce((a, r) => { const f = partFlags(r); return a + ((f.b1 ? r.length : 0) + (f.b2 ? r.length : 0) + (f.e1 ? r.width : 0) + (f.e2 ? r.width : 0)) * r.qty / 1000; }, 0);
+    const head = '<thead><tr><th class="c">#</th><th>Parça Adı</th><th class="r">Uzunluk (cm)</th><th class="r">Genişlik (cm)</th><th class="r">Adet</th><th>Bantlama</th><th class="c">✓</th></tr></thead>';
+    const logo = $('brandLogo')?.src || '', projName = ($('dbProjName')?.value || '').trim(), customer = ($('dbProjCustomer')?.value || '').trim();
+    const pieces = items.reduce((a, it) => a + it.qty, 0), skipped = projItems().filter(it => !items.includes(it));
+    const list = items.map((it, i) => {
+      const x = itemInfo(it), q = x.rows.reduce((a, r) => a + r.qty, 0);
+      return `<tr><td class="c">${i + 1}</td><td><b>${escH(itemLabel(it))}</b>${x.problem ? `<br/><span style="color:#b91c1c">⚠ ${escH(x.problem)}</span>` : ''}</td><td>${fmt(x.W / 10)} × ${fmt(x.H / 10)} × ${fmt(x.D / 10)}</td><td>${escH(groupTitle({ T: x.T, mat: it.mat.trim() }))}</td><td class="r"><b>${it.qty}</b></td><td class="r">${q * it.qty}</td><td class="r">${m2(areaOf(x.rows) * it.qty)}</td></tr>`;
+    }).join('');
+    const pages = items.map(it => withItem(it, () => `
+      <div class="sheet item"><h2 style="font-size:16px;margin-top:0">${escH(itemLabel(it))}${it.qty > 1 ? ` · ${it.qty} adet` : ''}</h2>
+        <div style="font-size:11.5px;color:#475569;margin:-4px 0 10px">${fmt(state.dims.W / 10)} × ${fmt(state.dims.H / 10)} × ${fmt(state.dims.D / 10)} cm · ${escH(groupTitle({ T: state.dims.T, mat: it.mat.trim() }))}</div>
+        <div class="views"><div class="drawing">${cleanSvg()}<div class="cap">Ölçülü ön görünüş</div></div></div>
+        <div class="two">
+          <div><h2>Bölmeler</h2><table><thead><tr><th class="c">Göz</th><th>Bölge</th><th class="r">Net En (cm)</th><th class="r">Net Yük. (cm)</th><th>İçerik</th></tr></thead><tbody>${bayRowsHtml()}</tbody></table></div>
+          <div><h2>Aksesuar (1 adet için)</h2><ul class="hw">${hardwareList().map(t => `<li>${escH(t)}</li>`).join('') || '<li>Standart gövde</li>'}</ul></div>
+        </div>
+        <h2>Parçalar (1 adet için)</h2><table>${head}<tbody>${reportRows(mergedParts(true))}</tbody></table>
+      </div>`)).join('');
+    return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Acanlar Mobilya · ${escH(projName || 'Proje Raporu')}</title><style>${REPORT_CSS}
+      @media print{.sheet.item{break-before:page}}</style></head><body>
+      <div class="bar"><strong>ACANLAR MOBİLYA · PROJE RAPORU (V2.1)</strong><button onclick="window.print()">PDF Olarak Kaydet / Yazdır</button></div>
+      <div class="sheet">
+        <div class="head"><div style="display:flex;align-items:center;gap:12px">${logo ? `<img src="${escH(logo)}" alt="Logo"/>` : ''}<div><h1 style="margin:0;font-size:18px">ACANLAR MOBİLYA</h1><div style="font-size:11px;color:#64748b">PROJE KESİM LİSTESİ</div>${projName ? `<div style="font-size:13px;font-weight:700;margin-top:4px">${escH(projName)}${customer ? ` <span style="font-weight:400;color:#64748b">· ${escH(customer)}</span>` : ''}</div>` : ''}</div></div><div style="text-align:right;font-size:11px;color:#475569"><strong>${new Date().toLocaleDateString('tr-TR')}</strong><br/>${pieces} adet mobilya</div></div>
+        <div class="stats">
+          <div class="stat"><small>Mobilya</small><strong>${pieces} adet</strong></div>
+          <div class="stat"><small>Toplam Parça</small><strong>${fmt(all.reduce((a, r) => a + r.qty, 0))} adet</strong></div>
+          <div class="stat"><small>Parça Çeşidi</small><strong>${all.length}</strong></div>
+          <div class="stat"><small>Toplam Levha Alanı</small><strong>${m2(areaOf(all))}</strong></div>
+          <div class="stat"><small>Toplam Bant</small><strong>${fmt1(band)} m</strong></div>
+        </div>
+        <h2>Projedeki Mobilyalar</h2>
+        <table><thead><tr><th class="c">#</th><th>Mobilya</th><th>Ölçü G×Y×D (cm)</th><th>Levha</th><th class="r">Adet</th><th class="r">Parça</th><th class="r">Alan</th></tr></thead><tbody>${list}</tbody></table>
+        ${skipped.length ? `<p class="note">Listeye dahil edilmeyen: ${escH(skipped.map(itemLabel).join(', '))}</p>` : ''}
+        <h2>Aksesuar Toplamı</h2><ul class="hw">${projectHardwareList().map(t => `<li>${escH(t)}</li>`).join('') || '<li>Standart gövde</li>'}</ul>
+        ${groups.map(g => `<h2>Birleşik Kesim Listesi · ${escH(groupTitle(g))}</h2><table>${head}<tbody>${reportRows(g.rows)}</tbody></table>`).join('')}
+        <p class="note">Adetler mobilya adediyle çarpılmıştır. U1/U2: uzun kenarlar · K1/K2: kısa kenarlar. Menteşe ve pim adetleri tahminidir.</p>
+        <div class="sign"><div>Hazırlayan</div><div>Kontrol</div><div>Müşteri Onayı</div></div>
+      </div>${pages}</body></html>`;
+  }
+  $('btnPrintReport').addEventListener('click', () => {
+    const outErr = outputError();
+    if (outErr) return toast(outErr + '.', 'warn');
+    const w = window.open('', '_blank');
+    if (!w) return toast('Rapor penceresi engellendi. Açılır pencerelere izin verin.', 'warn');
+    if (isMultiProject()) {
+      w.document.open(); w.document.write(projectReportHtml()); w.document.close(); w.focus();
+      render();
+      return outputToast('Proje raporu açıldı');
+    }
+    const svgHtml = captureCleanSvg();
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const parts = outputParts();
+    let totalQty = 0, totalArea = 0, bandLen = 0;
+    const rowsHtml = parts.map((r, i) => {
+      const f = partFlags(r);
+      totalQty += r.qty; totalArea += r.length * r.width * r.qty / 1e6;
+      bandLen += ((f.b1 ? r.length : 0) + (f.b2 ? r.length : 0) + (f.e1 ? r.width : 0) + (f.e2 ? r.width : 0)) * r.qty / 1000;
+      const bs = ['b1', 'b2', 'e1', 'e2'].map((k, j) => f[k] ? ['U1', 'U2', 'K1', 'K2'][j] : '').filter(Boolean).join(' · ') || '—';
+      return `<tr><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="r">${fmt(r.length / 10)}</td><td class="r">${fmt(r.width / 10)}</td><td class="r"><b>${r.qty}</b></td><td>${bs}</td><td class="c">☐</td></tr>`;
+    }).join('');
+    const shapeNames = { rect: 'Standart Düz', mezzanine: mezzSplit() ? 'Yüklüklü (ayrı yüklük dolabı)' : 'Yüklüklü', 'stepped-left': 'Sol Kademeli', 'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli', dresser: 'Şifonyer' };
+    const bayRows = bayRowsHtml(), hw = hardwareList();
+    const logo = $('brandLogo')?.src || '';
+    const projName = ($('dbProjName')?.value || '').trim();
+    const customer = ($('dbProjCustomer')?.value || '').trim();
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Acanlar Mobilya · ${esc(projName || 'Teknik Çizim ve Kesim Raporu')}</title><style>${REPORT_CSS}</style></head><body>
       <div class="bar"><strong>ACANLAR MOBİLYA · ÜRETİM RAPORU (V2.1)</strong><button onclick="window.print()">PDF Olarak Kaydet / Yazdır</button></div>
       <div class="sheet">
         <div class="head"><div style="display:flex;align-items:center;gap:12px">${logo ? `<img src="${esc(logo)}" alt="Logo"/>` : ''}<div><h1 style="margin:0;font-size:18px">ACANLAR MOBİLYA</h1><div style="font-size:11px;color:#64748b">TEKNİK ÇİZİM VE KESİM LİSTESİ</div>${projName ? `<div style="font-size:13px;font-weight:700;margin-top:4px">${esc(projName)}${customer ? ` <span style="font-weight:400;color:#64748b">· ${esc(customer)}</span>` : ''}</div>` : ''}</div></div><div style="text-align:right;font-size:11px;color:#475569"><strong>${new Date().toLocaleDateString('tr-TR')}</strong><div>${state.dims.T} mm levha · ${esc(shapeNames[state.shape] || 'Dolap')}</div></div></div>
@@ -6572,12 +7054,13 @@ window.AcanlarLocator = function (o) {
       name: name || 'İsimsiz Dolap',
       customer: customer || '',
       updatedAt: new Date().toISOString(),
-      summary: `${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}×${fmt(state.dims.D / 10)} cm · ${isDresser() ? `Şifonyer · ${drawerTotal()} çekmece` : `${state.dividers.length} dikme · ${state.shelves.length} raf`}`,
+      summary: isMultiProject() ? projectSummary() : `${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}×${fmt(state.dims.D / 10)} cm · ${isDresser() ? `Şifonyer · ${drawerTotal()} çekmece` : `${state.dividers.length} dikme · ${state.shelves.length} raf`}`,
       payload: {
         version: '2.0',
         shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
         dividers: state.dividers, shelves: state.shelves, rods: state.rods,
-        modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts
+        modules: state.modules, banding: state.banding, partOverrides: state.partOverrides, manualParts: state.manualParts, removedParts: state.removedParts,
+        project: state.project
       }
     };
   }
@@ -6597,6 +7080,7 @@ window.AcanlarLocator = function (o) {
     state.partOverrides = j.partOverrides || {};
     state.manualParts = j.manualParts || [];
     state.removedParts = j.removedParts || [];
+    state.project = normalizeProject(j.project);
     activeProjectId = rec.id;
     $('dbProjName').value = rec.name || '';
     $('dbProjCustomer').value = rec.customer || '';
@@ -6624,10 +7108,11 @@ window.AcanlarLocator = function (o) {
       return `<div class="item-row ${isCur ? 'selected' : ''}" style="padding:8px 10px">
         <div class="item-row-main" style="flex-direction:column;align-items:flex-start;gap:2px">
           <div><strong>${p.name.replace(/</g, '&lt;')}</strong> ${p.customer ? `<span style="color:var(--muted)">· ${p.customer.replace(/</g, '&lt;')}</span>` : ''}</div>
-          <div style="font-size:10.5px;color:var(--muted)">${p.summary || ''} · ${dt}</div>
+          <div style="font-size:10.5px;color:var(--muted)">${String(p.summary || '').replace(/</g, '&lt;')} · ${dt}</div>
         </div>
         <div style="display:flex;gap:5px;flex-shrink:0">
           <button type="button" class="btn btn-primary btn-sm" data-db-open="${p.id}">Aç</button>
+          <button type="button" class="btn btn-soft btn-sm" data-db-add="${p.id}" title="Açık projeyi kapatmadan bu kaydın mobilyalarını projeye ekle">＋ Projeye ekle</button>
           <button type="button" class="btn btn-danger btn-sm" data-db-del="${p.id}">Sil</button>
         </div>
       </div>`;
@@ -6635,6 +7120,10 @@ window.AcanlarLocator = function (o) {
     box.querySelectorAll('[data-db-open]').forEach(btn => btn.addEventListener('click', () => {
       const rec = loadDbProjects().find(x => x.id === btn.dataset.dbOpen);
       if (rec) loadProjectRecord(rec);
+    }));
+    box.querySelectorAll('[data-db-add]').forEach(btn => btn.addEventListener('click', () => {
+      const rec = loadDbProjects().find(x => x.id === btn.dataset.dbAdd);
+      if (rec) addFromRecord(rec);
     }));
     box.querySelectorAll('[data-db-del]').forEach(btn => btn.addEventListener('click', async () => {
       const ok = await askConfirm('Projeyi Sil', 'Bu kayıt veritabanından silinecek. Emin misin?', 'Sil', true);
@@ -6692,7 +7181,7 @@ window.AcanlarLocator = function (o) {
   }
 
   async function saveCurrentToDb(asNew = false) {
-    const name = ($('dbProjName').value || '').trim() || `Dolap ${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}`;
+    const name = ($('dbProjName').value || '').trim() || (projItems().length > 1 ? `${projItems().length} mobilyalı proje` : `Dolap ${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}`);
     const customer = ($('dbProjCustomer').value || '').trim();
     const id = asNew ? uid() : (activeProjectId || uid());
     const rec = serializeCurrentProject(id, name, customer);
@@ -6855,15 +7344,18 @@ window.AcanlarLocator = function (o) {
     let prepared = null; // hazırlanan PDF dosyası (ayarlar değişince sıfırlanır)
     let src = null; // null → gardırop; mutfak bölümü kendi parça kaynağını verir
 
-    function supRows() {
-      if (src) return src.rows().map(r => ({ boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
-        pb: String(r.pb || '').replace(/^0$/, ''), pe: String(r.pe || '').replace(/^0$/, ''), not: r.name }));
-      return outputParts().map(r => {
-        const f = partFlags(r);
-        return { boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
-          pb: String((f.b1 ? 1 : 0) + (f.b2 ? 1 : 0)).replace(/^0$/, ''),
-          pe: String((f.e1 ? 1 : 0) + (f.e2 ? 1 : 0)).replace(/^0$/, ''), not: r.name };
-      });
+    const supRow = r => {
+      const f = partFlags(r);
+      return { boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
+        pb: String((f.b1 ? 1 : 0) + (f.b2 ? 1 : 0)).replace(/^0$/, ''),
+        pe: String((f.e1 ? 1 : 0) + (f.e2 ? 1 : 0)).replace(/^0$/, ''), not: r.name };
+    };
+    // Her levha cinsi/kalınlığı ayrı bölüm; tek levhada eskisi gibi tek bölüm
+    function supSections() {
+      if (src) return [{ name: prefs.malzeme || (src.T() + ' mm levha'), rows: src.rows().map(r => ({ boy: cm(r.length), en: cm(r.width), adet: String(r.qty),
+        pb: String(r.pb || '').replace(/^0$/, ''), pe: String(r.pe || '').replace(/^0$/, ''), not: r.name })) }];
+      const groups = outputGroups();
+      return groups.map(g => ({ name: groupTitle(g, prefs.malzeme ? prefs.malzeme + (groups.length > 1 ? ` · ${fmt(g.T)} mm` : '') : ''), rows: g.rows.map(supRow) }));
     }
 
     // Kesim listesi programındaki buildDoc('supplier') ile aynı yapı.
@@ -6871,22 +7363,24 @@ window.AcanlarLocator = function (o) {
       const showN = prefs.acik !== false;
       const u = 'cm';
       const dash = v => v ? escS(v) : '–';
-      const rows = supRows();
+      const sections = supSections();
       let h = '<div class="d-head"><div class="d-logo"><img src="' + SUP_LOGO + '" alt=""></div>' +
         '<div class="d-title"><h1>KESİM LİSTESİ</h1>' +
         '<div class="d-sub">Tarih: <b>' + todayTR() + '</b>' + (prefs.siparis ? ' &nbsp;·&nbsp; Sipariş No: <b>' + escS(prefs.siparis) + '</b>' : '') + '</div></div></div>';
       if (prefs.siparis) h += '<div class="d-meta"><div><label>Sipariş No</label><span>' + escS(prefs.siparis) + '</span></div></div>';
-      const adet = rows.reduce((a, r) => a + (Number(r.adet) || 0), 0);
-      const name = prefs.malzeme || ((src ? src.T() : state.dims.T) + ' mm levha');
-      h += '<div class="d-sec"><div class="d-sec-h"><span class="n"><i>01</i>' + escS(name) + '</span><span class="p">PVC ' + escS(prefs.pvc) + ' mm</span></div>' +
-        '<table class="d-tbl"><colgroup><col style="width:7%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%">' + (showN ? '<col>' : '') + '</colgroup>' +
-        '<thead><tr><th>#</th><th>Boy (' + u + ')</th><th>En (' + u + ')</th><th>Adet</th><th>PVC Boy</th><th>PVC En</th>' + (showN ? '<th>Açıklama</th>' : '') + '</tr></thead><tbody>';
-      rows.forEach((r, i) => {
-        h += '<tr><td class="s">' + (i + 1) + '</td><td class="b">' + escS(r.boy) + '</td><td class="b">' + escS(r.en) + '</td><td class="b">' + escS(r.adet) + '</td>' +
-          '<td' + (r.pb ? '' : ' class="e"') + '>' + dash(r.pb) + '</td><td' + (r.pe ? '' : ' class="e"') + '>' + dash(r.pe) + '</td>' +
-          (showN ? '<td class="t">' + escS(r.not) + '</td>' : '') + '</tr>';
+      sections.forEach(({ name, rows }, si) => {
+        const adet = rows.reduce((a, r) => a + (Number(r.adet) || 0), 0);
+        h += '<div class="d-sec"><div class="d-sec-h"><span class="n"><i>' + String(si + 1).padStart(2, '0') + '</i>' + escS(name) + '</span><span class="p">PVC ' + escS(prefs.pvc) + ' mm</span></div>' +
+          '<table class="d-tbl"><colgroup><col style="width:7%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 14 : 20) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%"><col style="width:' + (showN ? 10 : 13) + '%">' + (showN ? '<col>' : '') + '</colgroup>' +
+          '<thead><tr><th>#</th><th>Boy (' + u + ')</th><th>En (' + u + ')</th><th>Adet</th><th>PVC Boy</th><th>PVC En</th>' + (showN ? '<th>Açıklama</th>' : '') + '</tr></thead><tbody>';
+        rows.forEach((r, i) => {
+          h += '<tr><td class="s">' + (i + 1) + '</td><td class="b">' + escS(r.boy) + '</td><td class="b">' + escS(r.en) + '</td><td class="b">' + escS(r.adet) + '</td>' +
+            '<td' + (r.pb ? '' : ' class="e"') + '>' + dash(r.pb) + '</td><td' + (r.pe ? '' : ' class="e"') + '>' + dash(r.pe) + '</td>' +
+            (showN ? '<td class="t">' + escS(r.not) + '</td>' : '') + '</tr>';
+        });
+        h += '</tbody></table><div class="d-tot"><span>Toplam parça: <b>' + fmtN(adet) + '</b></span></div></div>';
       });
-      h += '</tbody></table><div class="d-tot"><span>Toplam parça: <b>' + fmtN(adet) + '</b></span></div></div>';
+      if (sections.length > 1) h += '<div class="d-tot"><span>Bütün levhalarda toplam parça: <b>' + fmtN(sections.reduce((a, x) => a + x.rows.reduce((b, r) => b + (Number(r.adet) || 0), 0), 0)) + '</b></span></div>';
       h += '<div class="d-legend">PVC Boy / PVC En: ilgili kenara uygulanacak bant sayısı (1 = tek kenar, 2 = iki kenar).</div>';
       return h;
     }
@@ -6954,7 +7448,7 @@ window.AcanlarLocator = function (o) {
     }
     function openSup(source) {
       src = source && typeof source.rows === 'function' ? source : null;
-      if (!src && !validDims()) return toast(dimsError() + '.', 'warn');
+      if (!src && outputError()) return toast(outputError() + '.', 'warn');
       if (!(src ? src.count() : outputParts().length)) return toast('Kesim listesinde parça yok.', 'warn');
       q('spMalz').value = prefs.malzeme; q('spPvc').value = PVC_LIST.includes(prefs.pvc) ? prefs.pvc : '0,40';
       q('spSip').value = prefs.siparis; q('spAcik').checked = prefs.acik !== false;
@@ -6962,6 +7456,7 @@ window.AcanlarLocator = function (o) {
       prepared = null; q('spShare').textContent = 'Paylaş';
       ov.classList.add('open');
       renderPreview();
+      if (!src && isMultiProject()) outputToast('Tedarikçi listesi hazır');
       getPdfFrame().catch(() => {});
     }
     const closeSup = () => ov.classList.remove('open');
