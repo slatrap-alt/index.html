@@ -1769,6 +1769,7 @@ window.AcanlarLocator = function (o) {
     return { top: d.topMode, bot: bottomModeEff() };
   }
   // Bazalı dolapta yan paneller yere iner; alt tabla bu yüzden her zaman yanların arasındadır.
+  const SHELF_INSET = 10; // raf derinliği dolap derinliğinden 1 cm az (önden içeride)
   function bottomModeEff() { return state.dims.baseType === 'plinth' ? 'between' : state.dims.bottomMode; }
   function dvW(dv) { return dv && dv.split && !dv.partial ? 2 * state.dims.T : state.dims.T; }
   function boxSplitAllowed(zoneId) {
@@ -2003,7 +2004,17 @@ window.AcanlarLocator = function (o) {
   }
   function validDims() { return !dimsError(); }
 
+  // Baza satırının adı değişti (ön → ön/arka): kayıtlı projelerdeki bant, düzeltme ve silme bilgisi yeni ada taşınır
+  function migratePartNames() {
+    const OLD = 'Baza ön paneli', ren = n => n.startsWith(OLD) ? 'Baza ön/arka paneli' + n.slice(OLD.length) : n;
+    ['partOverrides', 'banding'].forEach(key => {
+      const o = state[key] || {};
+      if (Object.keys(o).some(n => n.startsWith(OLD))) state[key] = Object.fromEntries(Object.entries(o).map(([n, v]) => [ren(n), v]));
+    });
+    if ((state.removedParts || []).some(n => n.startsWith(OLD))) state.removedParts = state.removedParts.map(ren);
+  }
   function normalizeState() {
+    migratePartNames();
     if (!validDims()) return; // geçersiz ara ölçüde dikme, raf ve çekmeceler silinmesin
     const d = state.dims, T = d.T, zones = getZones();
     const zoneMap = Object.fromEntries(zones.map(z => [z.id, z]));
@@ -2249,7 +2260,7 @@ window.AcanlarLocator = function (o) {
       const b = bays.find(x => x.id === sh.bayId);
       if (!b) return;
       const span = shelfSpanInBay(b, sh.y);
-      add(`${sh.fixed ? 'Sabit raf' : 'Raf'} ${i + 1} · B${b.num}`, span.width, d.D, 1);
+      add(`${sh.fixed ? 'Sabit raf' : 'Raf'} ${i + 1} · B${b.num}`, span.width, d.D - SHELF_INSET, 1);
     });
 
     // Doors + Normal Drawer Faces (layout respects separate boxes & separate mezzanine)
@@ -2301,10 +2312,10 @@ window.AcanlarLocator = function (o) {
       if (state.shape === 'bridge') {
         const nw = clamp(state.shapeCfg.nicheWidth, 400, iw - 500);
         const sideW = Math.round((iw - nw - 2 * T) / 2);
-        add('Baza ön paneli (Kule)', sideW, baseH, 2);
+        add('Baza ön/arka paneli (Kule)', sideW, baseH, 4); // 2 kule × (ön + arka)
       } else {
         const pb = cabinetBoxes('main');
-        pb.forEach((bx, i) => add(pb.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli', bx.x2 - bx.x1 - 2 * T, baseH, 1));
+        pb.forEach((bx, i) => add(pb.length > 1 ? `Baza ön/arka paneli K${i + 1}` : 'Baza ön/arka paneli', bx.x2 - bx.x1 - 2 * T, baseH, 2));
       }
     }
 
@@ -2780,14 +2791,14 @@ window.AcanlarLocator = function (o) {
 
       // ---- Plinth ----
       if (d.baseType === 'plinth' && baseH > 0 && state.shape === 'bridge') {
-        const r = P('Baza ön paneli (Kule)'), zL = zones[0], zR = zones[2];
-        if (r) rowsBelow.push({ caption: 'BAZA', color: BASE, segs: [{ a: X(T), b: X(T + zL.right), txt: `${v(r)} × ${fmt1(r.width / 10)}` }, { a: X(T + zR.left), b: X(d.W - T), txt: `${v(r)} × ${fmt1(r.width / 10)}` }] });
+        const r = P('Baza ön/arka paneli (Kule)'), zL = zones[0], zR = zones[2];
+        if (r) rowsBelow.push({ caption: 'BAZA', color: BASE, segs: [{ a: X(T), b: X(T + zL.right), txt: `2× ${v(r)} × ${fmt1(r.width / 10)}` }, { a: X(T + zR.left), b: X(d.W - T), txt: `2× ${v(r)} × ${fmt1(r.width / 10)}` }] });
       }
       if (d.baseType === 'plinth' && baseH > 0 && state.shape !== 'bridge') {
         const bx = cabinetBoxes('main');
         rowsBelow.push({ caption: 'BAZA', color: BASE, segs: bx.map((b, i) => {
-          const r = P(bx.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli');
-          return r ? { a: X(b.x1 + T), b: X(b.x2 - T), txt: `${v(r)} × ${fmt1(r.width / 10)}` } : null;
+          const r = P(bx.length > 1 ? `Baza ön/arka paneli K${i + 1}` : 'Baza ön/arka paneli');
+          return r ? { a: X(b.x1 + T), b: X(b.x2 - T), txt: `2× ${v(r)} × ${fmt1(r.width / 10)}` } : null;
         }).filter(Boolean) });
       }
 
@@ -3205,14 +3216,19 @@ window.AcanlarLocator = function (o) {
       addBox3(0, baseH, d.D - backT, d.W, d.H, d.D, pal.back);
     }
 
-    // 2. Base (Plinth or Legs)
+    // 2. Base (Plinth or Legs) — bazada her kutunun önünde ve arkasında birer panel
+    const addPlinth = (x1, x2) => {
+      const zBack = clamp(d.baseInset + d.plinthDepth, d.baseInset + 2 * T, d.D - 10);
+      addBox3(x1, 0, d.baseInset, x2, baseH, d.baseInset + T, 0x94a3b8);
+      addBox3(x1, 0, zBack - T, x2, baseH, zBack, 0x94a3b8);
+    };
     if (d.baseType === 'plinth' && baseH > 0) {
       if (state.shape === 'bridge') {
         const zL = zones[0], zR = zones[2];
-        addBox3(T, 0, 12, T + zL.right, baseH, d.D - 10, 0x94a3b8);
-        addBox3(T + zR.left, 0, 12, d.W - T, baseH, d.D - 10, 0x94a3b8);
+        addPlinth(T, T + zL.right);
+        addPlinth(T + zR.left, d.W - T);
       } else {
-        cabinetBoxes('main').forEach(bx => addBox3(bx.x1 + T, 0, 12, bx.x2 - T, baseH, d.D - 10, 0x94a3b8));
+        cabinetBoxes('main').forEach(bx => addPlinth(bx.x1 + T, bx.x2 - T));
       }
     } else if (d.baseType === 'adjustable' && baseH > 0) {
       const legR = 22;
@@ -3310,7 +3326,7 @@ window.AcanlarLocator = function (o) {
     state.shelves.forEach(sh => {
       const b = bays.find(x => x.id === sh.bayId); if (!b) return;
       const span = shelfSpanInBay(b, sh.y);
-      addBox3(T + span.x1 + 1, sh.y, 14, T + span.x2 - 1, sh.y + T, d.D - backT - 6, pal.shelf);
+      addBox3(T + span.x1 + 1, sh.y, SHELF_INSET, T + span.x2 - 1, sh.y + T, d.D - backT, pal.shelf);
     });
 
     // 8. Hanger Rods (Chrome Cylinder)
@@ -5219,8 +5235,8 @@ window.AcanlarLocator = function (o) {
 
     // Baza
     if (plinth && baseH > 0) {
-      if (state.shape === 'bridge') [zones[0], zones[2]].forEach(z => rect('Baza ön paneli (Kule)', T + z.left, 0, T + z.right, baseH));
-      else cabinetBoxes('main').forEach((b, i, a) => rect(a.length > 1 ? `Baza ön paneli K${i + 1}` : 'Baza ön paneli', b.x1 + T, 0, b.x2 - T, baseH));
+      if (state.shape === 'bridge') [zones[0], zones[2]].forEach(z => rect('Baza ön/arka paneli (Kule)', T + z.left, 0, T + z.right, baseH, 'önde ve arkada'));
+      else cabinetBoxes('main').forEach((b, i, a) => rect(a.length > 1 ? `Baza ön/arka paneli K${i + 1}` : 'Baza ön/arka paneli', b.x1 + T, 0, b.x2 - T, baseH, 'önde ve arkada'));
     }
     return map;
   }
