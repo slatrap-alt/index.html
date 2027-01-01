@@ -184,6 +184,19 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .shape-opt:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
 .shape-opt.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 
+.shape-opt.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:7px 10px;text-align:left}
+.shape-opt.wide small{display:block;font-size:10px;font-weight:600;opacity:.75;margin-top:2px}
+.ds-group{margin-top:12px;padding-top:11px;border-top:1px solid var(--primary-border)}
+.ds-group:first-child{margin-top:0;padding-top:0;border-top:0}
+.ds-group .choice span{height:100%}
+.ds-group .choice svg{width:72px;height:47px;margin-bottom:3px;color:var(--ink-soft)}
+.ds-group .choice input:checked+span svg{color:var(--primary)}
+.ds-group .choice input:focus-visible+span,.ds-group .rail-opt input:focus-visible+span{box-shadow:0 0 0 3px rgba(23,92,211,.18)}
+.ds-group .hint.warn{color:#b45309;font-weight:600}
+.ds-sum{margin-top:12px}
+.ds-sum table{width:100%;min-width:0;border-collapse:collapse;margin-top:5px;font-size:11px}
+.ds-sum td{padding:4px 0;border:0;border-top:1px solid #c9ecdf;vertical-align:top;background:none;color:inherit}
+.ds-sum td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .shape-params{
   margin-top:9px;padding:10px;border-radius:9px;
   background:var(--primary-soft);border:1px solid var(--primary-border);
@@ -630,7 +643,7 @@ body.mode-kitchen .kitchen{display:grid}
       <!-- TAB 1: BODY -->
       <div class="tab-pane active" id="pane-body">
         <div class="section">
-          <div class="section-title">Dolap / Gardırop Şekli <span>6 gövde tipi</span></div>
+          <div class="section-title">Dolap / Gardırop Şekli <span>7 gövde tipi</span></div>
           <div class="shape-grid" id="shapeGrid">
             <button type="button" class="shape-opt active" data-shape="rect">
               <svg viewBox="0 0 36 28"><rect x="4" y="3" width="28" height="22" rx="1.5"/><line x1="18" y1="3" x2="18" y2="25"/></svg>
@@ -655,6 +668,10 @@ body.mode-kitchen .kitchen{display:grid}
             <button type="button" class="shape-opt" data-shape="bridge">
               <svg viewBox="0 0 36 28"><path d="M4 3 H32 V25 H24 V11 H12 V25 H4 Z"/></svg>
               <span>Köprü / Nişli</span>
+            </button>
+            <button type="button" class="shape-opt wide" data-shape="dresser">
+              <svg viewBox="0 0 36 28"><line x1="3" y1="4" x2="33" y2="4" stroke-width="2.6"/><rect x="5" y="5" width="26" height="20" rx="1"/><line x1="5" y1="11.7" x2="31" y2="11.7"/><line x1="5" y1="18.3" x2="31" y2="18.3"/><path d="M15.5 8.4h5M15.5 15h5M15.5 21.7h5"/></svg>
+              <span>Şifonyer<small>Çekmeceli dolap · üst panel ve kasa ayarlı</small></span>
             </button>
           </div>
 
@@ -810,7 +827,12 @@ body.mode-kitchen .kitchen{display:grid}
 
       <!-- TAB 3: DRAWERS -->
       <div class="tab-pane" id="pane-drawers">
-        <div class="section">
+        <div class="section" id="drawerDresserNote" style="display:none">
+          <div class="section-title">Şifonyer Çekmeceleri</div>
+          <div class="info-box green">Şifonyerde çekmece sayısı, kasa ölçüsü, kapak boşluğu ve ray tek yerden ayarlanır.</div>
+          <div class="btnrow"><button type="button" class="btn btn-primary btn-sm" id="btnGoDresser">Şifonyer ayarlarını aç</button></div>
+        </div>
+        <div class="section" id="drawerStdSection">
           <div class="section-title">Çekmece Ayarları <span>Üretim hesabına bağlı</span></div>
           <div class="field">
             <label for="drawerBaySelect">Düzenlenecek Bölme</label>
@@ -887,6 +909,7 @@ body.mode-kitchen .kitchen{display:grid}
           <label style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:11.5px;font-weight:600;cursor:pointer">
             <input type="checkbox" id="chkShowDoors"/> Çizimde kapak önizlemesini göster (şeffaf)
           </label>
+          <p class="hint" id="doorDresserNote" style="display:none;color:var(--primary);font-weight:600">Şifonyerde ayrı kapak yoktur. Kapak aralığı çekmece kapaklarına uygulanır.</p>
           <p class="hint">Bazalı dolapta kapak yüksekliği baza üstünden başlar. Normal çekmeceli gözlerde ilgili kapağın boyu otomatik kısalır.</p>
         </div>
 
@@ -1426,6 +1449,7 @@ body.mode-kitchen .kitchen{display:grid}
       <div class="section-title">Bir dolabı 1 dakikada çiz</div>
       <ol class="help-steps">
         <li><b>Gövde</b> sekmesinden şekli ve dış ölçüleri gir (ya da <b>✦ Şablonlar</b>dan başla).</li>
+        <li>Çekmeceli dolap için şekillerden <b>Şifonyer</b>i seç. Üst panel, çekmece sayısı, kapak boşluğu, kasa ve ray ayarları hemen altında açılır.</li>
         <li><b>┃ Dikme</b> aracını seç (<span class="kbd">D</span>) ve dolabın içine tıkla. Dikme tıkladığın yere konur, bölmenin ortasına yaklaşınca kendiliğinden ortalanır.</li>
         <li><b>━ Raf</b> aracıyla (<span class="kbd">R</span>) istediğin yüksekliğe tıkla. Raf, diğer bölmelerdeki raflarla ve iki raf arasının tam ortasıyla otomatik hizalanır.</li>
         <li><b>◠ Askı</b> (<span class="kbd">A</span>) ve <b>▤ Çekmece</b> (<span class="kbd">C</span>) araçlarıyla bölmelere tıkla.</li>
@@ -1602,7 +1626,7 @@ window.AcanlarLocator = function (o) {
 
   // --- STATE ---
   const state = {
-    shape: 'rect', // rect | mezzanine | stepped-left | stepped-right | sloped-left | sloped-right | bridge
+    shape: 'rect', // rect | mezzanine | stepped-left | stepped-right | sloped-left | sloped-right | bridge | dresser
     shapeCfg: {
       mezzHeight: 500,    // mm (yüklük iç net yüksekliği)
       mezzSplit: false,   // true → çift tabla: alt dolap + ayrı yüklük dolabı üst üste
@@ -1651,6 +1675,7 @@ window.AcanlarLocator = function (o) {
     });
   }
   function pushHistory() {
+    if (isDresser() && validDims()) syncDresserModules();
     const snap = snapshot();
     if (history.past[history.past.length - 1] === snap) return;
     history.past.push(snap);
@@ -1856,6 +1881,7 @@ window.AcanlarLocator = function (o) {
   }
   // All doors as rectangles (outer mm). Doors never cross a box joint or the mezzanine joint.
   function getDoorLayout() {
+    if (isDresser()) return []; // şifonyerde bütün ön yüz çekmece kapağıdır
     const d = state.dims, baseH = effectiveBaseH();
     const rows = mezzSplit()
       ? [{ tag: 'lower', count: state.doors.count, boxes: cabinetBoxes('main').map(b => ({ ...b, zone: 'main', y1: baseH, y2: mezzGeom().joint })) },
@@ -1904,6 +1930,106 @@ window.AcanlarLocator = function (o) {
       });
     });
     return doors;
+  }
+
+  // --- ŞİFONYER ---
+  // Kapak alanı altta her zaman alt panelin altında biter. Üst panel kapaklarla aynı hizadaysa alan üst panelin
+  // altından başlar ve üst panel öne doğru uzar; gövde hizasındaysa kapaklar panelin önünü de örter.
+  // Alan çekmece sayısına bölünür, her kapağın boyundan ve eninden bir kapak boşluğu düşülür.
+  const DRESSER_DEFAULTS = { count: 4, flushTop: true, topExtra: 20, rail: 'telescopic', clear: 1.3, boxH: 15, boxD: 40 };
+  const DRESSER_BOX_CLEAR = 10; // kasanın altında ve üstünde kalan en az pay (mm)
+  const DRESSER_BACK_CLEAR = 10; // kasa arkası ile dolap arkası arasındaki en az pay (mm)
+  function isDresser() { return state.shape === 'dresser'; }
+  function isPlainBody() { return state.shape === 'rect' || state.shape === 'mezzanine' || isDresser(); }
+  function dresserCfg() {
+    const c = state.shapeCfg.dresser || (state.shapeCfg.dresser = {});
+    for (const k in DRESSER_DEFAULTS) if (c[k] === undefined || c[k] === null) c[k] = DRESSER_DEFAULTS[k];
+    return c;
+  }
+  // Üst tablanın derinliği (kesim listesi, 2D ve 3D aynı değeri kullanır)
+  function topPanelExtra() { return isDresser() && dresserCfg().flushTop ? Math.max(0, dresserCfg().topExtra) : 0; }
+  function dresserFrontY() { return { y1: effectiveBaseH(), y2: state.dims.H - (dresserCfg().flushTop ? state.dims.T : 0) }; }
+  function dresserPitch(n) { const f = dresserFrontY(); return (f.y2 - f.y1) / n; }
+  function dresserFrontH(n) { return dresserPitch(n) - Math.max(0, state.doors.gap); }
+  // Her çekmecenin gövde içinde kullanabildiği yükseklik; en alttakinden alt panel, en üsttekinden üst panel düşer
+  function dresserMaxBoxH(n) {
+    const f = dresserFrontY(), p = dresserPitch(n), lo = floorToBottomInner(), hi = state.dims.H - state.dims.T;
+    let room = Infinity;
+    for (let j = 0; j < n; j++) room = Math.min(room, Math.min(f.y1 + (j + 1) * p, hi) - Math.max(f.y1 + j * p, lo));
+    return Math.max(0, Math.floor(room - 2 * DRESSER_BOX_CLEAR + 1e-6));
+  }
+  function dresserMaxBoxD() { return state.dims.D - DRESSER_BACK_CLEAR; }
+  // Seçilen kasa ölçüsü sığıyorsa aynen, sığmıyorsa sığan en büyük ölçü kullanılır (mm)
+  function dresserBoxH(n) { return Math.min(dresserCfg().boxH * 10, dresserMaxBoxH(n)); }
+  function dresserBoxD() { return Math.min(dresserCfg().boxD * 10, dresserMaxBoxD()); }
+  function dresserFitError(bay, n) {
+    if (!n) return '';
+    if (dresserMaxBoxH(n) < 40) return `${n} çekmece bu yüksekliğe sığmıyor (kapak boyu ${fmt(Math.max(0, dresserFrontH(n)) / 10)} cm kalıyor)`;
+    if (bay.right - bay.left - 2 * dresserCfg().clear * 10 <= 2 * state.dims.T) return 'çekmece için çok dar';
+    return '';
+  }
+  // Çekmeceler bölme modülü olarak saklanır: kesim listesi, rapor ve 3D gardıroptaki hesabı kullanır
+  function syncDresserModules() {
+    const c = dresserCfg();
+    getBays().forEach(b => {
+      const cur = state.modules[b.id];
+      const count = clamp(Math.floor(Number(cur ? cur.count : c.count) || 0), 0, 10);
+      state.modules[b.id] = { count, type: 'normal', rail: c.rail, clear: c.clear, depth: dresserBoxD() / 10, height: (count ? dresserBoxH(count) : c.boxH * 10) / 10, inset: 6, extra: 7 };
+    });
+  }
+  // Kasanın alt kotu (mm). Gardıropta eski kural, şifonyerde çekmece payının 1 cm üstü
+  function drawerBoxY(bay, slot, j, gap) {
+    const yb = slot.y1 + gap / 2 + j * (slot.height + gap);
+    return isDresser() ? Math.max(bay.yBottom, yb - gap / 2) + DRESSER_BOX_CLEAR : Math.max(bay.yBottom + 4, yb + 20);
+  }
+  function dresserDividers() { return state.dividers.filter(d => d.zone === 'main' && !d.partial).sort((a, b) => a.x - b.x); }
+  function dresserColsEqual() {
+    const dv = dresserDividers(), T = state.dims.T, mod = state.dims.W / (dv.length + 1);
+    return dv.every((d, i) => Math.abs(T + d.x + T / 2 - (i + 1) * mod) < 1.5);
+  }
+  // Dikme ortaları dış enin eşit noktalarına gelir → bütün çekmece kapakları aynı ende çıkar
+  function placeDresserColumns(n) {
+    const T = state.dims.T, mod = state.dims.W / n, old = dresserDividers();
+    state.dividers = state.dividers.filter(d => d.zone === 'main' && d.partial);
+    for (let i = 1; i < n; i++) state.dividers.push({ id: old[i - 1]?.id || uid(), zone: 'main', x: Math.round((i * mod - 1.5 * T) * 10) / 10, partial: false, yBottom: null, yTop: null });
+  }
+  function setDresserCols(n) {
+    const T = state.dims.T, net = n === 1 ? state.dims.W - 2 * T : state.dims.W / n - 1.5 * T;
+    if (net < 80 || net - 2 * dresserCfg().clear * 10 <= 2 * T) { toast(`Bu genişlik ${n} sıra çekmece için dar.`, 'warn'); return render(); }
+    const counts = getBays().map(b => state.modules[b.id]?.count ?? dresserCfg().count);
+    placeDresserColumns(n);
+    state.modules = Object.fromEntries(Array.from({ length: n }, (_, i) => [`main-${i}`, { count: counts[i] ?? counts[counts.length - 1] }]));
+    state.selection = { type: 'bay', id: 'main-0' };
+    pushHistory(); render();
+    toast(n === 1 ? 'Tek sıra çekmeceye döndü' : `${n} sıra yapıldı, kapak enleri eşit`, 'ok');
+  }
+  function setDresserCount(bay, v) {
+    const n = Number.isFinite(v) ? clamp(Math.floor(v), getBays().length === 1 ? 1 : 0, 10) : NaN;
+    const err = Number.isFinite(n) ? dresserFitError(bay, n) : 'geçerli bir sayı gir';
+    if (err) { toast(`Çekmece sayısı değişmedi: ${err}.`, 'warn'); return render(); }
+    if (bay.id === 'main-0' && n) dresserCfg().count = n;
+    state.modules[bay.id] = { ...(state.modules[bay.id] || {}), count: n };
+    pushHistory(); render();
+  }
+  // Şifonyere geçince gardırobun ölçüleri saklanır, başka gövdeye dönünce geri gelir
+  function enterDresser() {
+    const c = dresserCfg();
+    if (!isDresser()) {
+      c.wardrobe = { ...state.dims };
+      state.dims = { ...state.dims, ...(c.dims || { W: 1000, H: 1000, D: 450, topMode: 'over', plinthDepth: 350 }) };
+    }
+    state.shape = 'dresser';
+  }
+  function leaveDresser() {
+    const c = dresserCfg();
+    c.dims = { ...state.dims };
+    state.dims = { ...state.dims, ...(c.wardrobe || { W: 1800, H: 2200, D: 600, topMode: 'between', plinthDepth: 500 }) };
+  }
+  function openDresserPanel() {
+    switchLeftTab('body');
+    const el = $('shapeParams'), box = el.closest('.scroll-body');
+    if (box.scrollHeight > box.clientHeight + 1) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+    else window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - (document.querySelector('.topbar')?.offsetHeight || 0) - 8 });
   }
 
   // Zones define independent horizontal bay strips where full-zone dividers can live
@@ -1983,8 +2109,8 @@ window.AcanlarLocator = function (o) {
   function minDims() {
     const s = state.shape;
     return {
-      W: s === 'rect' || s === 'mezzanine' ? 100 : s === 'bridge' ? 600 : 400,
-      H: s === 'rect' ? 150 : 500,
+      W: s === 'rect' || s === 'mezzanine' ? 100 : s === 'dresser' ? 200 : s === 'bridge' ? 600 : 400,
+      H: s === 'rect' ? 150 : s === 'dresser' ? 250 : 500,
       D: 100
     };
   }
@@ -2047,6 +2173,7 @@ window.AcanlarLocator = function (o) {
     const bays = getBays();
     const bayMap = Object.fromEntries(bays.map(b => [b.id, b]));
     Object.keys(state.modules).forEach(k => { if (!bayMap[k]) delete state.modules[k]; });
+    if (isDresser()) syncDresserModules();
     state.shelves = state.shelves.filter(sh => {
       const b = bayMap[sh.bayId];
       if (!b) return false;
@@ -2117,6 +2244,7 @@ window.AcanlarLocator = function (o) {
 
   // Çekmece grubu bölmeye sığmıyorsa nedenini döndürür, sığıyorsa boş metin
   function drawerFitError(bay, m) {
+    if (isDresser()) return dresserFitError(bay, clamp(Math.floor(Number(m.count) || 0), 0, 10));
     const T = state.dims.T, n = clamp(Math.floor(Number(m.count) || 0), 0, 10), gap = Math.max(0, state.doors.gap);
     if (!n) return '';
     const hid = m.type === 'hidden', hl = hid ? hiddenLayout(bay, m) : null;
@@ -2155,7 +2283,7 @@ window.AcanlarLocator = function (o) {
     for (const [bayId, m] of Object.entries(state.modules)) {
       const bay = bays.find(b => b.id === bayId);
       if (!bay || !m || !m.count || (m.type || 'normal') !== 'normal') continue;
-      const height = m.height * 10 + 50;
+      const height = isDresser() ? dresserFrontH(clamp(Number(m.count) || 0, 1, 10)) : m.height * 10 + 50;
       const slot = drawerFrontSlot(bay, layout);
       const faceWidth = slot.x2 - slot.x1 - gap;
       if (height <= 0 || faceWidth <= 0) continue;
@@ -2193,7 +2321,7 @@ window.AcanlarLocator = function (o) {
       add(sideName, sideH - tc - bc, d.D, 2 * boxes.length);
       boxes.forEach((b, i) => {
         const ow = b.x2 - b.x1, inW = ow - 2 * T, sfx = boxes.length > 1 ? ` K${i + 1}` : '';
-        add(topName + sfx, md.top === 'over' ? ow : inW, d.D, 1);
+        add(topName + sfx, md.top === 'over' ? ow : inW, d.D + topPanelExtra(), 1);
         add(botName + sfx, md.bot === 'under' ? ow : inW, d.D, 1);
       });
     };
@@ -2201,7 +2329,7 @@ window.AcanlarLocator = function (o) {
       const g = mezzGeom();
       boxPanels('main', 'Alt dolap yan paneli', 'Alt dolap üst tablası', 'Alt tabla', d.baseType === 'plinth' ? g.joint : g.joint - baseH);
       boxPanels('upper', 'Yüklük yan paneli', 'Yüklük üst tablası', 'Yüklük alt tablası', d.H - g.joint);
-    } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+    } else if (isPlainBody()) {
       boxPanels('main', 'Yan panel', 'Üst tabla', 'Alt tabla', bodyH);
       if (state.shape === 'mezzanine') {
         add('Yüklük ara tablası', iw, d.D, 1);
@@ -2335,7 +2463,7 @@ window.AcanlarLocator = function (o) {
     const n = r.name;
     const flags = { b1: true, b2: false, e1: false, e2: false };
     if (n.startsWith('Kapak ') || n.includes('ön kapak') || n.startsWith('Yüklük kapağı')) return { b1: true, b2: true, e1: true, e2: true };
-    if ((n.startsWith('Üst tabla') || n.startsWith('Alt dolap üst tablası')) && state.dims.topMode === 'over') { flags.e1 = true; flags.e2 = true; }
+    if ((n.startsWith('Üst tabla') || n.startsWith('Alt dolap üst tablası')) && (state.dims.topMode === 'over' || topPanelExtra() > 0)) { flags.e1 = true; flags.e2 = true; }
     if (n.startsWith('Alt tabla') && bottomModeEff() === 'under') { flags.e1 = true; flags.e2 = true; }
     if (n.startsWith('Yüklük üst tablası') && cabModes('upper').top === 'over') { flags.e1 = true; flags.e2 = true; }
     if (n.startsWith('Yüklük alt tablası') && cabModes('upper').bot === 'under') { flags.e1 = true; flags.e2 = true; }
@@ -2421,7 +2549,7 @@ window.AcanlarLocator = function (o) {
     const yTopL = toSvgY(outerTopAt(0));
     const yTopR = toSvgY(outerTopAt(iw));
 
-    if (state.shape === 'rect' || state.shape === 'mezzanine') {
+    if (isPlainBody()) {
       out += `<rect x="${x0}" y="${y0}" width="${rw}" height="${yBodyBot - y0}" fill="${th.bg}" stroke="${th.stroke}" stroke-width="1.4"/>`;
       // Top & Bottom panels
       out += `<rect x="${x0}" y="${y0}" width="${rw}" height="${t}" fill="${th.panel}" stroke="${th.stroke}" stroke-width=".7"/>`;
@@ -2664,11 +2792,18 @@ window.AcanlarLocator = function (o) {
         for (let j = 0; j < sl.count; j++) {
           const yb = sl.y1 + fGap / 2 + j * (sl.height + fGap);
           const fy = toSvgY(yb + sl.height), fh = sl.height * scale;
-          out += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="1" fill="${th.drawer}" fill-opacity=".96" stroke="${th.drawerStroke}" stroke-width=".9" pointer-events="none"/>`;
+          const selCol = isDresser() && bays.length > 1 && state.selection.type === 'bay' && state.selection.id === bayId;
+          out += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="1" fill="${th.drawer}" fill-opacity=".96" stroke="${selCol ? '#175cd3' : th.drawerStroke}" stroke-width="${selCol ? 1.8 : .9}" pointer-events="none"/>`;
+          if (isDresser() && dimLevel === 'detail') {
+            // Kapağın arkasındaki kasa (kesikli)
+            const md = state.modules[bayId], kx = toSvgX(b.left + md.clear * 10), kw = (b.right - b.left - 2 * md.clear * 10) * scale, ky = drawerBoxY(b, sl, j, fGap);
+            if (kw > 4 && md.height > 0) out += `<rect x="${kx}" y="${toSvgY(ky + md.height * 10)}" width="${kw}" height="${md.height * 10 * scale}" fill="none" stroke="${th.drawerStroke}" stroke-width=".7" stroke-dasharray="3 2.5" opacity=".6" pointer-events="none"/>`;
+          }
           if (fw > 24 && fh > 10) {
             out += `<line x1="${fx + fw * 0.38}" y1="${fy + fh * 0.33}" x2="${fx + fw * 0.62}" y2="${fy + fh * 0.33}" stroke="${th.drawerStroke}" stroke-width="1.3" stroke-linecap="round" pointer-events="none"/>`;
             const fr = (dimLevel === 'detail' && fw > 64) ? partLookup.get(`Çekmece B${b.num}-${j + 1} ön kapak`) : null;
-            const dTxt = fr ? `Ç${j + 1} · ${fmt1(fr.width / 10)}×${fmt1(fr.length / 10)}` : `Ç${j + 1}`;
+            const fd = isDresser() ? fmt : fmt1, dNo = isDresser() && bays.length > 1 ? `B${b.num} Ç${j + 1}` : `Ç${j + 1}`;
+            const dTxt = fr ? `${dNo} · ${fd(fr.width / 10)}×${fd(fr.length / 10)}` : dNo;
             out += `<text x="${fx + fw / 2}" y="${fy + fh * 0.76}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1e40af" pointer-events="none">${dTxt}</text>`;
           }
         }
@@ -2741,7 +2876,7 @@ window.AcanlarLocator = function (o) {
         rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: panelSegs('main', 'Alt tabla', cabModes('main').bot) });
         rowsBelow.push({ caption: 'ALT DOLAP ÜST', color: PANEL, segs: panelSegs('main', 'Alt dolap üst tablası', cabModes('main').top) });
         rowsBelow.push({ caption: 'YÜKLÜK ALT', color: PANEL, segs: panelSegs('upper', 'Yüklük alt tablası', cabModes('upper').bot) });
-      } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+      } else if (isPlainBody()) {
         topSegs = panelSegs('main', 'Üst tabla', d.topMode);
         rowsBelow.push({ caption: 'ALT TABLA', color: PANEL, segs: panelSegs('main', 'Alt tabla', bottomModeEff()) });
         if (state.shape === 'mezzanine') {
@@ -2849,12 +2984,12 @@ window.AcanlarLocator = function (o) {
         return md.bot === 'under' ? ob + T : ob;
       };
       // keep clear of the shape-specific height dims at x0-24 (left) and H / step dims on the right
-      const leftBusy = state.shape === 'mezzanine' || state.shape === 'sloped-left' || state.shape === 'stepped-left';
+      const leftBusy = isDresser() || state.shape === 'mezzanine' || state.shape === 'sloped-left' || state.shape === 'stepped-left';
       const xL = x0 - (leftBusy ? 82 : 46), xR = x0 + rw + ((state.shape === 'stepped-right' || state.shape === 'sloped-right') ? 104 : 78);
       if (split) {
         o += sideDim(xL, 'Alt dolap yan paneli', sideBot('main'), -1);
         o += sideDim(xL, 'Yüklük yan paneli', sideBot('upper'), -1);
-      } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+      } else if (isPlainBody()) {
         o += sideDim(xL, 'Yan panel', sideBot('main'), -1);
       } else {
         const names = {
@@ -2949,7 +3084,8 @@ window.AcanlarLocator = function (o) {
         const dx2 = x0 + rw, dx1 = dx2 - dw;
         m += line(dx1, dy, dx2, dy, dc, .9) + tick(dx1, dy, dc) + tick(dx2, dy, dc);
         
-        m += elbl((dx1 + dx2) / 2, dy + 11, `Derinlik ${fmt(d.D / 10)} cm`, dc, 8.8, 'D');
+        m += elbl((dx1 + dx2) / 2, dy + 11, `${topPanelExtra() > 0 ? 'Gövde derinliği' : 'Derinlik'} ${fmt(d.D / 10)} cm`, dc, 8.8, 'D');
+        if (topPanelExtra() > 0) m += lbl((dx1 + dx2) / 2, dy + 24, `Üst panel derinliği ${fmt((d.D + topPanelExtra()) / 10)} cm`, dc, 8.8);
       }
 
       // Shape-specific outer dims
@@ -2971,6 +3107,18 @@ window.AcanlarLocator = function (o) {
       } else if (state.shape === 'bridge') {
         const zB = zones[1];
         m += vdim(toSvgX(zB.left) + 18, toSvgY(zB.yBottom - T), yFloor, `${fmt((zB.yBottom - T) / 10)} cm`, null, '#175cd3', true, 'nicheH');
+      } else if (isDresser()) {
+        // Çekmece kapağı boyları: solda ilk sıra, sağda (sayısı farklıysa) son sıra
+        const slots = externalDrawerFaces(bays).slots, g0 = Math.max(0, state.doors.gap);
+        const first = slots[bays[0].id], last = slots[bays[bays.length - 1].id];
+        const chain = (sl, x, srcX, right) => {
+          for (let j = 0; j < sl.count; j++) {
+            const yb = sl.y1 + g0 / 2 + j * (sl.height + g0);
+            m += vdim(x, toSvgY(yb + sl.height), toSvgY(yb), fmt(sl.height / 10), srcX, '#175cd3', right);
+          }
+        };
+        if (first) chain(first, x0 - 24, x0, false);
+        if (last && last !== first && (!first || last.count !== first.count)) chain(last, x0 + rw + 20, x0 + rw, true);
       }
 
       // Bay net widths (blue) — click to type an exact width
@@ -2987,6 +3135,7 @@ window.AcanlarLocator = function (o) {
         const a = toSvgX(b.left), z = toSvgX(b.right);
         const bayShelves = state.shelves.filter(s => s.bayId === b.id).sort((p, q) => p.y - q.y);
         const mx = z - Math.min(18, Math.max(8, (z - a) * 0.18));
+        if (isDresser() && state.modules[b.id]?.count) return; // kapak boyları ayrıca ölçülü
         if (!bayShelves.length) {
           if (dimLevel === 'detail') {
             const yLowSvg = toSvgY(b.yBottom), yHighSvg = toSvgY(b.yTopMin);
@@ -3213,7 +3362,7 @@ window.AcanlarLocator = function (o) {
       addBox3(0, baseH, d.D - backT, d.W, j - 1, d.D, pal.back);
       addBox3(0, j + 1, d.D - backT, d.W, d.H, d.D, pal.back);
     } else {
-      addBox3(0, baseH, d.D - backT, d.W, d.H, d.D, pal.back);
+      addBox3(0, baseH, d.D - backT, d.W, isDresser() && d.topMode === 'over' ? d.H - T : d.H, d.D, pal.back);
     }
 
     // 2. Base (Plinth or Legs) — bazada her kutunun önünde ve arkasında birer panel
@@ -3253,8 +3402,9 @@ window.AcanlarLocator = function (o) {
         addBox3(a, j, 0, b, d.H, d.D - backT, pal.side);
       });
     } else {
-      addBox3(0, sideBot, 0, T, outerTopAt(0), d.D - backT, pal.side);
-      addBox3(d.W - T, sideBot, 0, d.W, outerTopAt(iw), d.D - backT, pal.side);
+      const sideCut = isDresser() && d.topMode === 'over' ? T : 0;
+      addBox3(0, sideBot, 0, T, outerTopAt(0) - sideCut, d.D - backT, pal.side);
+      addBox3(d.W - T, sideBot, 0, d.W, outerTopAt(iw) - sideCut, d.D - backT, pal.side);
     }
 
     if (state.shape === 'bridge') {
@@ -3304,6 +3454,9 @@ window.AcanlarLocator = function (o) {
         addBox3(0, d.H - T, 0, d.W - sw, d.H, d.D - backT, pal.body);
         addBox3(d.W - sw, sh - T, 0, d.W, sh, d.D - backT, pal.body);
       }
+    } else if (isDresser()) {
+      const over = d.topMode === 'over';
+      addBox3(over ? 0 : T, d.H - T, -topPanelExtra(), over ? d.W : d.W - T, d.H, over ? d.D : d.D - backT, pal.body);
     } else {
       addBox3(0, d.H - T, 0, d.W, d.H, d.D - backT, pal.body);
     }
@@ -3362,7 +3515,7 @@ window.AcanlarLocator = function (o) {
         for (let j = 0; j < sl.count; j++) {
           const yb = sl.y1 + g3 / 2 + j * (sl.height + g3);
           addBox3(sl.x1 + g3 / 2, yb, -18, sl.x2 - g3 / 2, yb + sl.height, 0, pal.drw);
-          const by = Math.max(b.yBottom + 4, yb + 20);
+          const by = drawerBoxY(b, sl, j, g3);
           addBox3(T + b.left + 13, by, 1, T + b.right - 13, Math.min(by + boxH, b.yTopMin - 4), 1 + boxD, pal.drw);
           const hw = Math.min(140, sl.width * 0.36), hMid = (sl.x1 + sl.x2) / 2;
           addBox3(hMid - hw / 2, yb + sl.height * 0.62, -30, hMid + hw / 2, yb + sl.height * 0.62 + 12, -18, 0x334155);
@@ -4223,7 +4376,7 @@ window.AcanlarLocator = function (o) {
   function clearBay(b) {
     state.shelves = state.shelves.filter(s => s.bayId !== b.id);
     state.rods = state.rods.filter(r => r.bayId !== b.id);
-    delete state.modules[b.id];
+    if (isDresser()) state.modules[b.id] = { count: 0 }; else delete state.modules[b.id];
     pushHistory(); render(); toast(`Bölme ${b.num} temizlendi`);
   }
 
@@ -4232,6 +4385,7 @@ window.AcanlarLocator = function (o) {
   // full dividers scale proportionally so equal bays stay equal.
   // 40 cm'den dar dolapta varsayılan tek kapak; genişleyince önceki adede döner. Elle seçilen adede dokunulmaz.
   function syncNarrowDoors(W0) {
+    if (isDresser()) return;
     const W = state.dims.W, dr = state.doors;
     if (W0 >= 400 && W < 400 && dr.count > 1) {
       dr.narrowFrom = dr.count; dr.count = 1;
@@ -4272,6 +4426,7 @@ window.AcanlarLocator = function (o) {
     const held = heldLayout && !validDims() && heldLayout.shelf.length === state.shelves.length
       && heldLayout.rod.length === state.rods.length && heldLayout.part.length === state.dividers.length;
     const L0 = held ? heldLayout : captureLayout();
+    const eqCols = isDresser() && dresserColsEqual();
     const T0 = L0.T, oldZones = L0.zones, oldBays = L0.bays, shelfRel = L0.shelf, rodRel = L0.rod, partRel = L0.part;
     mutator();
     if (state.dims.W !== W0) syncNarrowDoors(W0);
@@ -4300,6 +4455,7 @@ window.AcanlarLocator = function (o) {
         if (ow > 0) state.dividers.filter(d => d.zone === oz.id && d.partial).forEach(d => { d.x = Math.round(nz.left + (d.x - oz.left) * nw / ow); });
       }
     }
+    if (eqCols && isDresser()) placeDresserColumns(dresserDividers().length + 1); // eşit sıralar yeni ölçüde de eşit kalır
     // Daralan dolapta 6 cm'den dar göz bırakan dikmeler kaldırılır (en az göz genişliği kuralı)
     const minBay = (bays, zid) => Math.min(...bays.filter(b => b.zone === zid).map(b => b.right - b.left));
     const tight = oldZones.map(z => z.id).filter(id => minBay(getBays(), id) < 60 && minBay(Object.values(oldBays), id) >= 60);
@@ -4662,6 +4818,7 @@ window.AcanlarLocator = function (o) {
     $('insDrwPlus').addEventListener('click', () => stepDrawerCount(b, +1));
     $('insDrwMinus').addEventListener('click', () => stepDrawerCount(b, -1));
     $('insOpenDrawerTab').addEventListener('click', () => {
+      if (isDresser()) return openDresserPanel();
       switchLeftTab('drawers');
       $('drawerBaySelect').value = b.id;
       loadDrawerFieldsForBay(b.id);
@@ -4824,6 +4981,7 @@ window.AcanlarLocator = function (o) {
   }
 
   function stepDrawerCount(bay, delta) {
+    if (isDresser()) return setDresserCount(bay, (state.modules[bay.id]?.count || 0) + delta);
     const cur = state.modules[bay.id] || { count: 0, type: 'normal', rail: 'telescopic', clear: 1.3, depth: Math.max(5, Math.min(45, Math.floor((state.dims.D - 50) / 50) * 5)), height: 15, inset: 6, extra: 7 };
     const next = clamp((cur.count || 0) + delta, 0, 10);
     if (next === 0) delete state.modules[bay.id];
@@ -4838,8 +4996,10 @@ window.AcanlarLocator = function (o) {
   // --- LEFT PANEL DYNAMIC CONTROLS ---
   function renderShapeParams() {
     const wrap = $('shapeParams'), body = $('shapeParamsBody'), title = $('shapeParamsTitle'), c = state.shapeCfg;
+    if (!isDresser()) body.dataset.kind = '';
     if (state.shape === 'rect') { wrap.hidden = true; return; }
     wrap.hidden = false;
+    if (isDresser()) { title.textContent = 'Şifonyer Ayarları'; renderDresserParams(body); return; }
 
     if (state.shape === 'mezzanine') {
       const g = mezzGeom(), split = g.split, T = state.dims.T;
@@ -4924,6 +5084,138 @@ window.AcanlarLocator = function (o) {
       $('cfgNicheW').addEventListener('change', e => { changeDims(() => { c.nicheWidth = clamp(parseNum(e.target.value, 90) * 10, 400, innerW() - 500); }); pushHistory(); render(); });
       $('cfgNicheH').addEventListener('change', e => { changeDims(() => { c.nicheHeight = clamp(parseNum(e.target.value, 145) * 10, 500, state.dims.H - 350); }); pushHistory(); render(); });
     }
+  }
+
+  // Alanlar bir kez kurulur, sonra yalnızca değerleri yenilenir: bir alandan diğerine geçerken imleç kaybolmaz
+  function renderDresserParams(body) {
+    const bays = getBays(), cols = bays.length, d = state.dims, T = d.T, c = dresserCfg();
+    const kind = `dresser-${cols}`;
+    if (body.dataset.kind !== kind) {
+      body.dataset.kind = kind;
+      const side = (top, y) => `<svg viewBox="0 0 52 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="14" y="6" width="32" height="25" opacity=".45"/><rect x="${top}" y="2.5" width="${46 - top}" height="4" fill="currentColor" stroke="none"/>${[0, 1, 2].map(i => { const h = (31 - y) / 3; return `<rect x="9.6" y="${(y + i * h + .7).toFixed(1)}" width="3.2" height="${(h - 1.4).toFixed(1)}" fill="currentColor" stroke="none"/>`; }).join('')}</svg>`;
+      const num = (id, label, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" inputmode="decimal" ${attrs}/></div>`;
+      const cnt = (b, label) => `<div class="field"><label for="dsCount-${b.id}">${label}</label><input id="dsCount-${b.id}" data-ds-count="${b.id}" type="number" min="${cols === 1 ? 1 : 0}" max="10"/></div>`;
+      const colSel = `<div class="field"><label for="dsCols">Yan yana sıra</label><select id="dsCols">${Array.from({ length: Math.max(4, cols) }, (_, i) => `<option value="${i + 1}">${i + 1} sıra</option>`).join('')}</select></div>`;
+      body.innerHTML = `
+        <div class="ds-group">
+          <div class="section-title">Üst Panel <span>yandan görünüş</span></div>
+          <div class="choice-grid">
+            <label class="choice"><input type="radio" name="dsTop" value="flush"/><span>${side(9.6, 7)}<b>Kapaklarla Aynı Hizada</b><small>Üst panel öne uzar, kapaklar altından başlar</small></span></label>
+            <label class="choice"><input type="radio" name="dsTop" value="body"/><span>${side(14, 2.5)}<b>Gövde Hizasında</b><small>Kapaklar üst panelin önünü örter</small></span></label>
+          </div>
+          <div class="grid2" id="dsFlushRow" style="margin-top:8px">
+            ${num('dsExtra', 'Fazla derinlik (cm)')}
+            ${num('dsTopD', 'Üst panel derinliği', 'readonly')}
+          </div>
+          <p class="hint" id="dsTopNote"></p>
+        </div>
+        <div class="ds-group">
+          <div class="section-title">Çekmeceler <span>kapak boyu eşit bölünür</span></div>
+          ${cols === 1
+            ? `<div class="grid3">${cnt(bays[0], 'Çekmece sayısı')}${num('dsGap', 'Kapak boşluğu')}${colSel}</div>`
+            : `<div class="grid2">${colSel}${num('dsGap', 'Kapak boşluğu (cm)')}</div>
+               <div style="display:grid;grid-template-columns:repeat(${Math.min(cols, 4)},1fr);gap:7px;margin-top:8px">${bays.map((b, i) => cnt(b, `${i + 1}. sıra adet`)).join('')}</div>`}
+        </div>
+        <div class="ds-group">
+          <div class="section-title">Çekmece Kasası</div>
+          <div class="grid2">${num('dsBoxH', 'Kasa yüksekliği (cm)')}${num('dsBoxD', 'Kasa derinliği (cm)')}</div>
+          <p class="hint" id="dsBoxNote"></p>
+        </div>
+        <div class="ds-group">
+          <div class="section-title">Ray Boşluğu <span>her yan için</span></div>
+          <div class="rail-options">
+            <label class="rail-opt"><input type="radio" name="dsRail" value="tandem"/><span><b>Tandem</b><strong>0,5 cm</strong><small>Her yan</small></span></label>
+            <label class="rail-opt"><input type="radio" name="dsRail" value="telescopic"/><span><b>Teleskopik</b><strong>1,3 cm</strong><small>Her yan</small></span></label>
+            <label class="rail-opt"><input type="radio" name="dsRail" value="manual"/><span><b>Manuel</b><strong>Özel</strong><small>Serbest</small></span></label>
+          </div>
+          <div class="grid2" style="margin-top:8px;align-items:end">
+            ${num('dsClear', 'Ray başına (cm)')}
+            <div class="info-box" id="dsRailSum" style="padding:7px 9px;font-weight:700;color:var(--primary)"></div>
+          </div>
+        </div>
+        <div class="info-box green ds-sum" id="dsSummary"></div>`;
+      const on = (id, fn) => $(id).addEventListener('change', e => fn(parseNum(e.target.value, NaN), e.target));
+      const commit = () => { pushHistory(); render(); };
+      const bad = msg => { toast(msg, 'warn'); render(); };
+      body.querySelectorAll('input[name="dsTop"]').forEach(r => r.addEventListener('change', () => { dresserCfg().flushTop = r.value === 'flush'; commit(); }));
+      on('dsExtra', v => { if (!(v >= 0 && v <= 20)) return bad('Fazla derinlik 0 ile 20 cm arasında olmalı.'); dresserCfg().topExtra = Math.round(v * 10); commit(); });
+      on('dsCols', v => setDresserCols(v));
+      body.querySelectorAll('[data-ds-count]').forEach(inp => inp.addEventListener('change', () => {
+        const b = getBays().find(x => x.id === inp.dataset.dsCount);
+        if (b) setDresserCount(b, parseNum(inp.value || 'x', NaN));
+      }));
+      on('dsGap', v => {
+        if (!(v >= 0 && v <= 3)) return bad('Kapak boşluğu 0 ile 3 cm arasında olmalı.');
+        state.doors.gap = v * 10; $('doorGap').value = fmt(v); commit();
+      });
+      on('dsBoxH', v => {
+        if (!(v >= 4)) return bad('Kasa yüksekliği en az 4 cm olmalı.');
+        const most = Math.max(...getBays().map(b => state.modules[b.id]?.count ? dresserMaxBoxH(state.modules[b.id].count) : 0)) / 10;
+        if (v > most) toast(`Bu çekmecede kasa en fazla ${fmt(most)} cm olabilir.`, 'warn');
+        dresserCfg().boxH = Math.min(v, most); commit();
+      });
+      on('dsBoxD', v => {
+        if (!(v >= 10)) return bad('Kasa derinliği en az 10 cm olmalı.');
+        const most = dresserMaxBoxD() / 10;
+        if (v > most) toast(`Bu gövdede kasa en fazla ${fmt(most)} cm derin olabilir.`, 'warn');
+        dresserCfg().boxD = Math.min(v, most); commit();
+      });
+      body.querySelectorAll('input[name="dsRail"]').forEach(r => r.addEventListener('change', () => setDresserRail(r.value)));
+      on('dsClear', v => { if (!(v >= 0 && v <= 10)) return bad('Ray başına boşluk 0 ile 10 cm arasında olmalı.'); dresserCfg().clear = v; commit(); });
+    }
+
+    const gap = Math.max(0, state.doors.gap), ex = topPanelExtra(), counts = bays.map(b => state.modules[b.id]?.count || 0);
+    const setNote = (id, txt, warn = false) => { const el = $(id); el.textContent = txt; el.hidden = !txt; el.classList.toggle('warn', warn); };
+    body.querySelector(`input[name="dsTop"][value="${c.flushTop ? 'flush' : 'body'}"]`).checked = true;
+    $('dsFlushRow').style.display = c.flushTop ? 'grid' : 'none';
+    $('dsExtra').value = fmt(c.topExtra / 10);
+    $('dsTopD').value = `${fmt((d.D + ex) / 10)} cm`;
+    setNote('dsTopNote', c.flushTop && d.topMode === 'between' ? 'Üst tabla şu an yanların arasında: yan panellerin üst alnı önden görünür. Kapatmak istersen aşağıdaki Üst Tabla bölümünden "Yanların Üstünde" seç.' : '', true);
+    $('dsCols').value = String(cols);
+    bays.forEach((b, i) => { $(`dsCount-${b.id}`).value = String(counts[i]); });
+    $('dsGap').value = fmt(gap / 10);
+
+    const active = counts.filter(n => n > 0), lows = active.map(dresserMaxBoxH), capH = lows.length ? Math.min(...lows) : 0;
+    const hs = active.map(dresserBoxH), shownH = hs.length ? Math.max(...hs) : c.boxH * 10;
+    $('dsBoxH').value = fmt(shownH / 10);
+    $('dsBoxD').value = fmt(dresserBoxD() / 10);
+    const cutH = lows.some(v => c.boxH * 10 > v + 0.01), cutD = c.boxD * 10 > dresserMaxBoxD() + 0.01;
+    const notes = [];
+    if (cutH) notes.push(`Seçtiğin ${fmt(c.boxH)} cm kasa${new Set(active).size > 1 ? ' her sıraya' : ''} sığmıyor, sığmayan çekmecede ${fmt(capH / 10)} cm kullanıldı.`);
+    if (cutD) notes.push(`Seçtiğin ${fmt(c.boxD)} cm derinlik gövdeye sığmıyor, ${fmt(dresserMaxBoxD() / 10)} cm kullanıldı.`);
+    if (!notes.length && lows.length) notes.push(`En fazla ${fmt(capH / 10)} cm yükseklik, ${fmt(dresserMaxBoxD() / 10)} cm derinlik sığar (altta ve üstte 1 cm pay).`);
+    setNote('dsBoxNote', notes.join(' '), cutH || cutD);
+
+    body.querySelector(`input[name="dsRail"][value="${c.rail}"]`).checked = true;
+    $('dsClear').readOnly = c.rail !== 'manual';
+    $('dsClear').value = fmt(c.clear);
+    $('dsRailSum').textContent = `Toplam: ${fmt(c.clear * 2)} cm`;
+
+    // Hesap özeti: aynı ölçüdeki sıralar tek satır
+    const f = dresserFrontY(), slots = externalDrawerFaces(bays).slots, groups = new Map();
+    bays.forEach((b, i) => {
+      const sl = slots[b.id], m = state.modules[b.id];
+      if (!sl) return;
+      const row = { n: counts[i], fw: sl.width, fh: sl.height, out: b.right - b.left - 2 * m.clear * 10, h: m.height * 10, dp: m.depth * 10, nums: [i + 1], err: dresserFitError(b, counts[i]) };
+      const key = [row.n, Math.round(row.fw * 10), Math.round(row.out * 10)].join('|');
+      if (groups.has(key)) groups.get(key).nums.push(i + 1); else groups.set(key, row);
+    });
+    const z = v => fmt(v / 10);
+    $('dsSummary').innerHTML = `Kapak alanı: <strong>${z(f.y2 - f.y1)} cm</strong> (${c.flushTop ? 'üst panelin altından' : 'dolabın üstünden'} alt panelin altına)` + [...groups.values()].map(g => `
+      <table>
+        ${cols > 1 ? `<tr><td colspan="2" style="text-align:left"><strong>${g.nums.join(' ve ')}. sıra</strong></td></tr>` : ''}
+        ${g.err ? `<tr><td colspan="2" style="text-align:left;color:#b91c1c;white-space:normal">${g.err}</td></tr>` : ''}
+        <tr><td>${z(f.y2 - f.y1)} ÷ ${g.n} − ${z(gap)}</td><td>${z(g.fh)} cm boy</td></tr>
+        <tr><td>Ön kapak (en × boy)</td><td>${z(g.fw)} × ${z(g.fh)} cm</td></tr>
+        <tr><td>Kasa dışı (en × yük. × der.)</td><td>${z(g.out)} × ${z(g.h)} × ${z(g.dp)}</td></tr>
+        <tr><td>Kasa ön/arka kayıt eni</td><td>${z(g.out - 2 * T)} cm</td></tr>
+      </table>`).join('');
+  }
+  function setDresserRail(rail) {
+    const c = dresserCfg();
+    c.rail = rail;
+    if (rail === 'tandem') c.clear = 0.5; else if (rail === 'telescopic') c.clear = 1.3;
+    pushHistory(); render();
   }
 
   function renderLeftLists() {
@@ -5141,7 +5433,7 @@ window.AcanlarLocator = function (o) {
       const j = mezzGeom().joint;
       boxPanels('main', 'Alt dolap yan paneli', 'Alt dolap üst tablası', 'Alt tabla', baseH, j, bodyBot);
       boxPanels('upper', 'Yüklük yan paneli', 'Yüklük üst tablası', 'Yüklük alt tablası', j, H, j);
-    } else if (state.shape === 'rect' || state.shape === 'mezzanine') {
+    } else if (isPlainBody()) {
       boxPanels('main', 'Yan panel', 'Üst tabla', 'Alt tabla', baseH, H, bodyBot);
       if (state.shape === 'mezzanine') { const y = mezzGeom().lowerTop; rect('Yüklük ara tablası', T, y, W - T, y + T); }
     } else if (state.shape === 'stepped-left' || state.shape === 'stepped-right') {
@@ -5225,7 +5517,7 @@ window.AcanlarLocator = function (o) {
         else if (sl) {
           const yb = sl.y1 + gap / 2 + (i - 1) * (sl.height + gap);
           if (i <= sl.count) rect(`Çekmece B${b.num}-${i} ön kapak`, sl.x1 + gap / 2, yb, sl.x2 - gap / 2, yb + sl.height);
-          y = Math.max(b.yBottom + 4, yb + 20);
+          y = drawerBoxY(b, sl, i - 1, gap);
         }
         const note = hid ? '' : 'ön kapağın arkasında';
         [x1, x2 - T].forEach(x => rect(`Çekmece B${b.num}-${i} uzun yan`, x, y, x + T, y + boxH, note));
@@ -5387,20 +5679,22 @@ window.AcanlarLocator = function (o) {
     const hw = [];
     if (totalDrawers) hw.push(`${totalDrawers} takım ray`);
     if (totalRods) hw.push(`${totalRods} askı borusu`);
-    const totalDoors = state.doors.count + (mezzSplit() ? upperDoorCount() : 0);
+    const totalDoors = isDresser() ? 0 : state.doors.count + (mezzSplit() ? upperDoorCount() : 0);
     if (totalDoors) hw.push(`${totalDoors} kapak`);
     $('hardwareSummary').textContent = hw.length ? hw.join(' · ') : 'Standart gövde';
 
     // Live drawer readout
     const b = getSelectedBay();
     if (b) {
-      const clear = parseNum($('slideClear').value, 1.3);
+      const dm = isDresser() ? state.modules[b.id] : null;
+      const clear = dm ? dm.clear : parseNum($('slideClear').value, 1.3);
       const outside = (b.right - b.left) / 10 - 2 * clear;
       const rec = outside - (2 * state.dims.T) / 10;
-      $('liveDrawerInfo').innerHTML = `<strong>Seçili Bölme ${b.num}</strong> (Net ${fmt((b.right - b.left) / 10)} cm)<br/>Kutu dış eni: <strong>${fmt(outside)} cm</strong> · Ön/arka kayıt: <strong>${fmt(rec)} cm</strong> · Yan boyu: <strong>${$('drawerDepth').value} cm</strong>`;
+      $('liveDrawerInfo').innerHTML = `<strong>Seçili Bölme ${b.num}</strong> (Net ${fmt((b.right - b.left) / 10)} cm)<br/>Kutu dış eni: <strong>${fmt(outside)} cm</strong> · Ön/arka kayıt: <strong>${fmt(rec)} cm</strong> · Yan boyu: <strong>${dm ? fmt(dm.depth) : $('drawerDepth').value} cm</strong>${dm && dm.count ? `<br/>Şifonyer ön kapağı: ${fmt(dresserPitch(dm.count) / 10)} − ${fmt(Math.max(0, state.doors.gap) / 10)} = <strong>${fmt(dresserFrontH(dm.count) / 10)} cm</strong> boy` : ''}`;
     }
   }
 
+  function drawerTotal() { return Object.values(state.modules).reduce((s, m) => s + (m.count || 0), 0); }
   // --- MASTER RENDER ---
   function render(full = true) {
     normalizeState();
@@ -5410,16 +5704,20 @@ window.AcanlarLocator = function (o) {
 
     const shapeNames = {
       rect: 'Standart Düz', mezzanine: 'Yüklüklü (2 Katlı)', 'stepped-left': 'Sol Kademeli',
-      'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli'    };
+      'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli', dresser: 'Şifonyer'    };
     if (mezzSplit()) shapeNames.mezzanine = 'Yüklüklü (Ayrı 2 Dolap)';
     $('tableModeNote').textContent = mezzSplit() ? 'Alt dolap için · yüklük ayrı ayarlanır' : '';
+    $('drawerStdSection').style.display = isDresser() ? 'none' : '';
+    $('drawerDresserNote').style.display = isDresser() ? '' : 'none';
+    $('doorDresserNote').style.display = isDresser() ? '' : 'none';
+    $('doorCount').disabled = isDresser();
     const plinthBase = state.dims.baseType === 'plinth';
     const botUnder = document.querySelector('input[name="bottomMode"][value="under"]');
     botUnder.disabled = plinthBase;
     document.querySelector(`input[name="bottomMode"][value="${bottomModeEff()}"]`).checked = true;
     $('plinthBottomNote').hidden = !plinthBase;
     const nBoxes = cabinetBoxes('main').length + (mezzSplit() ? cabinetBoxes('upper').length : 0);
-    $('statusSummary').textContent = `${shapeNames[state.shape] || 'Dolap'} · ${fmt(state.dims.W / 10)} × ${fmt(state.dims.H / 10)} × ${fmt(state.dims.D / 10)} cm · ${state.dividers.length} dikme · ${state.shelves.length} raf${nBoxes > (mezzSplit() ? 2 : 1) ? ` · ${nBoxes} kutu` : ''}`;
+    $('statusSummary').textContent = `${shapeNames[state.shape] || 'Dolap'} · ${fmt(state.dims.W / 10)} × ${fmt(state.dims.H / 10)} × ${fmt(state.dims.D / 10)} cm · ${isDresser() ? `${drawerTotal()} çekmece · ` : ''}${state.dividers.length} dikme · ${state.shelves.length} raf${nBoxes > (mezzSplit() ? 2 : 1) ? ` · ${nBoxes} kutu` : ''}`;
 
     if (state.viewMode === '2d') {
       $('frontSvg').style.display = 'block';
@@ -5494,12 +5792,16 @@ window.AcanlarLocator = function (o) {
 
   // Shape selection
   document.querySelectorAll('.shape-opt').forEach(btn => btn.addEventListener('click', () => {
-    state.shape = btn.dataset.shape;
+    const next = btn.dataset.shape, was = isDresser();
+    if (was && next === 'dresser') return; // zaten şifonyer: ayarlar silinmesin
+    if (next === 'dresser') enterDresser(); else if (was) leaveDresser();
+    state.shape = next;
     state.dividers = []; state.shelves = []; state.rods = []; state.modules = {};
     document.querySelectorAll('.shape-opt').forEach(x => x.classList.toggle('active', x === btn));
     state.selection = { type: 'bay', id: getBays()[0]?.id || 'main-0' };
+    syncInputsFromState();
     pushHistory(); render();
-    toast('Gövde şekli güncellendi', 'ok');
+    toast(next === 'dresser' ? `Şifonyer açıldı: ${fmt(state.dims.W / 10)} × ${fmt(state.dims.H / 10)} × ${fmt(state.dims.D / 10)} cm` : 'Gövde şekli güncellendi', 'ok');
   }));
 
   // Dimensions
@@ -5554,6 +5856,7 @@ window.AcanlarLocator = function (o) {
   // Kenar gözler dikme kalınlığının yarısı kadar dar olur (kenarda yan tabla tam, dikmede yarım kalınlık düşer).
   $('btnApplyEqualDoors').addEventListener('click', async () => {
     const n = clamp(Math.floor(parseNum($('equalBayCount').value, 3)), 2, 12);
+    if (isDresser()) return setDresserCols(n);
     const z = getZones().find(x => x.id === $('dividerZone').value) || getZones()[0];
     const T = state.dims.T, outerL = z.left - T, mod = (z.right - z.left + 2 * T) / n;
     if (mod - 1.5 * T < 80) return toast('Bu genişlikte istenen sayıda göz oluşturulamıyor.', 'warn');
@@ -5632,6 +5935,7 @@ window.AcanlarLocator = function (o) {
   };
   document.querySelectorAll('input[name="railType"]').forEach(r => r.addEventListener('change', () => applyRailChoice(r.value)));
   document.querySelectorAll('[data-quick-rail]').forEach(btn => btn.addEventListener('click', () => {
+    if (isDresser()) return setDresserRail(btn.dataset.quickRail);
     const r = document.querySelector(`input[name="railType"][value="${btn.dataset.quickRail}"]`);
     if (r) { r.checked = true; applyRailChoice(r.value); renderPartsTable(); }
   }));
@@ -5674,6 +5978,8 @@ window.AcanlarLocator = function (o) {
     keys.forEach(k => Object.assign(state.modules[k], { rail, clear, depth, height }));
     pushHistory(); render(); toast(`${keys.length} bölmedeki tüm çekmece ayarları eşitlendi`, 'ok');
   });
+
+  $('btnGoDresser').addEventListener('click', openDresserPanel);
 
   // Doors tab actions
   $('doorCount').addEventListener('change', e => { state.doors.count = Number(e.target.value); state.doors.narrowFrom = null; pushHistory(); render(); });
@@ -5895,6 +6201,19 @@ window.AcanlarLocator = function (o) {
         state.rods = [{ id: uid(), bayId: 'main-1', y: 1730 }];
         state.modules = {};
       }
+    },
+    {
+      name: '4 Çekmeceli Şifonyer',
+      desc: 'Üst panel çekmece kapaklarıyla aynı hizada, 4 eşit çekmece, teleskopik ray.',
+      meta: '100 × 100 × 45 cm · Şifonyer',
+      apply() {
+        state.shape = 'rect';
+        enterDresser();
+        state.dims = { ...state.dims, W: 1000, H: 1000, D: 450, T: 18, topMode: 'over', bottomMode: 'between', baseType: 'adjustable', baseH: 100, plinthDepth: 350 };
+        Object.assign(dresserCfg(), DRESSER_DEFAULTS);
+        state.doors = { ...state.doors, gap: 2 };
+        state.dividers = []; state.shelves = []; state.rods = []; state.modules = {};
+      }
     }
   ];
 
@@ -5906,6 +6225,7 @@ window.AcanlarLocator = function (o) {
     </button>
   `).join('');
   $('templateGrid').querySelectorAll('[data-tpl]').forEach(btn => btn.addEventListener('click', () => {
+    if (isDresser()) leaveDresser(); // şablon gardırop ölçülerinden başlasın
     TEMPLATES[Number(btn.dataset.tpl)].apply();
     state.selection = { type: 'bay', id: getBays()[0]?.id || 'main-0' };
     $('templatesModal').hidden = true;
@@ -6050,7 +6370,7 @@ window.AcanlarLocator = function (o) {
       const bs = ['b1', 'b2', 'e1', 'e2'].map((k, j) => f[k] ? ['U1', 'U2', 'K1', 'K2'][j] : '').filter(Boolean).join(' · ') || '—';
       return `<tr><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="r">${fmt(r.length / 10)}</td><td class="r">${fmt(r.width / 10)}</td><td class="r"><b>${r.qty}</b></td><td>${bs}</td><td class="c">☐</td></tr>`;
     }).join('');
-    const shapeNames = { rect: 'Standart Düz', mezzanine: mezzSplit() ? 'Yüklüklü (ayrı yüklük dolabı)' : 'Yüklüklü', 'stepped-left': 'Sol Kademeli', 'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli' };
+    const shapeNames = { rect: 'Standart Düz', mezzanine: mezzSplit() ? 'Yüklüklü (ayrı yüklük dolabı)' : 'Yüklüklü', 'stepped-left': 'Sol Kademeli', 'stepped-right': 'Sağ Kademeli', 'sloped-left': 'Eğimli Tavan (Sol)', 'sloped-right': 'Eğimli Tavan (Sağ)', bridge: 'Köprü / Nişli', dresser: 'Şifonyer' };
     const bayRows = getBays().map(b => {
       const m = state.modules[b.id];
       const nSh = state.shelves.filter(s => s.bayId === b.id).length, nRd = state.rods.filter(r => r.bayId === b.id).length;
@@ -6066,7 +6386,8 @@ window.AcanlarLocator = function (o) {
         const hinges = doors.reduce((a, r) => a + r.qty * (r.length <= 1000 ? 2 : r.length <= 1500 ? 3 : r.length <= 2000 ? 4 : 5), 0);
         return `${n} kapak · ${hinges} menteşe (tahmini)`;
       })(),
-      totalDrawers ? `${totalDrawers} takım çekmece rayı` : '',
+      totalDrawers ? `${totalDrawers} takım çekmece rayı${isDresser() && dresserBoxD() >= 250 ? ` (kasa ${fmt(dresserBoxD() / 10)} cm · ray boyu en fazla ${Math.floor(dresserBoxD() / 50) * 5} cm)` : ''}` : '',
+      topPanelExtra() > 0 ? `Üst panel ${fmt((state.dims.D + topPanelExtra()) / 10)} cm derin (kapaklarla aynı hizada)` : '',
       state.rods.length ? `${state.rods.length} askı borusu (${state.rods.map(r => { const b = getBays().find(x => x.id === r.bayId); return b ? fmt((b.right - b.left) / 10) : '?'; }).join(' + ')} cm)` : '',
       state.dims.baseType === 'adjustable' ? `${state.shape === 'bridge' ? 8 : 4 * cabinetBoxes('main').length} ayarlı ayak` : '',
       state.shelves.filter(s => !s.fixed).length ? `${state.shelves.filter(s => !s.fixed).length * 4} raf pimi` : ''
@@ -6251,7 +6572,7 @@ window.AcanlarLocator = function (o) {
       name: name || 'İsimsiz Dolap',
       customer: customer || '',
       updatedAt: new Date().toISOString(),
-      summary: `${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}×${fmt(state.dims.D / 10)} cm · ${state.dividers.length} dikme · ${state.shelves.length} raf`,
+      summary: `${fmt(state.dims.W / 10)}×${fmt(state.dims.H / 10)}×${fmt(state.dims.D / 10)} cm · ${isDresser() ? `Şifonyer · ${drawerTotal()} çekmece` : `${state.dividers.length} dikme · ${state.shelves.length} raf`}`,
       payload: {
         version: '2.0',
         shape: state.shape, shapeCfg: state.shapeCfg, dims: state.dims, doors: state.doors,
