@@ -493,6 +493,48 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #projView .grp td{background:#eefaf5;color:#0e5c44;font-weight:800}
 .fur-chip{border:1px solid var(--border);background:var(--surface-alt);border-radius:99px;padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--ink-soft);margin:1px 3px 1px 0}
 .fur-chip:hover{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
+/* KESİM KONTROLÜ */
+.chk-badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;text-align:center}
+.chk-badge[hidden]{display:none}
+.chk-sheet{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)}
+.chk-sheet .field[hidden]{display:none}
+.chk-sum{padding:11px 13px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px;border:1px solid}
+.chk-sum.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}.chk-sum.warn{background:var(--accent-soft);border-color:#f4d3a1;color:#7c4709}.chk-sum.ok{background:var(--success-soft);border-color:#a7e3ce;color:#0e5c44}
+.chk-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin:14px 0 6px;color:var(--ink-soft)}
+.chk-row{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--border);border-left:4px solid #94a3b8;border-radius:9px;margin-bottom:6px;font-size:12.5px;line-height:1.45}
+.chk-row.err{border-left-color:#dc2626}.chk-row.warn{border-left-color:#d97706}
+.chk-row>div{flex:1;min-width:0}.chk-row small{display:block;color:var(--muted);font-size:11.5px}
+.chk-row .who{font-weight:800}
+/* DUVAR GÖRÜNÜŞÜ */
+#wallModal{padding:0;backdrop-filter:none;background:#eef3fa;align-items:stretch}
+.wall-app{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+.wall-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 14px;background:#0f2952;color:#fff}
+.wall-top h3{margin:0 8px 0 0;font-size:15px;font-weight:800}
+.wall-top .sp{flex:1}
+.wall-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.wall-tabs button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700}
+.wall-tabs button.active{background:#fff;color:#0f2952}
+.wall-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.wall-stage{min-width:0;min-height:0;padding:10px;display:flex}
+.wall-stage svg{width:100%;height:100%;background:#fff;border:1px solid var(--border);border-radius:12px;user-select:none;-webkit-user-select:none}
+.wall-stage [data-obj]{cursor:grab;touch-action:none}.wall-stage.drag [data-obj]{cursor:grabbing}
+.wall-side{overflow-y:auto;background:#fff;border-left:1px solid var(--border);padding:12px 14px}
+.wall-item{border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:7px}
+.wall-item.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}.wall-item.bad{border-color:#f0a5a5;background:#fff7f7}
+.wall-item .t{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;margin-bottom:6px}
+.wall-item .t small{font-weight:600;color:var(--muted);margin-left:auto;white-space:nowrap}
+.wall-item .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.wall-item .field label{font-size:10.5px}.wall-item .field input,.wall-item .field select{padding:5px 7px;font-size:12px}
+.wall-msg{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:9px;margin-bottom:7px;border:1px solid}
+.wall-msg.ok{background:var(--success-soft);border-color:#a7e3ce;color:#0e5c44}.wall-msg.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}.wall-msg.note{background:var(--accent-soft);border-color:#f4d3a1;color:#7c4709}
+@media(max-width:860px){.wall-app{height:auto;min-height:100%}#wallModal{overflow-y:auto;display:block}#wallModal[hidden]{display:none}.wall-main{display:flex;flex-direction:column}.wall-stage{height:54vh}.wall-side{border-left:0}}
+/* ŞABLONLARIM */
+.my-tpl{display:flex;gap:10px;border:1.5px solid var(--border);border-radius:11px;padding:10px;background:#fff;min-width:0}
+.my-tpl:hover{border-color:var(--primary)}
+.my-tpl .pick{flex:1;min-width:0;display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:0}
+.my-tpl .pick svg{width:58px;height:64px;flex:0 0 auto}
+.my-tpl .pick b{display:block;font-size:13px;color:var(--ink);overflow-wrap:anywhere}.my-tpl .pick small{display:block;font-size:10.5px;font-weight:700;color:var(--primary);margin-top:3px}
+.my-tpl .ops{display:flex;flex-direction:column;gap:4px}
 /* RESPONSIVE */
 @media(max-width:1220px){
   .studio{grid-template-columns:300px minmax(360px,1fr);grid-template-rows:minmax(540px,68vh) auto auto}
@@ -541,7 +583,7 @@ body.mode-kitchen .studio{display:none!important}
 body.mode-kitchen .topbar-center > .icon-group:not(.k-only),
 body.mode-kitchen #btnNewProject,body.mode-kitchen #btnTemplates,body.mode-kitchen #btnProjectsDb,
 body.mode-kitchen .topbar-center > .seg-control:not(#appModeSeg),
-body.mode-kitchen #btnPrintReport,body.mode-kitchen #btnSupplierList,body.mode-kitchen #btnSendOptimizer{display:none!important}
+body.mode-kitchen #btnCheck,body.mode-kitchen #btnPrintReport,body.mode-kitchen #btnSupplierList,body.mode-kitchen #btnSendOptimizer{display:none!important}
 body:not(.mode-kitchen) .k-only{display:none!important}
 
 /* ===== MUTFAK ===== */
@@ -647,6 +689,7 @@ body.mode-kitchen .kitchen{display:grid}
     <button type="button" class="btn btn-primary k-only" id="kBtnPrint">▤ PDF / Rapor</button>
     <button type="button" class="btn btn-soft k-only" id="kBtnSupplier" title="Mutfak kesim listesini tedarikçi formatında çıkarır">✉ Tedarikçi Listesi</button>
     <button type="button" class="btn btn-accent k-only" id="kBtnOptimizer">↗ Optimizasyona Aktar</button>
+    <button type="button" class="btn btn-soft" id="btnCheck" title="Kesime göndermeden önce bütün projeyi tarar">✔ Kesim Kontrolü<span class="chk-badge" id="checkBadge" hidden></span></button>
     <button type="button" class="btn btn-primary" id="btnPrintReport">▤ PDF / Rapor</button>
     <button type="button" class="btn btn-soft" id="btnSupplierList" title="Kesim listesi programıyla aynı tasarımda tedarikçi çıktısı">✉ Tedarikçi Listesi</button>
     <button type="button" class="btn btn-accent" id="btnSendOptimizer">↗ Optimizasyona Aktar</button>
@@ -966,6 +1009,7 @@ body.mode-kitchen .kitchen{display:grid}
       <div class="fur-tabs" id="furTabs" role="group" aria-label="Projedeki mobilyalar"></div>
       <div class="fur-side">
         <button type="button" class="btn btn-soft btn-sm" id="btnFurSettings" aria-expanded="false" title="Seçili mobilyanın adı, adedi ve levhası">Ad / Adet ▾</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnWall" title="Mobilyaları duvara yan yana diz, sığıyor mu gör">▭ Duvar</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnFurAdd" title="Projeye yeni bir mobilya ekle">＋ Mobilya Ekle</button>
       </div>
     </div>
@@ -975,6 +1019,7 @@ body.mode-kitchen .kitchen{display:grid}
       <div class="field" style="flex:1 1 130px;max-width:190px"><label for="furMat">Levha / renk</label><input id="furMat" type="text" maxlength="40" placeholder="ör. Beyaz" list="furMatList"/><datalist id="furMatList"></datalist></div>
       <label class="check-line" id="furOutWrap"><input type="checkbox" id="furOut"/> Çıktılara dahil</label>
       <div class="acts">
+        <button type="button" class="btn btn-soft btn-sm" id="btnFurTpl" title="Bu mobilyayı kendi şablonlarına ekle">☆ Şablon yap</button>
         <button type="button" class="btn btn-soft btn-sm" id="btnFurCopy">⧉ Kopyala</button>
         <button type="button" class="btn btn-danger btn-sm" id="btnFurDel">Sil</button>
       </div>
@@ -1417,6 +1462,10 @@ body.mode-kitchen .kitchen{display:grid}
       <button type="button" class="btn btn-sm btn-soft" id="closeTemplatesModal">Kapat ×</button>
     </div>
     <div class="modal-body">
+      <div class="section-title">Şablonlarım <span id="myTplCount"></span></div>
+      <div class="template-grid" id="myTplGrid" style="margin-bottom:8px"></div>
+      <div class="btnrow" style="margin:0 0 16px"><button type="button" class="btn btn-soft btn-sm" id="btnTplFromActive">☆ Çizimdeki mobilyayı şablon yap</button></div>
+      <div class="section-title">Hazır Şablonlar</div>
       <div class="template-grid" id="templateGrid"></div>
     </div>
   </div>
@@ -1485,6 +1534,61 @@ body.mode-kitchen .kitchen{display:grid}
 </div>
 
 <!-- CONFIRM MODAL (NO BROWSER confirm/alert) -->
+<div class="modal-backdrop" id="checkModal" hidden>
+  <div class="modal-box" style="width:min(760px,100%)">
+    <div class="modal-head"><h3>✔ Kesim Kontrolü</h3><button type="button" class="btn btn-sm btn-soft" id="closeCheckModal">Kapat ×</button></div>
+    <div class="modal-body">
+      <div class="chk-sheet">
+        <div class="field" style="flex:1 1 170px"><label for="chkSheet">Kesilecek levha</label><select id="chkSheet"><option value="3660x1830">366 × 183 cm</option><option value="2800x2100">280 × 210 cm</option><option value="custom">Özel ölçü</option></select></div>
+        <div class="field chk-custom" style="width:84px"><label for="chkSheetL">Boy (cm)</label><input id="chkSheetL" type="text" inputmode="decimal"/></div>
+        <div class="field chk-custom" style="width:84px"><label for="chkSheetW">En (cm)</label><input id="chkSheetW" type="text" inputmode="decimal"/></div>
+        <div class="field" style="width:130px"><label for="chkSheetE">Kenar temizliği (cm)</label><input id="chkSheetE" type="text" inputmode="decimal"/></div>
+      </div>
+      <div id="checkResult"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="wallModal" hidden>
+  <div class="wall-app" role="dialog" aria-label="Duvar görünüşü">
+    <div class="wall-top">
+      <h3>▭ Duvar Görünüşü</h3>
+      <div class="wall-tabs" id="wallTabs"></div>
+      <span class="sp"></span>
+      <button type="button" class="btn btn-sm btn-soft" id="wallUndo" title="Duvardaki son değişikliği geri al">↶ Geri Al</button>
+      <button type="button" class="btn btn-sm btn-soft" id="wallPng">⬇ Resim</button>
+      <button type="button" class="btn btn-sm btn-soft" id="wallPrint">🖨 Yazdır / PDF</button>
+      <button type="button" class="btn btn-sm btn-primary" id="closeWallModal">Kapat ×</button>
+    </div>
+    <div class="wall-main">
+      <div class="wall-stage" id="wallStage"><svg id="wallSvg" role="img" aria-label="Duvar görünüşü" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="wall-side">
+        <div class="grid3">
+          <div class="field"><label for="wallName">Duvar adı</label><input id="wallName" type="text" maxlength="30"/></div>
+          <div class="field"><label for="wallW">Genişlik (cm)</label><input id="wallW" type="text" inputmode="decimal"/></div>
+          <div class="field"><label for="wallH">Tavan (cm)</label><input id="wallH" type="text" inputmode="decimal"/></div>
+        </div>
+        <div id="wallStatus" style="margin-top:10px"></div>
+        <div class="btnrow" style="margin-top:4px">
+          <button type="button" class="btn btn-soft btn-sm" id="wallPack" title="Soldan başlayıp boşluksuz dizer; kapı ve pencereyi atlar">⇤ Yan yana diz</button>
+          <button type="button" class="btn btn-soft btn-sm" id="wallSpread" title="Kalan boşluğu aralara eşit dağıtır">↔ Eşit aralıkla</button>
+        </div>
+        <label class="check-line"><input type="checkbox" id="wallOpen"/> Kapakları gizle, içini göster</label>
+        <div class="section-title" style="margin-top:14px">Duvardakiler <span>soldan sağa</span></div>
+        <div id="wallList"></div>
+        <div class="section-title" style="margin-top:12px">Duvara ekle <span>kesime girmez</span></div>
+        <div class="btnrow" style="margin-top:0;flex-wrap:wrap">
+          <button type="button" class="btn btn-soft btn-sm" data-wall-add="bed">Yatak</button>
+          <button type="button" class="btn btn-soft btn-sm" data-wall-add="door">Kapı</button>
+          <button type="button" class="btn btn-soft btn-sm" data-wall-add="window">Pencere</button>
+          <button type="button" class="btn btn-soft btn-sm" data-wall-add="gap">Boş alan</button>
+        </div>
+        <div class="btnrow" style="margin-top:12px"><button type="button" class="btn btn-danger btn-sm" id="wallDel">Bu duvarı sil</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="confirmModal" hidden>
   <div class="modal-box small">
     <div class="modal-head">
@@ -1498,6 +1602,13 @@ body.mode-kitchen .kitchen{display:grid}
       <button type="button" class="btn btn-soft" id="confirmCancel">Vazgeç</button>
       <button type="button" class="btn btn-primary" id="confirmOk">Onayla</button>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="textModal" hidden>
+  <div class="modal-box small">
+    <div class="modal-head"><h3 id="textTitle">Ad</h3><button type="button" class="btn btn-sm btn-soft" id="textCancelX">×</button></div>
+    <div class="modal-body"><div class="field"><label for="textInput" id="textLabel">Ad</label><input id="textInput" type="text" maxlength="40"/></div><p class="hint" id="textHint"></p></div>
+    <div class="modal-foot"><button type="button" class="btn btn-soft" id="textCancel">Vazgeç</button><button type="button" class="btn btn-primary" id="textOk">Kaydet</button></div>
   </div>
 </div>
 
@@ -1520,6 +1631,7 @@ body.mode-kitchen .kitchen{display:grid}
         <li>Herhangi bir parçaya <b>sağ tıkla</b>: eşitle, sabitle, tüm bölmelere uygula, kopyala gibi hızlı işlemler.</li>
         <li>Kesim listesini teyit ederken <b>listedeki ölçüye tıkla</b>: parçanın yeri hem listenin yanındaki küçük çizimde hem büyük çizimde pembe yanar.</li>
         <li>Aynı iş için başka mobilya varsa çizimin üstündeki <b>＋ Mobilya Ekle</b>ye bas. Her mobilyanın adedini gir, kesim listesi bütün projede birleşir.</li>
+        <li>Kesime göndermeden önce <b>✔ Kesim Kontrolü</b>ne bas: sığmayan çekmece, levhadan büyük parça ve çakışan raf listelenir.</li>
         <li>Bitince <b>▤ PDF / Rapor</b> veya <b>↗ Optimizasyona Aktar</b>. Çalışman bu tarayıcıda otomatik saklanır.</li>
       </ol>
       <div class="help-cols">
@@ -1680,6 +1792,25 @@ window.AcanlarLocator = function (o) {
   $('confirmOk').addEventListener('click', () => closeConfirm(true));
   $('confirmCancel').addEventListener('click', () => closeConfirm(false));
   $('confirmCancelX').addEventListener('click', () => closeConfirm(false));
+  let textResolver = null;
+  function askText(title, label, value = '', hint = '') {
+    return new Promise(resolve => {
+      textResolver = resolve;
+      $('textTitle').textContent = title; $('textLabel').textContent = label; $('textHint').textContent = hint; $('textInput').value = value;
+      $('textModal').hidden = false;
+      $('textInput').focus(); $('textInput').select();
+    });
+  }
+  function closeText(ok) {
+    const v = $('textInput').value.trim();
+    if (ok && !v) return $('textInput').focus();
+    $('textModal').hidden = true;
+    if (textResolver) { const r = textResolver; textResolver = null; r(ok ? v : null); }
+  }
+  $('textOk').addEventListener('click', () => closeText(true));
+  $('textCancel').addEventListener('click', () => closeText(false));
+  $('textCancelX').addEventListener('click', () => closeText(false));
+  $('textInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeText(true); } else if (e.key === 'Escape') { e.stopPropagation(); closeText(false); } });
   // --- FINISH THEMES ---
   const THEMES = {
     tech: { bg: '#fafaf7', panel: '#d2d8de', panelSide: '#dde3e9', stroke: '#526273', shelf: '#cbd5e1', drawer: '#dbeafe', drawerStroke: '#3b82f6', hidden: '#d1fae5', hiddenStroke: '#059669' },
@@ -1749,9 +1880,10 @@ window.AcanlarLocator = function (o) {
       if (!it || !it.id || items.some(x => x.id === it.id) || (it.id !== act && !(it.data && it.data.dims))) return;
       items.push({ id: String(it.id), name: String(it.name || ''), qty: clamp(Math.round(Number(it.qty) || 1), 1, 99), mat: String(it.mat || ''), off: !!it.off, data: it.id === act ? null : it.data });
     });
-    if (items.some(it => it.id === act)) return { items, active: act };
+    const wall = p && p.wall && Array.isArray(p.wall.walls) && p.wall.walls.length ? p.wall : null;
+    if (items.some(it => it.id === act)) return { items, active: act, wall };
     const first = newItem();
-    return { items: [first, ...items], active: first.id };
+    return { items: [first, ...items], active: first.id, wall };
   }
   state.project = normalizeProject(null);
 
@@ -5499,19 +5631,17 @@ window.AcanlarLocator = function (o) {
       return fn();
     } finally { Object.assign(state, keep); state.selection = sel; }
   }
-  const itemCache = new WeakMap(); // bekleyen mobilyaların hesabı yalnızca kaydı değişince yenilenir
+  let itemCache = new WeakMap(); // bekleyen mobilyaların hesabı yalnızca kaydı değişince yenilenir
   function itemInfo(it) {
     const hit = it.data && itemCache.get(it.data);
     if (hit) return hit;
     const info = withItem(it, () => {
-      const d = state.dims, err = dimsError(), o = { T: d.T, W: d.W, H: d.H, D: d.D, err, problem: err, rows: [], hw: null };
+      const d = state.dims, err = dimsError(), o = { T: d.T, W: d.W, H: d.H, D: d.D, err, problem: err, rows: [], hw: null, checks: checkCabinet() };
       if (err) return o;
       o.rows = computeParts().map(r => ({ name: r.name, length: r.length, width: r.width, qty: r.qty, _flags: bandFlags(r) }));
       o.hw = hardwareCounts();
-      for (const b of getBays()) {
-        const e = state.modules[b.id] ? drawerFitError(b, state.modules[b.id]) : '';
-        if (e) { o.problem = `Bölme ${b.num}: ${e}`; break; }
-      }
+      const bad = o.checks.find(c => c.sev === 'err');
+      if (bad) o.problem = bad.text.replace(/\.$/, '');
       return o;
     });
     if (it.data) itemCache.set(it.data, info);
@@ -5598,7 +5728,10 @@ window.AcanlarLocator = function (o) {
   }
   // Çıktı alınca kaç mobilyanın listeye girdiğini ve sorunlu olanı söyler
   function outputToast(msg) {
-    if (!isMultiProject()) return toast(msg, 'ok');
+    if (!isMultiProject()) {
+      const pr = itemInfo(activeItem()).problem;
+      return pr ? toast(`${msg} · Dikkat: ${pr}`, 'warn') : toast(msg, 'ok');
+    }
     const items = outputItems(), skipped = projItems().length - items.length, bad = items.filter(it => itemInfo(it).problem);
     const n = items.reduce((a, it) => a + it.qty, 0);
     if (bad.length) return toast(`${msg} · Dikkat, ${itemLabel(bad[0])}: ${itemInfo(bad[0]).problem}`, 'warn');
@@ -5680,6 +5813,7 @@ window.AcanlarLocator = function (o) {
   let tplAsNew = false; // şablon penceresi "Mobilya Ekle"den açıldıysa şablon yeni mobilya olur
   function openTemplates(asNew) {
     tplAsNew = asNew;
+    renderMyTpls();
     $('templatesModal').querySelector('h3').textContent = asNew ? '✦ Şablondan Yeni Mobilya Ekle' : '✦ Hazır Gardırop & Mobilya Şablonları';
     $('templatesModal').hidden = false;
   }
@@ -5716,6 +5850,7 @@ window.AcanlarLocator = function (o) {
     showCtxMenu(e.clientX, e.clientY, [
       { head: itemLabel(it) },
       { icon: '⧉', label: 'Kopyala', act: () => copyItem(it) },
+      { icon: '☆', label: 'Şablonlarıma ekle', act: () => saveAsTemplate(it) },
       { icon: '←', label: 'Sola al', disabled: i === 0, act: () => moveItem(it, -1) },
       { icon: '→', label: 'Sağa al', disabled: i === n - 1, act: () => moveItem(it, 1) },
       { icon: it.off ? '☑' : '☐', label: it.off ? 'Çıktılara dahil et' : 'Çıktılardan çıkar', disabled: n < 2, act: () => { it.off = !it.off; pushHistory(); render(); } },
@@ -5735,6 +5870,7 @@ window.AcanlarLocator = function (o) {
         Object.assign(state.dims, { W: 500, H: 500, D: 400, plinthDepth: 300 });
         Object.assign(dresserCfg(), { count: 2, boxD: 35 });
       } }) },
+      ...loadTpls().slice(0, 5).map(t => ({ icon: '☆', label: escH(t.name), sc: 'şablonum', act: () => { tplAsNew = true; applyMyTemplate(t); } })),
       { icon: '✦', label: 'Şablondan seç…', act: () => openTemplates(true) },
       '-',
       { icon: '⧉', label: `"${escH(itemLabel(activeItem()))}" kopyası`, act: () => copyItem(activeItem()) },
@@ -5755,6 +5891,514 @@ window.AcanlarLocator = function (o) {
     partsScope = 'item';
     if (b.dataset.go === state.project.active) renderPartsTable(); else activateItem(b.dataset.go);
   });
+
+  // ===== KESİM KONTROLÜ =====
+  // Levha ölçüsü bu bilgisayarda hatırlanır. Hazır ölçüler optimizasyon programındaki levhalarla aynıdır.
+  const SHEET_KEY = 'acanlar_v2_sheet', SHEETS = [[3660, 1830], [2800, 2100]];
+  let sheet = { L: 3660, W: 1830, E: 10, custom: false };
+  try { const v = JSON.parse(localStorage.getItem(SHEET_KEY)); if (v && v.L > 0 && v.W > 0 && v.E >= 0) sheet = { L: v.L, W: v.W, E: v.E, custom: !!v.custom }; } catch {}
+  function fitsSheet(l, w, L = sheet.L, W = sheet.W) {
+    const a = Math.max(L, W) - 2 * sheet.E, b = Math.min(L, W) - 2 * sheet.E;
+    return Math.max(l, w) <= a + 0.05 && Math.min(l, w) <= b + 0.05;
+  }
+  // `state` içindeki mobilyayı tarar. sev: err = kesme, warn = gözden geçir, info = bilgi
+  function checkCabinet() {
+    const out = [], d = state.dims, T = d.T, cm = v => `${fmt(Math.round(v) / 10)} cm`;
+    const add = (sev, text, fix, go) => out.push({ sev, text, fix, go });
+    const err = dimsError();
+    if (err) { add('err', err + '.', 'Gövde ölçülerini düzelt.', { type: 'dims' }); return out; }
+    const bays = getBays(), gap = Math.max(0, state.doors.gap), slots = externalDrawerFaces(bays).slots;
+    const maxShelf = T >= 30 ? 1400 : T >= 25 ? 1200 : T >= 18 ? 900 : 800;
+    bays.forEach(b => {
+      const w = b.right - b.left, m = state.modules[b.id], n = m?.count || 0, B = `Bölme ${b.num}`;
+      const fit = m ? drawerFitError(b, m) : '';
+      if (fit) add('err', `${B}: ${fit}.`, isDresser() ? 'Çekmece sayısını azalt ya da gövdeyi büyüt.' : 'Çekmece ölçüsünü ya da adedini değiştir.', { type: 'drawer', id: b.id });
+      if (w < 150) add('warn', `${B} çok dar: net ${cm(w)}.`, 'Dikmeyi kaydır ya da kaldır.', { type: 'bay', id: b.id });
+      const shelves = bayShelvesSorted(b.id), rods = state.rods.filter(r => r.bayId === b.id);
+      if (n && !fit) {
+        const hid = m.type === 'hidden', sl = slots[b.id];
+        const top = hid ? b.yBottom + hiddenLayout(b, m).groupH + T : sl ? drawerBoxY(b, sl, n - 1, gap) + m.height * 10 : b.yBottom;
+        const inS = shelves.filter(sh => sh.y < top - 0.5), inR = rods.filter(r => r.y < top + 20);
+        const inD = state.dividers.filter(dv => dv.partial && dv.x + T > b.left && dv.x < b.right && dv.yBottom < top - 0.5);
+        if (inS.length) add('err', `${B}: ${inS.length > 1 ? inS.length + ' raf' : 'bir raf'} çekmecelerle çakışıyor.`, `Rafı ${cm(top)} yüksekliğin üstüne al ya da sil.`, { type: 'shelf', id: inS[0].id });
+        if (inR.length) add('err', `${B}: askı borusu çekmecelerin içinde kalıyor.`, 'Askıyı yukarı al ya da sil.', { type: 'rod', id: inR[0].id });
+        if (inD.length) add('err', `${B}: kısmi dikme çekmecelerin içinden geçiyor.`, 'Kısmi dikmenin alt başlangıcını yükselt ya da sil.', { type: 'divider', id: inD[0].id });
+        const boxW = (hid ? hiddenLayout(b, m).inner : w) - 2 * m.clear * 10;
+        if (boxW > 1000) add('warn', `${B}: çekmece kasası ${cm(boxW)} geniş.`, '100 cm üstü çekmecede taban sarkabilir. Bölmeyi ikiye ayırmayı düşün.', { type: 'drawer', id: b.id });
+        if (Math.round(m.depth * 10) % 50) add('info', `${B}: kasa derinliği ${fmt(m.depth)} cm.`, `Raylar 5 cm aralıklı gelir, bu kasaya ${Math.floor(m.depth / 5) * 5} cm ray takılır.`, { type: 'drawer', id: b.id });
+      }
+      for (let i = 1; i < shelves.length; i++) {
+        const g = shelves[i].y - shelves[i - 1].y - T;
+        if (g < 0) add('err', `${B}: iki raf üst üste biniyor.`, 'Raflardan birini taşı ya da sil.', { type: 'shelf', id: shelves[i].id });
+        else if (g < 80) add('warn', `${B}: iki raf arası yalnızca ${cm(g)}.`, 'Raflardan birini taşı.', { type: 'shelf', id: shelves[i].id });
+      }
+      const long = shelves.filter(sh => shelfSpanInBay(b, sh.y).width > maxShelf);
+      if (long.length) add('warn', `${B}: raf boyu ${cm(shelfSpanInBay(b, long[0].y).width)}${long.length > 1 ? ` (${long.length} raf)` : ''}.`, `${T} mm levhada ${cm(maxShelf)} üstü raf yükte sarkabilir. Araya dikme koymayı düşün.`, { type: 'shelf', id: long[0].id });
+      if (rods.length && w > 1200) add('warn', `${B}: askı borusu ${cm(w)}.`, '120 cm üstü boruya orta destek tak.', { type: 'rod', id: rods[0].id });
+    });
+    const rows = computeParts(), dims = r => `${fmt(r.length / 10)} × ${fmt(r.width / 10)} cm`;
+    const big = new Map(); // aynı ölçüdeki parçalar tek satırda söylenir
+    rows.filter(r => !fitsSheet(r.length, r.width)).forEach(r => { const k = `${r.length}|${r.width}`; if (!big.has(k)) big.set(k, []); big.get(k).push(r); });
+    big.forEach(list => {
+      const r = list[0], other = SHEETS.find(([L, W]) => fitsSheet(r.length, r.width, L, W));
+      const nm = list.length === 1 ? r.name : [...new Set(list.map(x => partBaseName(x.name)))].join(', ');
+      add('err', `${nm}: ${dims(r)}, ${fmt(sheet.L / 10)} × ${fmt(sheet.W / 10)} levhadan çıkmıyor.`, other ? `${fmt(other[0] / 10)} × ${fmt(other[1] / 10)} levhadan çıkar.` : 'Ölçüyü küçült ya da parçayı ikiye böl.', { type: 'part', name: r._sourceName || null, mid: r._manualId || null });
+    });
+    const tiny = rows.filter(r => Math.min(r.length, r.width) < 50);
+    if (tiny.length) add('warn', `${tiny.length} parça 5 cm'den dar: ${tiny.slice(0, 2).map(r => `${r.name} (${dims(r)})`).join(', ')}${tiny.length > 2 ? '…' : ''}.`, 'Bantlama makinesi bu parçaları tutmayabilir.', { type: 'part', name: tiny[0]._sourceName || null, mid: tiny[0]._manualId || null });
+    const wide = rows.filter(r => (r._sourceName || '').startsWith('Kapak ') && r.width > 610);
+    if (wide.length) add('warn', `${wide.length > 1 ? `${wide.length} kapak` : wide[0].name} ${cm(Math.max(...wide.map(r => r.width)))} geniş.`, '60 cm üstü menteşeli kapak sarkabilir. Kapak adedini artırmayı düşün.', { type: 'doors' });
+    const sys = new Set(computeSystemParts().map(r => r.name));
+    const edited = Object.keys(state.partOverrides || {}).filter(k => sys.has(k) && Object.keys(state.partOverrides[k] || {}).length).length;
+    const removed = (state.removedParts || []).filter(k => sys.has(k)).length;
+    if (removed) add('warn', `${removed} parça kesim listesinden silinmiş, kesilmeyecek.`, 'Bilerek sildiysen sorun yok. Değilse "Silinenleri geri getir"e bas.', { type: 'table' });
+    if (edited) add('info', `${edited} satırın ölçüsü elle değiştirilmiş.`, 'Kesim elle girilen ölçüyle yapılır, çizim sistem ölçüsünde kalır.', { type: 'table' });
+    return out;
+  }
+  function projectChecks() {
+    const all = outputItems().flatMap(it => itemInfo(it).checks.map(c => ({ ...c, it })));
+    const items = outputItems(), blank = items.filter(it => !it.mat.trim()), off = projItems().length > 1 ? projItems().filter(it => it.off) : [];
+    if (blank.length && blank.length < items.length) all.push({ sev: 'warn', it: blank[0], text: `${blank.map(itemLabel).join(', ')} için levha/renk yazılmamış.`, fix: 'Yazılmayanlar ayrı levha sayılır ve ayrı listelenir.', go: { type: 'item' } });
+    if (off.length) all.push({ sev: 'info', it: off[0], text: `${off.map(itemLabel).join(', ')} çıktılara dahil değil.`, fix: 'Kontrol edilmedi ve kesim listesine girmeyecek.', go: { type: 'item' } });
+    return all;
+  }
+  function renderCheckBadge() {
+    const n = outputItems().reduce((a, it) => a + itemInfo(it).checks.filter(c => c.sev === 'err').length, 0);
+    $('checkBadge').hidden = !n; $('checkBadge').textContent = String(n);
+    $('btnCheck').title = n ? `${n} sorun var, kesime göndermeden önce bak` : 'Kesime göndermeden önce bütün projeyi tarar';
+  }
+  let checkList = [];
+  function renderCheck() {
+    $('chkSheet').value = sheet.custom ? 'custom' : `${sheet.L}x${sheet.W}`;
+    $('checkModal').querySelectorAll('.chk-custom').forEach(el => { el.hidden = !sheet.custom; });
+    $('chkSheetL').value = fmt(sheet.L / 10); $('chkSheetW').value = fmt(sheet.W / 10); $('chkSheetE').value = fmt(sheet.E / 10);
+    checkList = projectChecks();
+    const by = k => checkList.filter(c => c.sev === k), E = by('err').length, W = by('warn').length, items = outputItems();
+    const parts = items.reduce((a, it) => a + itemInfo(it).rows.reduce((x, r) => x + r.qty, 0) * it.qty, 0);
+    const scope = `${items.reduce((a, it) => a + it.qty, 0)} mobilya, ${parts} parça tarandı.`;
+    const row = c => `<div class="chk-row ${c.sev}"><div>${projItems().length > 1 ? `<span class="who">${escH(itemLabel(c.it))}</span> · ` : ''}${escH(c.text)}<small>${escH(c.fix)}</small></div><button type="button" class="btn btn-soft btn-sm" data-chk="${checkList.indexOf(c)}">Göster</button></div>`;
+    const sec = (k, t) => by(k).length ? `<div class="chk-h">${t} (${by(k).length})</div>${by(k).map(row).join('')}` : '';
+    $('checkResult').innerHTML = `<div class="chk-sum ${E ? 'err' : W ? 'warn' : 'ok'}">${!items.length ? 'Çıktılara dahil mobilya yok.' : E ? `${E} sorun var, düzeltmeden kesime gönderme.` : W ? `Kesimi engelleyen sorun yok. ${W} nokta gözden geçirilmeli.` : 'Sorun bulunamadı, kesime gönderebilirsin.'} <span style="font-weight:600">${scope}</span></div>`
+      + sec('err', 'Önce düzelt') + sec('warn', 'Gözden geçir') + sec('info', 'Bilgin olsun');
+  }
+  function saveSheet() {
+    try { localStorage.setItem(SHEET_KEY, JSON.stringify(sheet)); } catch {}
+    itemCache = new WeakMap(); renderCheck(); renderFurBar(); renderCheckBadge();
+  }
+  $('btnCheck').addEventListener('click', () => { renderCheck(); $('checkModal').hidden = false; });
+  $('closeCheckModal').addEventListener('click', () => { $('checkModal').hidden = true; });
+  $('chkSheet').addEventListener('change', e => {
+    if (e.target.value === 'custom') sheet.custom = true;
+    else { const [L, W] = e.target.value.split('x').map(Number); sheet = { ...sheet, L, W, custom: false }; }
+    saveSheet();
+  });
+  [['chkSheetL', 'L', 50, 600], ['chkSheetW', 'W', 50, 600], ['chkSheetE', 'E', 0, 10]].forEach(([id, k, lo, hi]) => $(id).addEventListener('change', e => {
+    const v = parseNum(e.target.value, NaN);
+    if (v >= lo && v <= hi) sheet[k] = Math.round(v * 10); else toast(`${lo} ile ${hi} cm arasında bir ölçü gir.`, 'warn');
+    saveSheet();
+  }));
+  // Sorunun olduğu mobilyayı açar ve ilgili parçayı seçer
+  $('checkResult').addEventListener('click', e => {
+    const b = e.target.closest('[data-chk]'), c = b && checkList[Number(b.dataset.chk)];
+    if (!c) return;
+    $('checkModal').hidden = true;
+    partsScope = 'item';
+    activateItem(c.it.id);
+    const g = c.go || {};
+    if (['bay', 'shelf', 'rod', 'divider'].includes(g.type)) { state.selection = { type: g.type, id: g.id }; render(); }
+    else if (g.type === 'drawer') {
+      state.selection = { type: 'bay', id: g.id }; render();
+      if (isDresser()) openDresserPanel(); else { switchLeftTab('drawers'); loadDrawerFieldsForBay(g.id); }
+    }
+    else if (g.type === 'dims') { switchLeftTab('body'); render(); $('width').focus(); }
+    else if (g.type === 'doors') { switchLeftTab('doors'); render(); }
+    else if (g.type === 'item') { furOpen = true; renderFurBar(); $('furMat').focus(); }
+    else {
+      render();
+      const key = g.mid ? 'm:' + g.mid : 's:' + g.name;
+      const tr = [...$('partsBody').rows].find(r => r._loc && r._loc.ids.includes(key));
+      if (tr) { tr.cells[1].querySelector('input').dispatchEvent(new MouseEvent('click', { bubbles: true })); tr.scrollIntoView({ block: 'center' }); }
+      else $('partsBody').closest('.production-panel').scrollIntoView({ block: 'start' });
+    }
+  });
+
+  // ===== MOBİLYANIN SADE ÖN GÖRÜNÜŞÜ (mm; duvar görünüşü ve şablon resimleri kullanır) =====
+  const ART = {
+    tech: { inner: '#f1f5f9', panel: '#dfe5ec', front: '#ffffff', line: '#7b8794', grip: '#475569' },
+    oak: { inner: '#f7eedd', panel: '#dfc296', front: '#ecd7b2', line: '#8c6538', grip: '#5b4022' },
+    walnut: { inner: '#e9ddd3', panel: '#8f684b', front: '#a87e60', line: '#4e3524', grip: '#2b1b11' },
+    anthracite: { inner: '#cbd2db', panel: '#56616f', front: '#6b7787', line: '#1e293b', grip: '#0f172a' }
+  };
+  function artTheme(mat) {
+    const m = String(mat || '').toLocaleLowerCase('tr-TR');
+    return /ceviz|venge|wenge|kahve/.test(m) ? 'walnut' : /meşe|sonoma|ahşap|akça|çam/.test(m) ? 'oak' : /antrasit|gri|siyah|füme/.test(m) ? 'anthracite' : /beyaz|krem/.test(m) ? 'tech' : state.theme;
+  }
+  function furnitureArt(it, inside = false) {
+    const c = ART[artTheme(it.mat)] || ART.tech;
+    return withItem(it, () => {
+      const d = state.dims, H = d.H, T = d.T, bad = dimsError();
+      if (bad) return { W: Math.max(100, d.W || 0), H: Math.max(100, d.H || 0), D: d.D || 0, svg: `<rect width="${Math.max(100, d.W || 0)}" height="${Math.max(100, d.H || 0)}" fill="#fee2e2" stroke="#dc2626" stroke-width="8"/>` };
+      const pts = a => a.map(([x, y]) => `${Math.round(x * 10) / 10},${Math.round((H - y) * 10) / 10}`).join(' ');
+      const poly = (a, fill) => `<polygon points="${pts(a)}" fill="${fill}" stroke="${c.line}" stroke-width="3" stroke-linejoin="round"/>`;
+      const grip = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${H - y1}" x2="${x2}" y2="${H - y2}" stroke="${c.grip}" stroke-width="11" stroke-linecap="round"/>`;
+      const bays = getBays(), layout = getDoorLayout(), faces = externalDrawerFaces(bays, layout), gap = Math.max(0, state.doors.gap);
+      const isDoor = n => n.startsWith('Kapak ') || n.startsWith('Yüklük kapağı'), isFace = n => n.includes('ön kapak');
+      let back = '', panels = '', fronts = '';
+      if (d.baseType === 'adjustable' && d.baseH > 0) {
+        const feet = state.shape === 'bridge' ? [[0, T * 2 + getZones()[0].right], [d.W - T * 2 - getZones()[0].right, d.W]] : cabinetBoxes('main').map(b => [b.x1, b.x2]);
+        feet.forEach(([a, b]) => [a + (b - a) * .08, b - (b - a) * .08 - 40].forEach(x => { back += `<rect x="${x}" y="${H - d.baseH}" width="40" height="${d.baseH}" fill="${c.grip}"/>`; }));
+      }
+      bays.forEach(b => { back += `<polygon points="${pts([[T + b.left, b.yBottom], [T + b.left, b.yTopLeft], [T + b.right, b.yTopRight], [T + b.right, b.yBottom]])}" fill="${c.inner}"/>`; });
+      partShapesMm().forEach((h, n) => {
+        if (isDoor(n)) { if (!inside) h.shapes.forEach(a => { fronts += poly(a, c.front); }); }
+        else if (isFace(n)) h.shapes.forEach(a => { fronts += poly(a, c.front); });
+        else if (!/^Çekmece /.test(n)) h.shapes.forEach(a => { panels += poly(a, c.panel); });
+      });
+      state.rods.forEach(r => { const b = bays.find(x => x.id === r.bayId); if (b) panels += `<line x1="${T + b.left}" y1="${H - r.y}" x2="${T + b.right}" y2="${H - r.y}" stroke="#94a3b8" stroke-width="22"/>`; });
+      if (!inside) layout.forEach((dr, i) => {
+        const right = (dr.n % 2 === 1 && dr.i === dr.n - 1) ? false : dr.i % 2 === 0, x = right ? dr.x2 - 45 : dr.x1 + 45;
+        const y1 = dr.y1 + (dr.row === 'upper' ? 0 : faces.doorOccupied[i] || 0), y2 = dr.slope ? Math.min(outerTopAt(dr.x1 - T), outerTopAt(dr.x2 - T)) : dr.y2, mid = (y1 + y2) / 2, len = Math.min(110, (y2 - y1) * .2);
+        if (y2 - y1 > 60) fronts += grip(x, mid - len, x, mid + len);
+      });
+      Object.values(faces.slots).forEach(sl => { for (let j = 0; j < sl.count; j++) { const mid = (sl.x1 + sl.x2) / 2, hw = Math.min(90, sl.width * .18), y = sl.y1 + gap / 2 + j * (sl.height + gap) + sl.height * .66; fronts += grip(mid - hw, y, mid + hw, y); } });
+      return { W: d.W, H, D: d.D + Math.max(topPanelExtra(), layout.length || Object.keys(faces.slots).length ? T : 0), svg: back + panels + fronts };
+    });
+  }
+
+  // ===== DUVAR GÖRÜNÜŞÜ =====
+  // Yerleşim projeyle birlikte saklanır: state.project.wall = { walls, pos: { 'mobilya#sıra': {w,x,y} }, extras }. Kesimi etkilemez.
+  const WALL_KINDS = { bed: ['Yatak', 1600, 1050, 0], door: ['Kapı', 900, 2100, 0], window: ['Pencere', 1200, 1200, 900], gap: ['Boş alan', 600, 2000, 0] };
+  let wallCur = null, wallSel = null, wallInside = false, wallArt = {}, wallBase = 0, wallDrag = null;
+  const wallOpenNow = () => !$('wallModal').hidden;
+  function wallData() {
+    const p = state.project;
+    if (!p.wall) p.wall = { walls: [{ id: uid(), name: 'Duvar 1', W: 4000, H: 2700 }], pos: {}, extras: [] };
+    p.wall.pos = p.wall.pos || {}; p.wall.extras = p.wall.extras || [];
+    return p.wall;
+  }
+  // Duvara konabilecek her şey: mobilyalar (adedi kadar) ve eklenen yatak, kapı, pencere
+  function wallObjects() {
+    const wd = wallData(), list = [];
+    projItems().forEach(it => {
+      const art = wallArt[it.id] || (wallArt[it.id] = furnitureArt(it, wallInside));
+      for (let i = 0; i < it.qty; i++) {
+        const key = `${it.id}#${i}`;
+        list.push({ key, it, art, label: itemLabel(it) + (it.qty > 1 ? ` (${i + 1})` : ''), W: art.W, H: art.H, D: art.D, p: wd.pos[key] || null });
+      }
+    });
+    wd.extras.forEach(x => list.push({ key: x.id, extra: x, label: x.label, W: x.W, H: x.H, p: x }));
+    return list;
+  }
+  // Yeni eklenen mobilyalar açık duvarda son mobilyanın yanına konur
+  function wallPlaceNew() {
+    const wd = wallData(); let changed = false;
+    wallObjects().forEach(o => {
+      if (o.p) return;
+      wd.pos[o.key] = { w: wallCur, x: wallFreeX(wd.walls.find(w => w.id === wallCur), { ...o, y: 0 }), y: 0 }; changed = true;
+    });
+    return changed;
+  }
+  // Boş yer: önce en sağdakinin yanı, olmazsa aradaki ilk boşluk
+  function wallFreeX(w, o) {
+    const objs = onWall(w.id).filter(q => q.key !== o.key && o.y < q.p.y + q.H - 1 && o.y + o.H > q.p.y + 1);
+    const end = objs.reduce((a, q) => Math.max(a, q.p.x + q.W), 0);
+    if (end + o.W <= w.W) return end;
+    const free = [0, ...objs.map(q => q.p.x + q.W)].sort((a, b) => a - b).find(x => x + o.W <= w.W && !objs.some(q => x < q.p.x + q.W - 1 && x + o.W > q.p.x + 1));
+    return free ?? end;
+  }
+  const onWall = id => wallObjects().filter(o => o.p && o.p.w === id).sort((a, b) => a.p.x - b.p.x || a.p.y - b.p.y);
+  function wallReport(w, objs) {
+    const errs = [], notes = [], bad = new Set(), cm = v => `${fmt(Math.round(v) / 10)} cm`;
+    objs.forEach(o => {
+      if (o.p.x < -0.5) { errs.push(`${o.label} duvarın solundan ${cm(-o.p.x)} taşıyor.`); bad.add(o.key); }
+      if (o.p.x + o.W > w.W + 0.5) { errs.push(`${o.label} duvarın sağından ${cm(o.p.x + o.W - w.W)} taşıyor.`); bad.add(o.key); }
+      if (o.p.y + o.H > w.H + 0.5) { errs.push(`${o.label} tavana ${cm(o.p.y + o.H - w.H)} fazla geliyor.`); bad.add(o.key); }
+      else if (o.it && o.D && o.p.y === 0 && Math.hypot(o.H, o.D) > w.H) notes.push(`${o.label} yerde kurulup kaldırılırsa ${cm(Math.hypot(o.H, o.D))} tavan ister. Ayakta kurmayı planla.`);
+    });
+    for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++) {
+      const a = objs[i], b = objs[j];
+      const ox = Math.min(a.p.x + a.W, b.p.x + b.W) - Math.max(a.p.x, b.p.x), oy = Math.min(a.p.y + a.H, b.p.y + b.H) - Math.max(a.p.y, b.p.y);
+      if (ox > 1 && oy > 1) { errs.push(`${a.label} ile ${b.label} ${cm(ox)} üst üste biniyor.`); bad.add(a.key); bad.add(b.key); }
+    }
+    const floor = objs.filter(o => o.p.y < 1), sum = floor.reduce((a, o) => a + o.W, 0);
+    return { errs, notes: [...new Set(notes)], bad, sum, rest: w.W - sum };
+  }
+  function wallSvgInner(w, objs, rep, forPrint = false) {
+    const fs = Math.max(w.W, w.H * 1.3) / 52, L = '#334155', G = '#94a3b8', B = '#175cd3';
+    const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="${fs * (o.k || 1)}" font-weight="${o.b ? 700 : 600}" text-anchor="${o.a || 'middle'}" fill="${o.c || L}" paint-order="stroke" stroke="#fff" stroke-opacity=".85" stroke-width="${fs * .22}" stroke-linejoin="round" ${o.r ? `transform="rotate(-90 ${x} ${y})"` : ''}>${escH(t)}</text>`;
+    const line = (x1, y1, x2, y2, c = L, sw = 3, dash = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+    const dim = (x1, x2, y, t, c) => x2 - x1 < 1 ? '' : line(x1, y, x2, y, c) + line(x1, y - fs * .45, x1, y + fs * .45, c) + line(x2, y - fs * .45, x2, y + fs * .45, c) + (x2 - x1 > fs * 2.2 ? txt((x1 + x2) / 2, y - fs * .5, t, { c }) : txt((x1 + x2) / 2, y + fs * 1.3, t, { c, k: .8 }));
+    let h = `<rect x="0" y="0" width="${w.W}" height="${w.H}" fill="#fbfaf7" stroke="${L}" stroke-width="6"/>` + line(-fs * 2, w.H, w.W + fs * 2, w.H, L, 12);
+    objs.forEach(o => {
+      const x = o.p.x, y = w.H - o.p.y - o.H, sel = !forPrint && o.key === wallSel, bad = !forPrint && rep.bad.has(o.key), k = o.extra?.kind;
+      h += `<g data-obj="${escH(o.key)}" transform="translate(${x} ${y})">`;
+      if (o.art) h += o.art.svg;
+      else if (k === 'bed') h += `<rect width="${o.W}" height="${o.H}" rx="40" fill="#cdd6e2" stroke="${G}" stroke-width="4"/><rect x="${o.W * .03}" y="${o.H * .52}" width="${o.W * .94}" height="${o.H * .48}" rx="30" fill="#eef2f7" stroke="${G}" stroke-width="4"/><rect x="${o.W * .09}" y="${o.H * .38}" width="${o.W * .36}" height="${o.H * .2}" rx="30" fill="#fff" stroke="${G}" stroke-width="4"/><rect x="${o.W * .55}" y="${o.H * .38}" width="${o.W * .36}" height="${o.H * .2}" rx="30" fill="#fff" stroke="${G}" stroke-width="4"/>`;
+      else if (k === 'door') h += `<rect width="${o.W}" height="${o.H}" fill="#e8dcc8" stroke="${L}" stroke-width="6"/><rect x="${o.W * .1}" y="${o.H * .06}" width="${o.W * .8}" height="${o.H * .88}" fill="none" stroke="#b9a582" stroke-width="5"/><circle cx="${o.W * .87}" cy="${o.H * .52}" r="26" fill="#6b5b3e"/>`;
+      else if (k === 'window') h += `<rect width="${o.W}" height="${o.H}" fill="#dbeafe" stroke="${L}" stroke-width="6"/>` + line(o.W / 2, 0, o.W / 2, o.H, L, 5) + line(0, o.H * .35, o.W, o.H * .35, L, 5);
+      else h += `<rect width="${o.W}" height="${o.H}" fill="#f1f5f9" fill-opacity=".7" stroke="${G}" stroke-width="4" stroke-dasharray="24 16"/>`;
+      if (sel || bad) h += `<rect x="-8" y="-8" width="${o.W + 16}" height="${o.H + 16}" fill="${bad ? 'rgba(220,38,38,.12)' : 'none'}" stroke="${bad ? '#dc2626' : B}" stroke-width="${fs * .22}"/>`;
+      h += `<rect width="${o.W}" height="${o.H}" fill="transparent"/></g>`;
+      const k2 = Math.min(1, Math.max(.55, o.W / (o.label.length * fs * .62)));
+      // Mobilyanın adı üstünde; yatak, kapı ve pencerenin adı içinde yazar
+      const ty = o.extra ? y + o.H * (k === 'bed' ? .8 : .5) : y - fs * .35;
+      h += `<g pointer-events="none">${txt(x + o.W / 2, ty - fs, o.label, { b: 1, k: k2 })}${txt(x + o.W / 2, ty, `${fmt(o.W / 10)} × ${fmt(o.H / 10)}`, { k: k2 * .82, c: '#64748b' })}</g>`;
+    });
+    // Yerdeki dizilim: mobilya enleri ve aradaki boşluklar
+    const yd = w.H + fs * 2.6; let cur = 0;
+    objs.filter(o => o.p.y < 1).forEach(o => {
+      if (o.p.x - cur > 1) h += dim(cur, o.p.x, yd, fmt((o.p.x - cur) / 10), G);
+      h += dim(o.p.x, o.p.x + o.W, yd, fmt(o.W / 10), B);
+      cur = Math.max(cur, o.p.x + o.W);
+    });
+    if (w.W - cur > 1) h += dim(cur, w.W, yd, fmt((w.W - cur) / 10), G);
+    h += dim(0, w.W, w.H + fs * 5.4, `${w.name} · ${fmt(w.W / 10)} cm`, L);
+    const xr = w.W + fs * 2.4;
+    h += line(xr, 0, xr, w.H) + line(xr - fs * .45, 0, xr + fs * .45, 0) + line(xr - fs * .45, w.H, xr + fs * .45, w.H) + txt(xr + fs * 1.2, w.H / 2, `Tavan ${fmt(w.H / 10)} cm`, { r: 1 });
+    const over = objs.reduce((a, o) => ({ l: Math.min(a.l, o.p.x), r: Math.max(a.r, o.p.x + o.W), t: Math.max(a.t, o.p.y + o.H - w.H) }), { l: 0, r: w.W, t: 0 });
+    const x0 = over.l - fs * 3, top = -Math.max(over.t, 0) - fs * 3.2;
+    return { html: h, box: [x0, top, Math.max(over.r, w.W) - x0 + fs * 5.5, w.H + fs * 7 - top] };
+  }
+  function wallDraw() {
+    const w = wallData().walls.find(x => x.id === wallCur), objs = onWall(wallCur), rep = wallReport(w, objs), v = wallSvgInner(w, objs, rep), svg = $('wallSvg');
+    if (!wallDrag) svg.setAttribute('viewBox', v.box.join(' ')); // sürüklerken ölçek sabit kalsın
+    svg.innerHTML = v.html;
+    const ok = !rep.errs.length;
+    $('wallStatus').innerHTML = (objs.length ? `<div class="wall-msg ${ok ? 'ok' : 'err'}"><strong>${ok ? 'Sığıyor.' : 'Sığmıyor ya da çakışıyor.'}</strong> Yerdekiler ${fmt(rep.sum / 10)} cm, ${rep.rest >= 0 ? `kalan ${fmt(rep.rest / 10)} cm` : `duvardan ${fmt(-rep.rest / 10)} cm fazla`}.${rep.errs.map(e => `<br/>• ${escH(e)}`).join('')}</div>` : '<div class="wall-msg note">Bu duvarda henüz bir şey yok. Aşağıdan ekle ya da bir mobilyanın duvarını bununla değiştir.</div>')
+      + rep.notes.map(n => `<div class="wall-msg note">${escH(n)}</div>`).join('');
+    return { w, objs, rep };
+  }
+  function renderWall() {
+    const wd = wallData();
+    if (!wd.walls.some(w => w.id === wallCur)) wallCur = wd.walls[0].id;
+    const { w, objs, rep } = wallDraw();
+    $('wallTabs').innerHTML = wd.walls.map(x => `<button type="button" class="${x.id === wallCur ? 'active' : ''}" data-wall="${escH(x.id)}">${escH(x.name)}</button>`).join('') + '<button type="button" data-wall-new title="Yeni duvar ekle">＋ Duvar</button>';
+    $('wallName').value = w.name; $('wallW').value = fmt(w.W / 10); $('wallH').value = fmt(w.H / 10);
+    $('wallDel').hidden = wd.walls.length < 2; $('wallDel').style.display = wd.walls.length < 2 ? 'none' : '';
+    $('wallUndo').disabled = history.past.length <= wallBase;
+    $('wallOpen').checked = wallInside;
+    const hidden = wallObjects().filter(o => !o.p || !wd.walls.some(x => x.id === o.p.w));
+    const walls = o => `<select data-f="w" aria-label="${escH(o.label)} duvarı">${wd.walls.map(x => `<option value="${escH(x.id)}" ${o.p?.w === x.id ? 'selected' : ''}>${escH(x.name)}</option>`).join('')}<option value="" ${o.p && wd.walls.some(x => x.id === o.p.w) ? '' : 'selected'}>Gösterme</option></select>`;
+    const fld = (o, f, label, v) => `<div class="field"><label>${label}<input type="text" inputmode="decimal" data-f="${f}" value="${fmt(v / 10)}" style="display:block;width:100%;margin-top:3px"/></label></div>`;
+    const card = (o, on) => `<div class="wall-item ${o.key === wallSel ? 'sel' : ''} ${on && rep.bad.has(o.key) ? 'bad' : ''}" data-key="${escH(o.key)}"><div class="t"><span>${escH(o.label)}</span><small>${fmt(o.W / 10)} × ${fmt(o.H / 10)}</small>${o.extra ? '<button type="button" class="item-del" data-del title="Duvardan kaldır">×</button>' : ''}</div><div class="g">${on ? fld(o, 'x', 'Soldan', o.p.x) + fld(o, 'y', 'Yerden', o.p.y) : ''}<div class="field"><label>Duvar${walls(o)}</label></div>${o.extra ? fld(o, 'W', 'En', o.W) + fld(o, 'H', 'Boy', o.H) : ''}</div></div>`;
+    $('wallList').innerHTML = objs.map(o => card(o, true)).join('') + (hidden.length ? `<div class="chk-h">Gösterilmeyenler</div>${hidden.map(o => card(o, false)).join('')}` : '');
+  }
+  function wallCommit() { pushHistory(); renderWall(); }
+  function openWall() {
+    const bad = projItems().find(it => itemInfo(it).err);
+    if (bad) return toast(`${itemLabel(bad)}: ${itemInfo(bad).err}.`, 'warn');
+    wallArt = {}; wallSel = null; wallDrag = null;
+    const fresh = !state.project.wall, wd = wallData();
+    if (!wd.walls.some(w => w.id === wallCur)) wallCur = wd.walls[0].id;
+    const placed = wallPlaceNew();
+    if (fresh || placed) pushHistory();
+    wallBase = history.past.length;
+    $('wallModal').hidden = false;
+    renderWall();
+  }
+  $('btnWall').addEventListener('click', openWall);
+  $('closeWallModal').addEventListener('click', () => { $('wallModal').hidden = true; });
+  $('wallUndo').addEventListener('click', () => { if (history.past.length > wallBase) { $('btnUndo').click(); wallArt = {}; renderWall(); } });
+  $('wallTabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const wd = wallData();
+    if (b.dataset.wall) { wallCur = b.dataset.wall; wallSel = null; return renderWall(); }
+    const last = wd.walls[wd.walls.length - 1]; let n = wd.walls.length + 1;
+    while (wd.walls.some(w => w.name === `Duvar ${n}`)) n++;
+    const w = { id: uid(), name: `Duvar ${n}`, W: last.W, H: last.H };
+    wd.walls.push(w); wallCur = w.id; wallSel = null; wallCommit();
+  });
+  $('wallDel').addEventListener('click', async () => {
+    const wd = wallData(), w = wd.walls.find(x => x.id === wallCur);
+    if (wd.walls.length < 2 || !await askConfirm('Duvarı Sil', `"${w.name}" silinecek. Üstündeki mobilyalar projeden silinmez, "Gösterilmeyenler"e geçer.`, 'Sil', true)) return;
+    wd.walls = wd.walls.filter(x => x !== w); wd.extras = wd.extras.filter(x => x.w !== w.id);
+    wallCur = wd.walls[0].id; wallCommit();
+  });
+  const wallEdit = (id, fn) => $(id).addEventListener('change', e => { fn(wallData().walls.find(x => x.id === wallCur), e.target); wallCommit(); });
+  wallEdit('wallName', (w, el) => { w.name = el.value.trim() || w.name; });
+  wallEdit('wallW', (w, el) => { const v = parseNum(el.value, NaN); if (v >= 50 && v <= 2000) w.W = Math.round(v * 10); else toast('Duvar genişliği 50 ile 2000 cm arasında olmalı.', 'warn'); });
+  wallEdit('wallH', (w, el) => { const v = parseNum(el.value, NaN); if (v >= 150 && v <= 600) w.H = Math.round(v * 10); else toast('Tavan yüksekliği 150 ile 600 cm arasında olmalı.', 'warn'); });
+  $('wallOpen').addEventListener('change', e => { wallInside = e.target.checked; wallArt = {}; renderWall(); });
+  $('wallModal').querySelectorAll('[data-wall-add]').forEach(b => b.addEventListener('click', () => {
+    const [label, W, H, y] = WALL_KINDS[b.dataset.wallAdd], wd = wallData(), same = wd.extras.filter(x => x.kind === b.dataset.wallAdd).length;
+    const end = wallFreeX(wd.walls.find(w => w.id === wallCur), { key: '', W, H, y });
+    const x = { id: uid(), kind: b.dataset.wallAdd, label: same ? `${label} ${same + 1}` : label, W, H, w: wallCur, x: end, y };
+    wd.extras.push(x); wallSel = x.id; wallCommit();
+  }));
+  $('wallPack').addEventListener('click', () => {
+    const objs = onWall(wallCur), fixed = objs.filter(o => ['door', 'window'].includes(o.extra?.kind)), move = objs.filter(o => !fixed.includes(o));
+    let x = 0;
+    move.forEach(o => {
+      for (let again = true; again;) {
+        again = false;
+        fixed.forEach(f => { if (x < f.p.x + f.W - 1 && x + o.W > f.p.x + 1 && o.p.y < f.p.y + f.H - 1 && o.p.y + o.H > f.p.y + 1) { x = f.p.x + f.W; again = true; } });
+      }
+      o.p.x = x; x += o.W;
+    });
+    wallCommit();
+  });
+  $('wallSpread').addEventListener('click', () => {
+    const w = wallData().walls.find(x => x.id === wallCur), move = onWall(wallCur).filter(o => !['door', 'window'].includes(o.extra?.kind));
+    const rest = w.W - move.reduce((a, o) => a + o.W, 0);
+    if (!move.length) return;
+    if (rest < 0) return toast(`Duvara sığmıyor, ${fmt(-rest / 10)} cm fazla var.`, 'warn');
+    const g = rest / (move.length + 1); let x = g;
+    move.forEach(o => { o.p.x = Math.round(x); x += o.W + g; });
+    wallCommit();
+  });
+  $('wallList').addEventListener('change', e => {
+    const el = e.target.closest('[data-f]'), key = e.target.closest('[data-key]')?.dataset.key, o = key && wallObjects().find(x => x.key === key);
+    if (!el || !o) return;
+    const f = el.dataset.f, wd = wallData();
+    wallSel = key;
+    if (f === 'w') {
+      if (!o.p) wd.pos[key] = o.p = { w: '', x: 0, y: 0 };
+      if (el.value) o.p.x = wallFreeX(wd.walls.find(w => w.id === el.value), { ...o, y: o.p.y });
+      o.p.w = el.value;
+    } else {
+      const v = parseNum(el.value, NaN) * 10;
+      if (!Number.isFinite(v) || (f !== 'x' && v < 0) || ((f === 'W' || f === 'H') && v < 50)) { toast('Geçerli bir ölçü gir (cm).', 'warn'); return renderWall(); }
+      o.p[f] = Math.round(v);
+    }
+    wallCommit();
+  });
+  $('wallList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+  $('wallList').addEventListener('click', e => {
+    const key = e.target.closest('[data-key]')?.dataset.key; if (!key) return;
+    if (e.target.closest('[data-del]')) { const wd = wallData(); wd.extras = wd.extras.filter(x => x.id !== key); return wallCommit(); }
+    if (!e.target.closest('input,select') && wallSel !== key) { wallSel = key; renderWall(); }
+  });
+  // Sürükleme: 1 cm adım, duvar kenarına ve komşu mobilyaya yapışır
+  const wallPt = e => { const m = $('wallSvg').getScreenCTM(), p = $('wallSvg').createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return { p: p.matrixTransform(m.inverse()), k: m.a }; };
+  $('wallSvg').addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-obj]');
+    if (!g || e.button) { if (wallSel) { wallSel = null; renderWall(); } return; }
+    const o = wallObjects().find(x => x.key === g.dataset.obj); if (!o) return;
+    e.preventDefault();
+    wallSel = o.key;
+    wallDrag = { o, id: e.pointerId, dx: wallPt(e).p.x - o.p.x, x0: o.p.x };
+    $('wallSvg').setPointerCapture(e.pointerId); $('wallStage').classList.add('drag');
+    wallDraw();
+  });
+  $('wallSvg').addEventListener('pointermove', e => {
+    if (!wallDrag || e.pointerId !== wallDrag.id) return;
+    const { o } = wallDrag, { p, k } = wallPt(e), w = wallData().walls.find(x => x.id === wallCur), tol = 10 / k;
+    let x = Math.round((p.x - wallDrag.dx) / 10) * 10, best = tol;
+    const raw = p.x - wallDrag.dx, near = [0, w.W - o.W];
+    onWall(wallCur).forEach(q => { if (q.key !== o.key && o.p.y < q.p.y + q.H && o.p.y + o.H > q.p.y) near.push(q.p.x + q.W, q.p.x - o.W); });
+    near.forEach(n => { if (Math.abs(n - raw) < best) { best = Math.abs(n - raw); x = n; } });
+    o.p.x = clamp(x, -o.W, w.W);
+    wallDraw();
+  });
+  const wallDrop = e => {
+    if (!wallDrag || e.pointerId !== wallDrag.id) return;
+    const moved = wallDrag.o.p.x !== wallDrag.x0;
+    wallDrag = null; $('wallStage').classList.remove('drag');
+    if (moved) wallCommit(); else renderWall();
+  };
+  $('wallSvg').addEventListener('pointerup', wallDrop);
+  $('wallSvg').addEventListener('pointercancel', wallDrop);
+  function wallStandalone(w) {
+    const objs = onWall(w.id), v = wallSvgInner(w, objs, wallReport(w, objs), true);
+    return { objs, ratio: v.box[3] / v.box[2], svg: (wpx, hpx) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.box.join(' ')}" ${wpx ? `width="${wpx}" height="${hpx}"` : ''}><rect x="${v.box[0]}" y="${v.box[1]}" width="${v.box[2]}" height="${v.box[3]}" fill="#fff"/>${v.html}</svg>` };
+  }
+  const wallFile = w => `${($('dbProjName').value.trim() || 'Duvar')} ${w.name}`.replace(/[\\/:*?"<>|]+/g, '_').trim();
+  $('wallPng').addEventListener('click', () => {
+    const w = wallData().walls.find(x => x.id === wallCur), s = wallStandalone(w), px = 2200, hpx = Math.round(px * s.ratio);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = px; c.height = hpx;
+      c.getContext('2d').drawImage(img, 0, 0, px, hpx);
+      c.toBlob(b => { if (!b) return toast('Resim oluşturulamadı.', 'err'); downloadFile(wallFile(w) + '.png', b, 'image/png'); toast('Duvar resmi indirildi', 'ok'); }, 'image/png');
+    };
+    img.onerror = () => toast('Resim oluşturulamadı.', 'err');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg(px, hpx));
+  });
+  $('wallPrint').addEventListener('click', () => {
+    const walls = wallData().walls.filter(w => onWall(w.id).length);
+    if (!walls.length) return toast('Duvarda gösterilecek bir şey yok.', 'warn');
+    const win = window.open('', '_blank');
+    if (!win) return toast('Yazdırma penceresi engellendi. Açılır pencerelere izin verin.', 'warn');
+    const logo = $('brandLogo')?.src || '', proj = $('dbProjName').value.trim(), cust = $('dbProjCustomer').value.trim();
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${escH(proj || 'Duvar Görünüşü')}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:Arial,Helvetica,sans-serif;color:#0f172a}.bar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#0f172a;color:#fff}.bar button{border:0;border-radius:7px;background:#175cd3;color:#fff;padding:9px 16px;font-weight:700;cursor:pointer}.pg{width:1060px;max-width:100%;margin:14px auto;padding:20px 26px;background:#fff}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #175cd3;padding-bottom:10px;margin-bottom:12px}.hd img{height:46px}.pg>svg{width:100%;height:auto;max-height:600px;display:block}@media print{body{background:#fff}.bar{display:none}.pg{width:auto;margin:0;padding:0;break-after:page}.pg:last-child{break-after:auto}.pg>svg{max-height:150mm}}</style></head><body><div class="bar"><strong>Duvar Görünüşü</strong><button onclick="window.print()">PDF Olarak Kaydet / Yazdır</button></div>${walls.map(w => `<div class="pg"><div class="hd"><div style="display:flex;gap:12px;align-items:center">${logo ? `<img src="${escH(logo)}" alt="Logo"/>` : ''}<div><b style="font-size:17px">${escH(proj || 'Yerleşim')}</b>${cust ? `<div style="font-size:12px;color:#64748b">${escH(cust)}</div>` : ''}</div></div><div style="text-align:right;font-size:12px;color:#475569"><b>${escH(w.name)}</b><br/>${fmt(w.W / 10)} × ${fmt(w.H / 10)} cm · ${new Date().toLocaleDateString('tr-TR')}</div></div>${wallStandalone(w).svg()}</div>`).join('')}</body></html>`);
+    win.document.close(); win.focus();
+  });
+
+  // ===== ŞABLONLARIM =====
+  // Bu bilgisayarda saklanır; Firebase bağlıysa projeler gibi buluta da gider (kind: 'template').
+  const TPL_KEY = 'acanlar_v2_user_templates';
+  function loadTpls() { try { const v = JSON.parse(localStorage.getItem(TPL_KEY) || '[]'); return Array.isArray(v) ? v.filter(t => t && t.id && t.payload && t.payload.dims) : []; } catch { return []; } }
+  function saveTpls(list) { try { localStorage.setItem(TPL_KEY, JSON.stringify(list)); return true; } catch { toast('Şablon kaydedilemedi: tarayıcının kayıt alanı dolu.', 'err'); return false; } }
+  // Karışık kayıt listesinden şablonları ayırıp şablonlara ekler; listede yalnızca projeler kalır
+  function takeTemplates(records) {
+    const found = records.filter(r => r && r.kind === 'template' && r.id && r.payload && r.payload.dims);
+    for (let i = records.length - 1; i >= 0; i--) if (records[i] && records[i].kind === 'template') records.splice(i, 1);
+    if (found.length) {
+      const map = new Map(loadTpls().map(t => [t.id, t]));
+      found.forEach(t => { const o = map.get(t.id); if (!o || (t.updatedAt || '') > (o.updatedAt || '')) map.set(t.id, t); });
+      saveTpls([...map.values()]); renderMyTpls();
+    }
+    return found.length;
+  }
+  async function cloudTpl(job, okMsg) {
+    if (loadDbConfig().provider !== 'firebase') return true;
+    try { await job(); if (okMsg) toast(okMsg, 'ok'); return true; }
+    catch (err) { toast('Bulut işlemi yapılamadı: ' + err.message, 'err'); return false; }
+  }
+  async function saveAsTemplate(it) {
+    const src = JSON.parse(JSON.stringify(it.data || cabinetData())), edited = Object.keys(src.partOverrides || {}).length;
+    const info = itemInfo(it);
+    if (info.err) return toast(`Önce ölçüleri düzelt: ${info.err}.`, 'warn');
+    const name = await askText('Şablonlarıma Ekle', 'Şablon adı', it.name || `${itemBase(it)} ${fmt(info.W / 10)}×${fmt(info.H / 10)}`, edited ? 'Kesim listesinde elle değiştirdiğin ölçüler şablona alınmaz.' : 'Ölçü, bölme, raf, çekmece, kapak ve bant ayarları saklanır.');
+    if (!name) return;
+    const list = loadTpls(), same = list.find(t => t.name.toLocaleLowerCase('tr-TR') === name.toLocaleLowerCase('tr-TR'));
+    if (same && !await askConfirm('Şablonun Üstüne Yaz', `"${same.name}" adında bir şablonun var. Yeni haliyle değiştirilsin mi?`, 'Değiştir')) return;
+    src.partOverrides = {};
+    if (src.shapeCfg && src.shapeCfg.dresser) delete src.shapeCfg.dresser.wardrobe;
+    const rec = { id: same ? same.id : 'tpl_' + uid(), kind: 'template', name, updatedAt: new Date().toISOString(), payload: { version: '2.0', ...src, mat: it.mat } };
+    if (!saveTpls([rec, ...list.filter(t => t !== same)])) return;
+    renderMyTpls();
+    toast(`"${name}" şablonlarına eklendi`, 'ok');
+    cloudTpl(() => syncToCloud(rec), `"${name}" şablonu buluta da kaydedildi`);
+  }
+  function applyMyTemplate(t) {
+    const data = completeCabinet(t.payload), mat = String(t.payload.mat || ''), asNew = tplAsNew;
+    if (asNew) { addItem({ silent: true, name: t.name.slice(0, 40) }); tplAsNew = false; }
+    Object.assign(state, data);
+    if (mat) activeItem().mat = mat;
+    $('templatesModal').hidden = true;
+    afterSwitch();
+    toast(asNew ? `${itemLabel(activeItem())} projeye eklendi` : `"${t.name}" şablonu açıldı`, 'ok');
+  }
+  function renderMyTpls() {
+    const list = loadTpls();
+    $('myTplCount').textContent = list.length ? `${list.length} şablon` : '';
+    $('myTplGrid').innerHTML = list.length ? list.map(t => {
+      const a = furnitureArt({ id: t.id, mat: t.payload.mat || '', data: t.payload }), d = t.payload.dims;
+      return `<div class="my-tpl"><button type="button" class="pick" data-my="${escH(t.id)}"><svg viewBox="-10 -10 ${a.W + 20} ${a.H + 20}" aria-hidden="true">${a.svg}</svg><span style="min-width:0"><b>${escH(t.name)}</b><small>${fmt(d.W / 10)} × ${fmt(d.H / 10)} × ${fmt(d.D / 10)} cm${t.payload.mat ? ' · ' + escH(t.payload.mat) : ''}</small></span></button>
+        <div class="ops"><button type="button" class="btn btn-soft btn-sm" data-my-ren="${escH(t.id)}" title="Adını değiştir" aria-label="${escH(t.name)} adını değiştir">✎</button><button type="button" class="btn btn-danger btn-sm" data-my-del="${escH(t.id)}" title="Şablonu sil" aria-label="${escH(t.name)} şablonunu sil">×</button></div></div>`;
+    }).join('') : '<p class="hint" style="grid-column:1/-1;margin:0">Henüz kendi şablonun yok. Sık yaptığın mobilyayı çiz, sonra aşağıdaki düğmeye bas.</p>';
+  }
+  $('myTplGrid').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.my || b.dataset.myRen || b.dataset.myDel, t = loadTpls().find(x => x.id === id);
+    if (!t) return;
+    if (b.dataset.my) return applyMyTemplate(t);
+    if (b.dataset.myRen) {
+      const name = await askText('Şablonun Adını Değiştir', 'Şablon adı', t.name);
+      if (!name || name === t.name) return;
+      const rec = { ...t, name, updatedAt: new Date().toISOString() };
+      if (!saveTpls(loadTpls().map(x => x.id === id ? rec : x))) return;
+      renderMyTpls(); cloudTpl(() => syncToCloud(rec));
+      return;
+    }
+    if (!await askConfirm('Şablonu Sil', `"${t.name}" şablonu silinecek. Bu şablonla yaptığın projeler değişmez.`, 'Sil', true)) return;
+    if (!await cloudTpl(() => deleteFromCloud(id))) return;
+    saveTpls(loadTpls().filter(x => x.id !== id)); renderMyTpls(); toast('Şablon silindi', 'ok');
+  });
+  $('btnTplFromActive').addEventListener('click', () => saveAsTemplate(activeItem()));
+  $('btnFurTpl').addEventListener('click', () => saveAsTemplate(activeItem()));
 
   // "Tüm proje" görünümü: çıktılara giden listenin aynısı, salt okunur
   function renderProjectTable() {
@@ -6134,6 +6778,7 @@ window.AcanlarLocator = function (o) {
     }
     applyZoom();
     if (full) {
+      renderCheckBadge();
       renderFurBar();
       renderShapeParams();
       renderLeftLists();
@@ -6410,16 +7055,16 @@ window.AcanlarLocator = function (o) {
   $('btnHelp').addEventListener('click', () => { $('helpModal').hidden = false; });
   $('closeHelpModal').addEventListener('click', () => { $('helpModal').hidden = true; });
   document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('pointerdown', e => {
-    if (e.target === m && m.id !== 'confirmModal') m.hidden = true;
+    if (e.target === m && m.id !== 'confirmModal' && m.id !== 'textModal') m.hidden = true;
   }));
 
   // Keyboard Shortcuts
   window.addEventListener('keydown', e => {
     if (e.target.matches('input,select,textarea')) return;
     const key = e.key, k = key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    const openModal = [...document.querySelectorAll('.modal-backdrop')].find(m => !m.hidden);
+    const openModal = [...document.querySelectorAll('.modal-backdrop')].filter(m => !m.hidden).pop(); // en üstteki pencere
     if (openModal) {
-      if (key === 'Escape') { if (openModal.id === 'confirmModal') closeConfirm(false); else openModal.hidden = true; }
+      if (key === 'Escape') { if (openModal.id === 'confirmModal') closeConfirm(false); else if (openModal.id === 'textModal') closeText(false); else openModal.hidden = true; }
       return;
     }
     if (mod && k === 'z') { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); return; }
@@ -7269,6 +7914,8 @@ window.AcanlarLocator = function (o) {
         const remote = (data.documents || []).map(doc => {
           try { return JSON.parse(doc.fields?.recordJson?.stringValue || 'null'); } catch { return null; }
         }).filter(r => r && r.id && r.payload);
+        const nTpl = takeTemplates(remote);
+        if (nTpl) toast(`${nTpl} şablon buluttan alındı`, 'ok');
         if (remote.length) {
           const map = new Map(loadDbProjects().map(p => [p.id, p]));
           remote.forEach(r => map.set(r.id, r));
@@ -7288,6 +7935,7 @@ window.AcanlarLocator = function (o) {
       const data = await res.json();
       const remote = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
       const validRecs = remote.filter(r => r && r.id && r.payload);
+      takeTemplates(validRecs);
       if (validRecs.length) {
         const map = new Map(loadDbProjects().map(p => [p.id, p]));
         validRecs.forEach(r => map.set(r.id, r));
